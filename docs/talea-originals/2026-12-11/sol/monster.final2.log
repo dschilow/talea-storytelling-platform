@@ -1,0 +1,28 @@
+Gesamtnote 8/10 — Verständlich 7, Humor 7, Unterhaltung 8
+  Figurenkonsistenz: 8
+  Plot-Kohärenz: 7
+  Sprachqualität: 8
+  Emotionale Tiefe: 9
+  Altersangemessenheit: 7
+  Ende: 8
+  Kanon-Treue: 9
+  Weitererzähl-Faktor: 8
+
+Kanon-Widersprüche:
+Logiklücken:
+  - „Dann ging er einmal um das Boot herum, ohne es zu bewegen“ → Der Text gibt Jona zugleich die festzuhaltende Figur und den Ortswechsel. Dadurch ist gerade beim Beweisgang unklar, welche Position sich ändert. | Fix: Sina hält das Boot in gleicher Höhe und Ausrichtung. Jona wechselt die Seite, während Gertrud unverändert leuchtet.
+  - „Jetzt kam dasselbe Licht von hinten durch das Boot.“ → Das Boot besteht aus schwarzer Pappe. Nur das rote Papiersegel kann sichtbar durchscheinen. Das wird später auch bei der behaupteten Farbe jeder Figur wichtig. | Fix: Beim Boot das Segel benennen. Auf dem Laken den Zaun und den Baum als Silhouetten zeigen und Farben auf ausdrücklich lichtdurchlässige Papierstücke beschränken.
+  - „Sie suchen ihre Geschichte. Aber mit Licht von vorn sind sie nur schwarze Zacken.“ → Das Bilderbuch zeigt deutlich, dass das Boot auf ein vertrautes Bild reagiert. Es beweist keine Suche nach einer bestimmten Geschichte. Außerdem kann Jona die Zacken mit dem bislang bloß getesteten Boot noch nicht erklären. | Fix: Jona eine Vermutung äußern lassen, etwa „Vielleicht sucht er die Bilder von früher“. Die Erklärung für Krallen und Zähne erst bei Baum und Zaun im Licht geben.
+  - „Gertrud stand so dicht am Fenster, dass ihr kleines Licht nur bis zu den zwei niedrigen Regalen davor reichte.“ → Die Nähe zum Fenster erklärt keine feste Grenze an den Regalen. Die Bühne braucht bloß genug Licht für das Tuch und weniger Licht im übrigen Raum. | Fix: Zeigen, dass das Laken einen Schritt vor dem Fenster den gelben Lichtfleck auffängt und die Wände dunkel bleiben. Das Standlicht bleibt Gertruds einzige warme Lichtquelle beim Fang.
+  - „Jetzt schob sich eine Figur nach der anderen aus dem Schatten“ → Baum, Zaun, Sonne und Mond kommen unmittelbar nach Jonas Erzählbeginn und der Gänsestimme hervor. Das lässt die Geschichte neben dem Licht wie einen zweiten Auslöser wirken. | Fix: Die Figuren einzeln beim Eintritt ins warme Licht erkennbar werden lassen. Schon bei der Gans kann Sina den Unterschied sehen. Jonas Erzählung gibt den erkennbaren Figuren danach ihr erstes neues Spiel.
+  - „Als der Mond aufging, machte Gertrud ihr Standlicht noch ein bisschen schwächer.“ → Gertrud steht hinter Jona und hinter der Bühne. Der Text gibt ihr kein klares Zeichen für den passenden Moment. | Fix: Jona sagt hörbar „Jetzt geht der Mond auf, Gertrud“, oder er gibt ihr ein Handzeichen zum Fenster. Das bindet den Lichtwechsel an seine Einsatzleitung.
+  - „Mama hatte es ihm beschrieben, und er hatte es unter Steckbrief Nr. 7 gemalt.“ → Der Satz passt zum Kanon. Die Planung behauptet enger, Sina habe in Folge 7 das Zeichen am Schlüsselanhänger beschrieben. Dort war es das Blechschild. Ein Kind kann das alte Zeichen wiedererkennen, kennt aber den Anhänger noch nicht. | Fix: Die Planungsangabe korrigieren. Im Text bei einem kurzen Wiedererkennen bleiben, etwa „Dasselbe Zeichen wie auf dem Blechschild.“ Den Schlüssel in dieser Folge nicht prüfen.
+Muss geändert werden:
+  - „Dann ging er einmal um das Boot herum, ohne es zu bewegen“ → Sina hält das Boot fest, Jona wechselt die Blickseite, und nur das rote Papiersegel leuchtet. Zwei kurze Beobachtungen genügen.
+  - „Jetzt schob sich eine Figur nach der anderen aus dem Schatten“ → Beim Fang sichtbar machen, wie das warme Licht jede Figur erkennbar macht. Das Schattenspiel danach voll ausspielen. So bleibt die Geschichte der Grund für die Freude am Mitkommen und das Licht die einzige magische Schwäche.
+  - „Bis vor ans Laken“ und „jede in ihrer Farbe“ → Die Figuren bleiben bei Jona auf der Fensterseite, Sina sieht sie von vorn. Farbige Stellen brauchen dünnes Papier. Zaun und Zweige können als schwarze Silhouetten lesbar werden.
+  - „Gertrud stand so dicht am Fenster, dass ihr kleines Licht nur bis zu den zwei niedrigen Regalen davor reichte“ → Die behauptete Reichweite streichen und unmittelbar zeigen, wie das Laken den gelben Fleck auffängt.
+  - „Mama hatte es ihm beschrieben“ → Den Bezugsfehler in der Planung korrigieren. In Folge 7 beschrieb Sina das Blechschild, hier trägt der Schlüsselanhänger dasselbe Motiv. Ein knapper Verweis auf das Schild reicht.
+Schulhof-Satz: Mein Fuß schläft schon.
+
+gpt-6.2-sol (codex), high: 60819 Tokens, 294 s → docs/talea-originals/2026-12-11/sol/monster.final2.json

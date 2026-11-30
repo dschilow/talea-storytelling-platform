@@ -1,0 +1,238 @@
+{
+  "bruno": [
+    {
+      "run": "r1",
+      "gesamtnote": 7,
+      "dimensions": {
+        "figurenkonsistenz": 7,
+        "plotKohaerenz": 6,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 8,
+        "altersangemessenheit": 8,
+        "ende": 7,
+        "kanonTreue": 7,
+        "weitererzaehlFaktor": 9
+      },
+      "mustFix": [
+        "„Eine ganze Woche“ bei einer erst am Sonntag geschenkten Bühne → seit Mats' Geburtstag täglich üben lassen und die Wiederholungen im Dialog angleichen.",
+        "„Jetzt nimm ihn ab“ nach einem Trick mit abgenommenem Zylinder → Mats setzt den Hut vor Brunos Aufforderung wieder auf.",
+        "„Stimmt wohl!“ am Auslösemoment → vorher kenntlich machen, dass Mats den Satz selbst für falsch hält. Seinen vorgeschriebenen Spruch nach dem Knacken einsetzen.",
+        "Die Proben zwischen „Drei. Flockenzeit.“ und „Vier Uhr“ → die künstliche Stunde, den falsch zitierten Aufsatz und den dritten Ärmeltrick streichen. Den Zauber früher auflösen und den Rückzug bis zum Abendbrot datieren.",
+        "„Sprang auf die Sofalehne und von dort aufs Regal“ → eine vorbereitete feste Trittstufe verwenden und den elf Glöckchen ihre Funktion zurückgeben.",
+        "„Aus seinem Ärmel flog der Herz-König“ → Mats nutzt die Karte absichtlich als Köder. Grimmbach verpasst den Wurf mit dem Blick aufs Glas. Ihr Abgang wird vor Brunos nächstem Wort eindeutig.",
+        "„Dann hast du eine Woche falsch geübt“ und danach bloß Unterricht → Bruno entschuldigt sich für diese Kränkung in seiner knappen Stimme. Der gemeinsame Trick zeigt anschließend, dass sie wieder miteinander spielen können.",
+        "„Ella stopfte Mats' neue Dino-Socken in den Hut“ und „Ella klappte der Mund auf“ → die Socke an den Hutrand klemmen und den grammatischen Stolperer korrigieren.",
+        "„Die hatte ich schon, als ich noch Augenbrauen hatte“ → den zusätzlichen Hinweis auf die menschliche Mondsichel entfernen und den Hut- und Augenbrauenwitz bei der Frage nach Brunos Menschengestalt erhalten.",
+        "„Hab ich's nicht gesagt?“, knurrte er. „Ich hab's gesagt.“ und „Diesmal stimmt's sogar“ → den Spruch wortgetreu in einem Zug sprechen lassen und die Pointe auf Brunos fehlenden Beitrag zur Auflösung zurückführen."
+      ],
+      "schulhofSatz": "Der Fisch … gähnt meinen Kater an."
+    },
+    {
+      "run": "r2",
+      "gesamtnote": 8,
+      "dimensions": {
+        "figurenkonsistenz": 8,
+        "plotKohaerenz": 7,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 9,
+        "altersangemessenheit": 8,
+        "ende": 8,
+        "kanonTreue": 7,
+        "weitererzaehlFaktor": 9
+      },
+      "mustFix": [
+        "„Okay. Plan B. Wir holen sein Gemecker zurück“ → Ella zuerst Plan W versuchen lassen und Mats’ Weigerung vor die Tests ziehen. Lob und Lied zu einem Versuch bündeln. Mats soll unmittelbar nach der Rettung die konkrete Wahrheit sagen.",
+        "„Das Wort sagst du nie wieder“ → Ellas Weitergabe des Schlafworts knapp zeigen und Bruno ausdrücklich den Namen verbieten lassen, damit Mats’ Rückgriff auf „Brunello“ eindeutig ist.",
+        "„Ihm ist alles egal. Du auch“ und „weil ihm alles so wichtig ist“ → Ellas Warnung eindeutig formulieren und Mats’ Geständnis an Kaisers Pfote und den Extra-Flocken festmachen.",
+        "„Flach in die Hand“ und „eine von seinen neuen Dino-Socken“ → Socke am Fuß zeigen und beim Trick beide Hände, die Öffnung des Huts und Ellas Blick nachvollziehbar führen.",
+        "„Der Hut ist meiner“ → Die zusätzliche Herkunftsbestätigung streichen. Brunos Bühnenname ist die Enthüllung dieser Folge. Die Zukunftsfragen auf Mats’ Verlustangst und Ellas Frage nach Brunos Wunsch verdichten.",
+        "„Woher er die hatte, wusste Frau Grimmbach nicht“ → Grimmbach den normalen Kartenfang erinnern lassen. Ihr handschriftlicher Eintrag bleibt bestehen und das magische Verhalten des Fischs ist ihr entfallen."
+      ],
+      "schulhofSatz": "„Der Fisch … gähnt meinen Kater an.“"
+    },
+    {
+      "run": "final",
+      "gesamtnote": 8,
+      "dimensions": {
+        "figurenkonsistenz": 7,
+        "plotKohaerenz": 7,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 9,
+        "altersangemessenheit": 8,
+        "ende": 8,
+        "kanonTreue": 7,
+        "weitererzaehlFaktor": 9
+      },
+      "mustFix": [
+        "„Okay.“ Ella schlug ihren Planer auf. „Plan B.“ verletzt die wortgetreue Vorgabe. „Okay. Plan B.“ als zusammenhängende Rede setzen und den Planer anschließend aufschlagen lassen.",
+        "„Wir holen sein Gemecker zurück“ widerspricht Ellas Wissen über die Auflösung. Den Versuch ausdrücklich als Probe für Mats formulieren. Ella weiß, dass er zuerst die Wahrheit sagen muss.",
+        "Das PLOPP steht erst am Ende von Kapitel 2. Die wiederholten „Egal“-Tests kürzen und Kaisers Angriff samt Geständnis in die erste Hälfte dieses Kapitels ziehen. So erhält Brunos freiwilliger Rückzug nach dem Zauber das vorgesehene Gewicht.",
+        "„Der wird staunen“ erklärt noch nicht, warum Mats den Namen benutzt, bei dem Bruno sich in Folge 7 versteckt hat. In einem kurzen Gedanken zeigen, dass Mats ihn als Kompliment versteht und dabei Ellas Warnung unterschätzt.",
+        "„Die Küchentür klappte auch“ reicht vor Brunos nächster gesprochener Zeile nicht. Explizit schreiben, dass Papa in die Küche geht und hinter sich schließt.",
+        "„Zeigte ihn innen herum“ durch einen sichtbaren Ablauf ersetzen. Ella sieht in den leeren Hut, schaut zu Mats hoch und verpasst, wie die linke Hand hinter dem Hutrand verschwindet. Die Handfolge nur einmal vollständig erzählen."
+      ],
+      "schulhofSatz": "„Das ist keine Burg. Das ist ein Stein.“"
+    },
+    {
+      "run": "final2",
+      "gesamtnote": 8,
+      "dimensions": {
+        "figurenkonsistenz": 8,
+        "plotKohaerenz": 7,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 9,
+        "altersangemessenheit": 8,
+        "ende": 7,
+        "kanonTreue": 7,
+        "weitererzaehlFaktor": 8
+      },
+      "mustFix": [
+        "„Er versteckt sich nicht mal mehr vor dem Namen“ → Mats darf nur vermuten, dass Bruno unter dem Zauber über Brunello sprechen würde. Einen beobachteten Effekt kann er erst nach einem ausgesprochenen Namen behaupten.",
+        "„Der Fisch … gähnt meinen Kater an“ und „Aber ein Fisch, der gähnt?“ → Grimmbach muss die magisch bedingte Ruhe des Fisches direkt unter der Pfote sehen. Ihr Eintrag soll dieses Verhalten festhalten. Die Erinnerung an den Kartenfang kann bleiben.",
+        "„Seit dem Hof“ bis zur sinkenden Pfote → Grimmbachs Auftritt kürzen und ihren Standort klären. Der Kater darf den Angriff nicht für eine Unterhaltung unterbrechen. Mats reagiert sofort auf die Pfote.",
+        "„Und sag nicht Brunello“ gefolgt von „Diesmal zaub're ich wie Brunello“ → Kurz zeigen, warum Ella nach Mats' Ansage trotzdem glaubt, er lasse den Namen weg.",
+        "„Dabei verschwand seine linke Hand hinter dem Hutrand“ → Den Kartenwechsel in einer kurzen, sichtbaren Handlung erzählen und die doppelte Anleitung streichen. Ellas Staunen soll sich darauf richten, dass sie das Einschieben verpasst hat."
+      ],
+      "schulhofSatz": "Das ist keine Burg. Das ist ein Stein."
+    },
+    {
+      "run": "final3",
+      "gesamtnote": 8,
+      "dimensions": {
+        "figurenkonsistenz": 9,
+        "plotKohaerenz": 7,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 9,
+        "altersangemessenheit": 8,
+        "ende": 8,
+        "kanonTreue": 9,
+        "weitererzaehlFaktor": 8
+      },
+      "mustFix": [
+        "„unter den Hutrand“ → „Leer“: Die Dino-Socke beim Vorzeigen aus dem Hut halten oder ihren Verbleib sichtbar machen. Sonst widerspricht ein neu eingeführtes Requisit der entscheidenden Beobachtung des zweiten Tricks.",
+        "„Wir probieren aus, was ihm noch wichtig ist“ → Das Liedexperiment streichen oder auf einen einzigen Ruf kürzen. Flocken und Burg haben den Zauber bereits bewiesen. Früher zu Mats' Frage und Kaisers Auftritt kommen, damit das PLOPP klar vor dem eigentlichen Beziehungshöhepunkt liegt.",
+        "„Halt sie mit dem linken Daumen“ bis „zog er die Herz-Dame heraus“ → Den Trick nur einmal in ganzer Bewegung erzählen. Bruno nennt das Versteck und den Blickkontakt. Mats zeigt den leeren Hut, schaut Ella an und zieht die Karte heraus.",
+        "„Den hatte er bei Brandts aus der Luft gefangen, das wusste sie noch“ → Im Schlussbild durch Grimmbachs Blickwechsel zeigen, dass sie sich an die Karte erinnert und vom Gähnen aus dem Heft erfährt. Damit ist die Gedächtnisregel auch beim ersten Vorlesen klar."
+      ],
+      "schulhofSatz": "Der Fisch … gähnt meinen Kater an."
+    }
+  ],
+  "monster": [
+    {
+      "run": "r1",
+      "gesamtnote": 7,
+      "dimensions": {
+        "figurenkonsistenz": 7,
+        "plotKohaerenz": 6,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 8,
+        "altersangemessenheit": 7,
+        "ende": 7,
+        "kanonTreue": 7,
+        "weitererzaehlFaktor": 8
+      },
+      "mustFix": [
+        "„Ich bin noch nie mit Gertrud gefahren.“ → Sina war in Folge 7 dabei. Sie hatte noch nie das Steuer. Jonas Premiere ist die Leitung mit Oma am Funk, denn Entscheidungen hat er schon in der Turnhalle und beim Kabelsalat geführt.",
+        "„Genau aufs Laken“ und „um das Laken herum“ → Fenster, Gertrud, Laken und Figuren so stellen, dass ein Kind den Lichtweg verfolgen kann. Den Wechsel auf Standlicht sichtbar machen.",
+        "„Die suchen ihre Geschichte“ und „Als das Licht fast aus war, gab es keinen Schatten mehr“ → Warmes gelbes Gegenlicht macht die Figuren erkennbar und den Schattenschreck ruhig. Die Geschichte lädt ihn zum Mitspielen ein. Der Sonnenuntergang folgt auf die Auflösung.",
+        "„Unter der letzten, ganz unten im Filz, lag etwas“ → Die Kiste früh mit dem Waschsalon verbinden. Der Schattenschreck schützt sie erkennbar und übergibt den Schlüssel später freiwillig. Jona erkennt das Zeichen vom Blechschild und behauptet kein unbewiesenes Einpackdatum.",
+        "„Ab in die … Kiste, Süße.“ → Jonas Abwandlung behalten und Oma ihren wörtlichen Tonnenspruch durch den Funk geben.",
+        "„Sind die Schatten weg?“ → Auch die verstreuten Bücher wieder einräumen. Damit endet der Büchereieinsatz vollständig.",
+        "„Nächste Woche gehen wir zusammen hin. Mit Fuß.“ → Den Vorgriff streichen und mit Jonas eigener Schichtende-Meldung und dem ersten Vogelgesang schließen."
+      ],
+      "schulhofSatz": "„Ich weiß auch nie alles. Ich bin nur lauter.“"
+    },
+    {
+      "run": "r2",
+      "gesamtnote": 7,
+      "dimensions": {
+        "figurenkonsistenz": 8,
+        "plotKohaerenz": 6,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 8,
+        "altersangemessenheit": 7,
+        "ende": 8,
+        "kanonTreue": 7,
+        "weitererzaehlFaktor": 8
+      },
+      "mustFix": [
+        "„Etwas löste sich vom Schatten“ muss aus Jonas Beobachtung und seiner Bitte folgen. Er entdeckt den Stab selbst und bekommt das Boot freiwillig gezeigt.",
+        "„Gertruds gelbes Licht“ und „ganz weich“ müssen auf der Seite auseinandergehalten werden. Dasselbe Boot bekommt einen kurzen Vergleich mit weißem und warmem Licht. Das niedrige Laken hängt anschließend im warmen Lichtfleck.",
+        "„Vielleicht sucht er eine Geschichte“ braucht eine sichtbare Beobachtung. Der Schatten hält bei einem Bild inne, das Jona zur Bootsgeschichte bringt.",
+        "„Aus dem Schaufenster vom alten Waschsalon“ gehört vor den Steckbrief in die Handlung. Sinas Wiedererkennen und der alte Zettel verbinden Aufführungsort und Bücherei. Das Anhängerzeichen bleibt der einzige neue Staffelhinweis, und Jona lässt offen, ob der Schlüssel passt.",
+        "„Dann ab in die Tonne, Süße!“ muss genau „Ab in die Tonne, Süße!“ heißen. Jonas geliehene Kistenvariante bleibt.",
+        "„In der Küche pustete Oma“ braucht zuvor eine kurze Heimfahrt mit Sina. Vor „hängte er ihn an den Haken neben dem Monster-Funk“ muss Jona aus der Pension zurück in Omas Küche."
+      ],
+      "schulhofSatz": "„Ich weiß auch nie alles. Ich bin nur lauter.“"
+    },
+    {
+      "run": "r3",
+      "gesamtnote": 7,
+      "dimensions": {
+        "figurenkonsistenz": 8,
+        "plotKohaerenz": 6,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 8,
+        "altersangemessenheit": 7,
+        "ende": 8,
+        "kanonTreue": 7,
+        "weitererzaehlFaktor": 8
+      },
+      "mustFix": [
+        "„Mama knipste alles aus“ → Sina muss die Taschenlampe für den Vergleich auf Jonas Bitte kurz wieder einschalten.",
+        "„Gelbes Licht“ → Im Versuch nur einen Lichtwechsel vorführen. In Jonas Schluss und im Steckbrief die eine Schwäche als warmes Licht von hinten benennen.",
+        "„Eine Figur kam um das Tuch herum auf Jonas Seite“ → Die kleine Bühne räumlich bauen und körperliche Pappfigur, projiziertes Bild und Flusis Blick klar voneinander unterscheiden.",
+        "„Als würde er lesen“ → Zeigen, dass der Schatten beim Suchen nach seinem Bild in den Büchern blättert. Damit erklärt sich die Unordnung aus seinem Wunsch.",
+        "„In der Kiste klirrte es leise“ → Den Stoff über dem Schlüssel als bewachte Stelle sichtbar machen und die Übergabe an genau dieser Stelle auszahlen.",
+        "„Letzte Woche hatte es als Blechschild …“ und der folgende Funkbericht → Die Wiedererkennung auf Sinas beschriebenes Waschmaschinenzeichen stützen und den Fund knapp stehen lassen. Die abgeschlossene Tür bleibt ungeöffnet.",
+        "„Der Kabelsalat schraubte Glühbirnen …“ → Den Schattenschreck und Petersen als die zwei Gäste führen. Den Job mit der Gans, dem Boot, einer Laterne und Flusi zeigen.",
+        "„Du rufst, ich hör zu“ → Aus der Leihgabe am Anfang eine bleibende Arbeitsweise machen. Jona bittet darum, das Funkgerät künftig zu behalten, und Oma stimmt zu."
+      ],
+      "schulhofSatz": "Jawohl, Chef. Mein Fuß schläft schon."
+    },
+    {
+      "run": "final",
+      "gesamtnote": 8,
+      "dimensions": {
+        "figurenkonsistenz": 9,
+        "plotKohaerenz": 7,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 9,
+        "altersangemessenheit": 8,
+        "ende": 9,
+        "kanonTreue": 9,
+        "weitererzaehlFaktor": 8
+      },
+      "mustFix": [
+        "„Jona hob das Boot hoch und drehte dem Fenster den Rücken zu“ → Das Boot seitlich ins Licht halten und die Vorder- und Rückseite am Boot benennen. Den zweiten Drehdurchgang streichen, sobald der erste eindeutig ist.",
+        "„Warmes Licht von hinten“ → Vor Jonas Schluss zeigen, woher die Figuren das gelbe Licht kennen. Beim Aufbau sichtbar machen, wie Gertruds Standlicht genau das Laken erreicht.",
+        "„Es fuhr ganz allein übers Meer“ → Die erste deutliche Reaktion des Schattenschrecks vor diese Zeile setzen. Das warme Licht von hinten macht ihn erkennbar, und die Geschichte gibt ihm einen Grund, freiwillig mitzukommen.",
+        "„Vom Zackenschatten war nichts mehr übrig“ → Im selben Moment benennen, dass der Schattenschreck jetzt als seine einzelnen, unversehrten Figuren zu sehen ist.",
+        "„Ich hab sie nie aufgemacht“ → Die bereits offene Kiste mit einer kurzen Beobachtung auf den Schattenschreck zurückführen. Das Klirren und den bewachten Stoff als Vorbereitung des Schlüsselfunds erhalten."
+      ],
+      "schulhofSatz": "Und die Zähne waren ein Zaun."
+    },
+    {
+      "run": "final2",
+      "gesamtnote": 8,
+      "dimensions": {
+        "figurenkonsistenz": 8,
+        "plotKohaerenz": 7,
+        "sprachqualitaet": 8,
+        "emotionaleTiefe": 9,
+        "altersangemessenheit": 7,
+        "ende": 8,
+        "kanonTreue": 9,
+        "weitererzaehlFaktor": 8
+      },
+      "mustFix": [
+        "„Dann ging er einmal um das Boot herum, ohne es zu bewegen“ → Sina hält das Boot fest, Jona wechselt die Blickseite, und nur das rote Papiersegel leuchtet. Zwei kurze Beobachtungen genügen.",
+        "„Jetzt schob sich eine Figur nach der anderen aus dem Schatten“ → Beim Fang sichtbar machen, wie das warme Licht jede Figur erkennbar macht. Das Schattenspiel danach voll ausspielen. So bleibt die Geschichte der Grund für die Freude am Mitkommen und das Licht die einzige magische Schwäche.",
+        "„Bis vor ans Laken“ und „jede in ihrer Farbe“ → Die Figuren bleiben bei Jona auf der Fensterseite, Sina sieht sie von vorn. Farbige Stellen brauchen dünnes Papier. Zaun und Zweige können als schwarze Silhouetten lesbar werden.",
+        "„Gertrud stand so dicht am Fenster, dass ihr kleines Licht nur bis zu den zwei niedrigen Regalen davor reichte“ → Die behauptete Reichweite streichen und unmittelbar zeigen, wie das Laken den gelben Fleck auffängt.",
+        "„Mama hatte es ihm beschrieben“ → Den Bezugsfehler in der Planung korrigieren. In Folge 7 beschrieb Sina das Blechschild, hier trägt der Schlüsselanhänger dasselbe Motiv. Ein knapper Verweis auf das Schild reicht."
+      ],
+      "schulhofSatz": "Mein Fuß schläft schon."
+    }
+  ]
+}

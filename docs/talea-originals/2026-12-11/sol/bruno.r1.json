@@ -1,0 +1,794 @@
+{
+  "canonChecks": [
+    {
+      "quote": "Am Samstag nach seinem Geburtstag stand Mats im Wohnzimmer vor Brunos Regal.",
+      "fact": "Mats wurde in Folge 8 an einem Sonntag sieben. Brunos Aquarium steht auf dem Wohnzimmerregal.",
+      "agrees": true
+    },
+    {
+      "quote": "Auf seinem Kopf saß der Zylinder.",
+      "fact": "Der Zylinder blieb nach Folge 7 mit Papas Erlaubnis bei den Brandts.",
+      "agrees": true
+    },
+    {
+      "quote": "Eine ganze Woche hatte Mats geübt, in seinem Zimmer hinter Lias Pappbühne, damit keiner zuguckte.",
+      "fact": "Lia schenkte Mats die Bühne am Sonntag. Bis zum folgenden Samstag vergehen sechs Tage. „Eine ganze Woche“ klingt hier nach sieben Tagen mit der Bühne.",
+      "agrees": false
+    },
+    {
+      "quote": "Heute Morgen hatte Ella den Zylinder ganz oben aus ihrem Regal geholt.",
+      "fact": "Dort stellte sie den Zylinder am Ende von Folge 7 hin.",
+      "agrees": true
+    },
+    {
+      "quote": "„Nur heute“, hatte sie gesagt.",
+      "fact": "Der Zylinder bleibt im Besitz der Familie. Ella lässt Mats ihn für seine Vorführung benutzen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Und ich weiß nicht, ob Bruno das mag.“",
+      "fact": "Bruno wich Fragen über den Zylinder aus und versteckte sich in Folge 7 beim Namen Brunello.",
+      "agrees": true
+    },
+    {
+      "quote": "Bruno konnte mit der Flosse Karten mischen.",
+      "fact": "In Folge 4 mischte Bruno drei Karten mit der Flosse.",
+      "agrees": true
+    },
+    {
+      "quote": "Bruno wusste, wie schwer so ein Trick war.",
+      "fact": "Mats hat Bruno selbst einen Kartentrick vorführen sehen. Seine Erwartung beruht auf Folge 4.",
+      "agrees": true
+    },
+    {
+      "quote": "Papa hörte in der Küche Radio, die Tür war zu.",
+      "fact": "Papa hört beim Kochen häufig Radio. Der geschlossene Raum lässt Bruno mit den Kindern sprechen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ein leerer Hut!“",
+      "fact": "Die Ansage gehört erkennbar zu einer Zaubervorführung. Sie ist Teil des Spiels.",
+      "agrees": true
+    },
+    {
+      "quote": "„Und jetzt: Simsalabrunello!“",
+      "fact": "Bruno murmelte dieses Wort in Folge 2 im Schlaf. Mats verwendet es hier in seinem Spiel.",
+      "agrees": true
+    },
+    {
+      "quote": "Den Herz-König.",
+      "fact": "Dieselbe Karte deckte Bruno in Folge 4 auf.",
+      "agrees": true
+    },
+    {
+      "quote": "Genau wie bei Brunos Trick.",
+      "fact": "Mats ahmt die ausgewählte Karte aus Folge 4 nach. Er verwendet eine andere Methode.",
+      "agrees": true
+    },
+    {
+      "quote": "„Na? Wie der Große Brunello, oder?“",
+      "fact": "Die Kinder kennen Brunellos Namen aus Omas Erinnerung und vom alten Plakat.",
+      "agrees": true
+    },
+    {
+      "quote": "„Im Ärmel“, sagte er.",
+      "fact": "Ella und Mats sind allein mit Bruno. Er kann hier sprechen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Die Karte war im Ärmel. Das sieht sogar Kaiser. Mit geschlossenen Augen.“",
+      "fact": "Bruno stichelt wie gewohnt gegen seinen Rivalen. Kaiser versteht sich aus Brunos Sicht vor allem aufs Danebengreifen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Das Wort sagst du nie wieder.“",
+      "fact": "Der Name Brunello hat Bruno schon in Folge 7 hinter seine Burg getrieben. Hier wehrt er das Thema schroffer ab.",
+      "agrees": true
+    },
+    {
+      "quote": "„Unserem Bruno ist alles egal!“",
+      "fact": "Mats spricht die geplante Flunkerei laut im Wohnzimmer aus. Sein späteres Geständnis bestätigt, dass er Bruno absichtlich etwas Falsches unterstellt.",
+      "agrees": true
+    },
+    {
+      "quote": "„Mats! Vor dem Glas!“",
+      "fact": "Ella und Mats kennen die Rolle von Brunos Aquarium als Auslöser.",
+      "agrees": true
+    },
+    {
+      "quote": "„Das stimmt doch gar nicht.“",
+      "fact": "Ellas Widerspruch beendet den Zauber nicht. Mats muss seine eigene Flunkerei berichtigen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Stimmt wohl!“",
+      "fact": "Mats darf an der Flunkerei festhalten. Die Zeile lässt allerdings bis Kapitel 3 offen, ob er die Behauptung beim Aussprechen selbst glaubt.",
+      "agrees": true
+    },
+    {
+      "quote": "Im Glas knackte es.",
+      "fact": "Das Knacken signalisiert wie in den früheren Folgen, dass eine Flunkerei wirksam geworden ist.",
+      "agrees": true
+    },
+    {
+      "quote": "„Egal“, sagte Bruno.",
+      "fact": "Bruno wird wörtlich gleichgültig. Die Wirkung nimmt ihm weder die Stimme noch die Fähigkeit, etwas wahrzunehmen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ha!“, rief Mats. „Kein Gemecker! Ella, das ist der beste Zauber überhaupt!“",
+      "fact": "Mats darf sich zunächst über den Zauber freuen. Sein wörtlicher Abwehrspruch „Das war nicht geflunkert, das war ausgedacht!“ fehlt in der ganzen Folge.",
+      "agrees": false
+    },
+    {
+      "quote": "Sonst schoss Bruno bei der ersten Flocke nach oben und rief: „Meine!“",
+      "fact": "Bruno ist futterneidisch und verlangt regelmäßig Extra-Flocken.",
+      "agrees": true
+    },
+    {
+      "quote": "Heute schwamm er nicht nach oben.",
+      "fact": "Die Gleichgültigkeit betrifft auch Brunos größte Vorliebe. Er kann weiterhin schwimmen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Das ist keine Burg“, sagte er. „Das ist ein Stein.“",
+      "fact": "Die Steinburg steht seit dem Flohmarkt in Brunos Aquarium. Verändert hat sich ihr Wert für Bruno.",
+      "agrees": true
+    },
+    {
+      "quote": "„Okay. Plan B. Wir erinnern ihn daran, was ihm nicht egal ist.“",
+      "fact": "Ella verwendet ihren festen Spruch wortgetreu und versucht es mit einem Plan. Erinnern allein beendet die Magie nicht.",
+      "agrees": true
+    },
+    {
+      "quote": "„Bruno“, sagte sie. „Du hast die schönste Schwanzflosse der ganzen Stadt.“",
+      "fact": "Ella weiß, wie eitel Bruno ist. Ein Lob ist deshalb ein plausibler Test.",
+      "agrees": true
+    },
+    {
+      "quote": "„Unser Fisch hat fast immer schlechte Laune.“",
+      "fact": "Der in Folge 2 vorgelesene Aufsatz lautet an dieser Stelle: „Er hat fast immer schlechte Laune und will Extra-Flocken.“ Mats liest hier angeblich daraus vor.",
+      "agrees": false
+    },
+    {
+      "quote": "Mats sang das Geburtstagslied rückwärts, extra falsch.",
+      "fact": "Nach dem vierten Geburtstagslied in Folge 8 sang Bruno es rückwärts vor.",
+      "agrees": true
+    },
+    {
+      "quote": "Sonst verbesserte Bruno jeden Fehler.",
+      "fact": "Brunos Rechthaberei ist etabliert. Eine gewohnheitsmäßige Korrektur dieses Liedes ist bisher nicht erzählt worden.",
+      "agrees": true
+    },
+    {
+      "quote": "Da beugte sich Mats ganz nah ans Glas und flüsterte das Wort, bei dem Bruno sich sonst hinter seiner Burg versteckte.",
+      "fact": "Mats sah Brunos Reaktion auf den Namen in Folge 7 selbst.",
+      "agrees": true
+    },
+    {
+      "quote": "Bruno versteckte sich nicht.",
+      "fact": "Die wörtliche Gleichgültigkeit setzt vorübergehend auch diese bekannte Reaktion aus.",
+      "agrees": true
+    },
+    {
+      "quote": "„Dann würde er's uns jetzt sagen!“, flüsterte Mats.",
+      "fact": "Das ist Mats' Vermutung. Die Regel erzeugt Gleichgültigkeit, keinen Zwang, Fragen zu beantworten.",
+      "agrees": true
+    },
+    {
+      "quote": "Ella blätterte zu der Seite mit der Mondsichel.",
+      "fact": "Ella zeichnete die Mondsichel vom Plakat in Folge 3 in ihren Planer.",
+      "agrees": true
+    },
+    {
+      "quote": "Darunter stand seit Wochen: Brunello?",
+      "fact": "Diese Frage steht seit Folge 3 neben der Zeichnung.",
+      "agrees": true
+    },
+    {
+      "quote": "„Nein. So will ich's nicht wissen.“",
+      "fact": "Ella hat Bruno in Folge 7 versprochen, dass er nichts erzählen muss. Sie hält dieses Versprechen auch unter Versuchung.",
+      "agrees": true
+    },
+    {
+      "quote": "„Dann soll er es uns sagen. Nicht der Zauber.“",
+      "fact": "Die Magie erzwingt keine Enthüllung. Bruno entscheidet später selbst, was er sagt.",
+      "agrees": true
+    },
+    {
+      "quote": "„Mats. Sag die Wahrheit.“",
+      "fact": "Ella kennt Plan W. Sie kann Mats auffordern, die Flunkerei aber nur er selbst auflösen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Er war zuerst gemein. Er soll sich zuerst entschuldigen.“",
+      "fact": "Mats kennt die Lösung und schiebt sie hier bewusst auf. Sein Wunsch nach einer Entschuldigung wird im Original später übergangen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Wie denn? Ihm ist alles egal.“",
+      "fact": "Ella benennt die wörtliche Wirkung. Die Figuren geben Gleichgültigkeit keine zusätzliche magische Sonderregel.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ich bring das Altpapier runter!“, rief Papa.",
+      "fact": "Papa bringt samstags um vier das Altpapier hinunter und lässt dabei gewöhnlich die Tür offen.",
+      "agrees": true
+    },
+    {
+      "quote": "Samstag. Vier Uhr.",
+      "fact": "Das entspricht dem Termin aus Grimmbachs Heft in Folge 6.",
+      "agrees": true
+    },
+    {
+      "quote": "Genau wie auf Seite zwölf in Frau Grimmbachs Heft.",
+      "fact": "Ella durfte genau diese Seite in Folge 6 lesen.",
+      "agrees": true
+    },
+    {
+      "quote": "Kater Kaiser schritt ins Wohnzimmer, sprang auf die Sofalehne und von dort aufs Regal.",
+      "fact": "In Folge 7 gab dieselbe Sofalehne beim Absprung nach. Seitdem ist keine Veränderung am Sofa oder an der Anlaufstelle gezeigt.",
+      "agrees": false
+    },
+    {
+      "quote": "Direkt neben Brunos Glas.",
+      "fact": "Ella hängte den Alarm in Folge 6 wieder auf. In Folge 7 war er noch am Regal. Der Text zeigt weder, wie Kaiser die Fäden umgeht, noch dass die Glöckchen anschlagen.",
+      "agrees": false
+    },
+    {
+      "quote": "„Bruno!“, schrie Mats. „Kater! Versteck dich!“",
+      "fact": "Bruno hat sich vor Kaiser schon in Folge 1 hinter der Burg versteckt. Mats wartet später mit der Wahrheit, bis die Pfote weg ist.",
+      "agrees": true
+    },
+    {
+      "quote": "„Egal“, sagte Bruno. Er blieb, wo er war. Ganz vorne.",
+      "fact": "Bruno kann sich auch bei Gefahr gleichgültig verhalten. Frau Grimmbach ist zu diesem Zeitpunkt noch nicht im Raum.",
+      "agrees": true
+    },
+    {
+      "quote": "Dann gähnte er.",
+      "fact": "Das Gähnen ist die wörtliche Gleichgültigkeit als sichtbarer Gag und verrät Brunos Stimme keiner erwachsenen Figur.",
+      "agrees": true
+    },
+    {
+      "quote": "„Kaiser!“ In der Wohnzimmertür stand Frau Grimmbach.",
+      "fact": "Frau Grimmbach folgt ihrem Kater zu den Brandts. Ab hier hört sie Bruno nicht sprechen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ihre Tür steht offen, Brandt. Wie JEDES MAL.“",
+      "fact": "Frau Grimmbach spricht die Brandts mit Nachnamen an und kennt Papas Gewohnheit aus ihrem Heft.",
+      "agrees": true
+    },
+    {
+      "quote": "„Der Fisch … gähnt meinen Kater an.“",
+      "fact": "Frau Grimmbach beobachtet die magische Gleichgültigkeit über Brunos Verhalten. Sie hört keine menschliche Sprache.",
+      "agrees": true
+    },
+    {
+      "quote": "Mitten in der Luft schnappte er die Karte und landete damit auf dem Teppich.",
+      "fact": "Kaiser fängt die Karte. Bruno bleibt im Aquarium. Der missglückte Fischfang endet mit Kaisers gewohnter Würde.",
+      "agrees": true
+    },
+    {
+      "quote": "Im Gehen schrieb sie etwas in ihr Heft.",
+      "fact": "Der Eintrag entsteht vor dem PLOPP in ihrer eigenen Schrift und darf erhalten bleiben.",
+      "agrees": true
+    },
+    {
+      "quote": "„Hab ich die etwa offen gelassen?“",
+      "fact": "Papa war beim Altpapier und weiß zunächst nicht, dass Kaiser hereingekommen ist. Seine Frage fällt vor der Auflösung.",
+      "agrees": true
+    },
+    {
+      "quote": "„Egal“, sagte Bruno.",
+      "fact": "Vor dieser Antwort geht Papa zurück in die Küche. Frau Grimmbach geht mit Kaiser. Die Szene sollte ihr Verlassen der Wohnung und Papas geschlossene Küchentür etwas deutlicher markieren.",
+      "agrees": true
+    },
+    {
+      "quote": "Sonst hätte Bruno jetzt „KATER!“ geschrien und sich hinter die Burg geflüchtet.",
+      "fact": "Mats kennt Brunos Abwehr und seine Flucht hinter die Burg. Bruno dürfte rufen, weil die Erwachsenen den Raum verlassen haben.",
+      "agrees": true
+    },
+    {
+      "quote": "Und Extra-Flocken verlangt.",
+      "fact": "Bruno verlangt seit Folge 1 Extra-Flocken als Ausgleich für praktisch jede Anstrengung.",
+      "agrees": true
+    },
+    {
+      "quote": "„Unserem Bruno ist nicht alles egal.“",
+      "fact": "Mats berichtigt seine konkrete Flunkerei laut vor Ella.",
+      "agrees": true
+    },
+    {
+      "quote": "„Er hat Angst vor Kaiser. Er liebt Flocken.“",
+      "fact": "Mats nennt zwei bereits gezeigte Gegenbeispiele. Der Zauber kann durch diese konkrete Richtigstellung enden.",
+      "agrees": true
+    },
+    {
+      "quote": "„Das mit dem Egal hab ich geflunkert. Ich war sauer, weil er meinen Trick blöd fand. Da wollte ich was Gemeines sagen.“",
+      "fact": "Der Flunkerer benennt den falschen Satz und seinen Beweggrund selbst. Der Zauber endet durch die Wahrheit.",
+      "agrees": true
+    },
+    {
+      "quote": "Bruno schüttelte sich. Die Flocke flog von seinem Kopf.",
+      "fact": "Nach dem PLOPP verhält sich Bruno wieder wie zuvor. Die Flocken waren von Ella ausgestreut und sind weiterhin im Aquarium.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ich war die ganze Zeit da“, sagte er. „Ich hab alles gehört.“",
+      "fact": "Bruno ist der betroffene Goldfisch. Die Regel löscht die Erinnerung erwachsener menschlicher Zeugen und verlangt keine Amnesie von Bruno.",
+      "agrees": true
+    },
+    {
+      "quote": "Dann schwamm er hinter seine Burg.",
+      "fact": "Bruno bleibt im Aquarium und nutzt sein vertrautes Versteck. Der Rückzug nach dem PLOPP ist seine eigene Reaktion.",
+      "agrees": true
+    },
+    {
+      "quote": "Kein „Hab ich's nicht gesagt?“",
+      "fact": "Der Text setzt den Spruch unmittelbar nach dem PLOPP bewusst aus. Er behauptet damit keine zusätzliche Zauberwirkung.",
+      "agrees": true
+    },
+    {
+      "quote": "„Dafür gibt's kein Plopp.“",
+      "fact": "Die Wahrheit beendet den jeweiligen Zauber. Verletzte Gefühle verschwinden dadurch nicht automatisch.",
+      "agrees": true
+    },
+    {
+      "quote": "Bruno blieb den ganzen Nachmittag hinter seiner Burg.",
+      "fact": "Bruno darf sich nach der Auflösung zurückziehen. Nach einem Geständnis um vier wäre „bis zum Abendbrot“ zeitlich genauer.",
+      "agrees": true
+    },
+    {
+      "quote": "Mama und Papa saßen in der Küche.",
+      "fact": "Im Wohnzimmer sind nur Ella, Mats und Bruno. Die Eltern erfahren nichts von seinem Geständnis.",
+      "agrees": true
+    },
+    {
+      "quote": "Dreimal hatte sie mit der Schnur gewartet, bis er endlich gefragt hatte.",
+      "fact": "Mats riss Lias Paket vor seiner Frage dreimal auf. Der Text von Folge 8 unterscheidet drei verpasste Gelegenheiten vom tatsächlichen Ziehen an der Schnur.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ich hab gar nicht gedacht, dass dir alles egal ist. Ich hab gedacht, ich bin dir egal.“",
+      "fact": "Mats bestätigt, dass er die Behauptung im Wohnzimmer für falsch hielt. Dass er sich selbst abgewiesen fühlte, erklärt die Flunkerei.",
+      "agrees": true
+    },
+    {
+      "quote": "„Der Hut kommt wieder in Ellas Regal. Ganz nach oben.“",
+      "fact": "Mats kennt den etablierten Aufbewahrungsort des Zylinders und bietet an, ihn dorthin zurückzustellen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Nicht in den Ärmel“, knurrte er.",
+      "fact": "Bruno darf in Gegenwart der Geschwister sprechen. Der gezeigte Kartentrick aus Folge 4 macht sein praktisches Wissen plausibel.",
+      "agrees": true
+    },
+    {
+      "quote": "Ella stopfte Mats' neue Dino-Socken in den Hut.",
+      "fact": "Die Dino-Socken sind Omas Geschenk aus Folge 8. Dass sie lose im Hut liegen, erschwert allerdings den anschließend gezeigten Trick mit dem leeren Hut.",
+      "agrees": true
+    },
+    {
+      "quote": "Der Herz-König war bei Kaiser.",
+      "fact": "Frau Grimmbach hat Kaiser mitsamt dem Herz-König mitgenommen. Die Herz-Dame ist deshalb ein sinnvoller Ersatz.",
+      "agrees": true
+    },
+    {
+      "quote": "„Wo der Zauberer hinguckt, guckt das Publikum hin.“",
+      "fact": "Bruno erklärt einen Handgriff der Bühnenzauberei. Er löst dabei keine Magie aus.",
+      "agrees": true
+    },
+    {
+      "quote": "Bruno sah auf den Hut. Auf den silbernen Fisch am Hutband. Auf die Mondsichel darüber.",
+      "fact": "Beide Zeichen entsprechen dem Kellerfund aus Folge 6.",
+      "agrees": true
+    },
+    {
+      "quote": "„Vorhin hättest du mich alles fragen können“, sagte er.",
+      "fact": "Fragen hätte Ella stellen können. Ob Bruno vor Gleichgültigkeit geantwortet hätte, bleibt offen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Der Hut ist meiner“, sagte er. „Ich war der Große Brunello.“",
+      "fact": "Folge 9 darf Brunellos Identität erstmals bestätigen. Der Zylinder greift das bereits in Folge 6 und 7 gelegte Motiv auf.",
+      "agrees": true
+    },
+    {
+      "quote": "„DER Brunello? Vom Plakat? Den Oma gesehen hat?“",
+      "fact": "Das Plakat stammt aus Folge 3. Oma erzählte in Folge 5, dass sie Brunello auf der Bühne sah.",
+      "agrees": true
+    },
+    {
+      "quote": "Dann sah sie auf den weißen Fleck über Brunos linkem Auge.",
+      "fact": "Brunos weiße Mondsichel über dem linken Auge ist seit Folge 1 etabliert.",
+      "agrees": true
+    },
+    {
+      "quote": "„Die hatte ich schon, als ich noch Augenbrauen hatte“, sagte Bruno.",
+      "fact": "Dass Brunello die Mondsichel bereits am menschlichen Körper trug, wäre ein zusätzlicher Herkunftshinweis. Folge 9 soll seine Identität bestätigen und die Verwandlung offenlassen.",
+      "agrees": false
+    },
+    {
+      "quote": "„Dann warst du ein richtiger Mensch? Mit Armen und Beinen?“",
+      "fact": "Der Große Brunello trat nach Omas Erinnerung als Mensch auf. Die Frage macht den Zusammenhang für junge Kinder ausdrücklich.",
+      "agrees": true
+    },
+    {
+      "quote": "„Das ist der Teil, den ich nicht gern erzähle. Heute nicht.“",
+      "fact": "Wie Brunello zum Goldfisch wurde, bleibt offen. Bruno bestimmt selbst die Grenze.",
+      "agrees": true
+    },
+    {
+      "quote": "Ob der Mann mit dem Fischhut davon wusste.",
+      "fact": "Der Mann verkaufte Bruno in Folge 1 und stand in Folge 8 vor dem Haus. Sein Wissen bleibt eine Frage.",
+      "agrees": true
+    },
+    {
+      "quote": "„Du musst nichts sagen“, sagte er.",
+      "fact": "Mats übernimmt Ellas Zusage aus Folge 7. Jetzt hält auch er eine Frage zurück, obwohl er die Antwort wissen will.",
+      "agrees": true
+    },
+    {
+      "quote": "Darunter schrieb sie, ganz klein: Will er das?",
+      "fact": "Ella fragt sich, was Bruno selbst will. Im Text bleibt er Goldfisch und im Aquarium.",
+      "agrees": true
+    },
+    {
+      "quote": "„Hab ich's nicht gesagt?“, knurrte er. „Ich hab's gesagt.“",
+      "fact": "Die Wörter stimmen, aber der Spruch ist durch den Redebegleitsatz geteilt. Ellas „Diesmal stimmt's sogar“ kehrt anschließend den festgelegten Gag um, bei dem Bruno sich die Auflösung zuschreibt, obwohl er dazu nichts gesagt hat.",
+      "agrees": false
+    },
+    {
+      "quote": "„Eben. Und jetzt Extra-Flocken. Für den Kater-Schreck.“",
+      "fact": "Bruno ist wieder bei seinem gewohnten Flockenhandel. Er erinnert sich an Kaiser.",
+      "agrees": true
+    },
+    {
+      "quote": "Ella pinnte Flunker-Karte Nr. 9 neben das Glas.",
+      "fact": "Ella führt das Ritual und die Nummerierung der acht früheren Karten fort.",
+      "agrees": true
+    },
+    {
+      "quote": "Mats schrieb darunter: Bruno ist nicht alles egal. Ich ihm auch nicht.",
+      "fact": "Wie schon in den früheren Folgen ergänzt Mats die Karte selbst. Sein Satz hält eine bleibende Veränderung fest.",
+      "agrees": true
+    },
+    {
+      "quote": "Da stand ein Eintrag in ihrer eigenen Schrift.",
+      "fact": "Grimmbachs eigener Eintrag bleibt nach dem Zauber lesbar.",
+      "agrees": true
+    },
+    {
+      "quote": "Sie konnte sich nicht erinnern, ihn geschrieben zu haben.",
+      "fact": "Sie vergisst den magischen Vorgang, dem der Eintrag galt.",
+      "agrees": true
+    },
+    {
+      "quote": "„Eintrag 54: Fisch bei Brandts gähnt Kaiser an. GÄHNT!!!“",
+      "fact": "Eintrag 53 war der Geburtstagszauber. Eintrag 54 beendet die Folge mit der etablierten Heft-Pointe.",
+      "agrees": true
+    },
+    {
+      "quote": "Kaiser lag auf der Heizung und schnarchte.",
+      "fact": "Die Heizung ist seit Folge 6 Kaisers vertrauter Schlafplatz.",
+      "agrees": true
+    },
+    {
+      "quote": "Unter seiner Pfote lag eine Spielkarte. Der Herz-König.",
+      "fact": "Der Herz-König stammt aus Mats' Trick und blieb als gewöhnliche Karte nach der Auflösung erhalten.",
+      "agrees": true
+    },
+    {
+      "quote": "Woher er die hatte, wusste Frau Grimmbach nicht.",
+      "fact": "Die Herkunft der Karte kann ihr unbekannt sein. Die Szene sollte zeigen, dass sie den Wurf verpasst hat, weil das Vergessen nur die magischen Vorgänge betrifft.",
+      "agrees": true
+    }
+  ],
+  "dimensions": {
+    "figurenkonsistenz": {
+      "score": 7,
+      "why": "„Nein. So will ich's nicht wissen“ passt genau zu Ella. Mats hält später selbst eine Frage zurück. Bruno darf aus Schreck bissig werden. Nach „Dann hast du eine Woche falsch geübt“ schuldet er Mats aber eine Antwort auf die Kränkung. Unterricht allein erledigt das zu bequem."
+    },
+    "plotKohaerenz": {
+      "score": 6,
+      "why": "„Das mit dem Egal hab ich geflunkert“ löst den richtigen Zauber vor Ella. Davor setzt sich Kaiser über die weiche Sofalehne und den Kater-Alarm hinweg. Dass die rettende Karte ausgerechnet dann aus dem Ärmel fällt, nimmt Mats die entscheidende Handlung ab."
+    },
+    "sprachqualitaet": {
+      "score": 8,
+      "why": "„Eine blieb auf seinem Kopf liegen, wie eine kleine Mütze“ lässt sich sofort sehen. „Ella klappte der Mund auf“ stolpert grammatisch. Mehrere nahezu gleiche „Egal“-Antworten bremsen die zweite Szene."
+    },
+    "emotionaleTiefe": {
+      "score": 8,
+      "why": "„Ich hab gedacht, ich bin dir egal“ bringt die eigentliche Angst auf den Punkt. Dass Mats danach warten kann, macht die Veränderung sichtbar. Bruno beantwortet seinen eigenen Anteil am Streit nur mit einem besseren Kartentrick."
+    },
+    "altersangemessenheit": {
+      "score": 8,
+      "why": "„Dafür gibt's kein Plopp“ erklärt den Unterschied zwischen Zauber und Streit in fünf Wörtern. „Rückgängig machen“ und die lange Reihe stummer Fragen am Ende verlangen mehr Abstraktion als der sichtbare Kartentrick und die Flockenmütze."
+    },
+    "ende": {
+      "score": 7,
+      "why": "„Bruno ist nicht alles egal. Ich ihm auch nicht“ ist ein warmer Schlusspunkt für Mats. Das Gespräch liefert Brunellos Geständnis freiwillig. Brunos eigene Entschuldigung fehlt, und „Diesmal stimmt's sogar“ dreht den Auflösungsgag um."
+    },
+    "kanonTreue": {
+      "score": 7,
+      "why": "„Ich war der Große Brunello“ fällt in der richtigen Folge und vor den richtigen Zuhörern. Der verschwundene Alarm, der fehlende Mats-Spruch und die schon am Menschen vorhandene Mondsichel reißen konkrete Löcher in den Kanon."
+    },
+    "weitererzaehlFaktor": {
+      "score": 9,
+      "why": "„Der Fisch … gähnt meinen Kater an“ ist ein ganzer Witz in einem Satz. Ein Kind kann Kaisers erhobene Pfote nachmachen, dabei gähnen und die Szene ohne Erklärung weitererzählen."
+    }
+  },
+  "kinderCheck": {
+    "verstaendlichkeit": {
+      "score": 8,
+      "stolpersteine": [
+        {
+          "quote": "„Hochverehrtes Publikum!“",
+          "warum": "Ein Erstlesekind kann an „hochverehrtes“ hängen bleiben. Der übertriebene Zaubererton ist ohne das lange Wort sofort hörbar.",
+          "vorschlag": "„Verehrtes Publikum!“"
+        },
+        {
+          "quote": "Er riss sich den Hut vom Kopf.",
+          "warum": "Mats hat den Hut schon abgenommen. Ein Kind, das den Trick im Kopf mitspielt, sucht den Moment, in dem er ihn wieder aufsetzt.",
+          "vorschlag": "Nach dem ersten Trick ausdrücklich zeigen, wie Mats den Zylinder wieder aufsetzt."
+        },
+        {
+          "quote": "„Stimmt wohl!“",
+          "warum": "Wer die Regel kennt, kann das für einen echten Irrtum halten. Dann dürfte es nicht knacken.",
+          "vorschlag": "Vor dem Ausruf zeigen, dass Mats weiß, wie wichtig Bruno der Trick war, und ihn gerade deshalb treffen will."
+        },
+        {
+          "quote": "„Dann eben nicht.“",
+          "warum": "Der Satz lässt offen, was Mats jetzt verweigert. Die Frage, die Entschuldigung oder das Gespräch?",
+          "vorschlag": "Mats zieht die Hand vom Glas weg. Die Bewegung macht die Kränkung sichtbar."
+        },
+        {
+          "quote": "Ella klappte der Mund auf.",
+          "warum": "Der Satzbau lenkt beim Vorlesen von der Überraschung ab.",
+          "vorschlag": "„Ellas Mund klappte auf.“"
+        },
+        {
+          "quote": "Ob man das rückgängig machen konnte.",
+          "warum": "Das abstrakte „das“ verlangt, dass das Kind die Verwandlung selbst einsetzt. Drei Fragen auf einmal verdünnen die wichtigste.",
+          "vorschlag": "„Könnte Bruno wieder ein Mensch werden? Und würde er dann ausziehen?“"
+        }
+      ]
+    },
+    "humor": {
+      "score": 8,
+      "witze": [
+        {
+          "quote": "„Hochverehrtes Publikum!“",
+          "zuendet": "ja",
+          "warum": "Der Hut hängt Mats in den Augen, und sein großes Publikum besteht aus seiner Schwester und einem Fisch."
+        },
+        {
+          "quote": "„Das sieht sogar Kaiser. Mit geschlossenen Augen.“",
+          "zuendet": "ja",
+          "warum": "Die kurze Nachklappe klingt nach Bruno. Ein Kater mit zugekniffenen Augen ist sofort vorstellbar."
+        },
+        {
+          "quote": "„Dann hast du eine Woche falsch geübt.“",
+          "zuendet": "halb",
+          "warum": "Der Satz trifft hörbar, aber die Szene hat ihren Spott schon mit dem Kater gebracht. Als weiterer Witz wirkt er vor allem gemein.",
+          "besser": "Die Zeile als Auslöser des Streits stehen lassen und Bruno später genau dafür um Entschuldigung bitten lassen."
+        },
+        {
+          "quote": "Er schwebte vor seiner Burg und guckte, als würde er auf den Bus warten.",
+          "zuendet": "ja",
+          "warum": "Ein Fisch, der guckt wie jemand an der Bushaltestelle, zeigt Gleichgültigkeit ohne Erklärung."
+        },
+        {
+          "quote": "Eine blieb auf seinem Kopf liegen, wie eine kleine Mütze.",
+          "zuendet": "ja",
+          "warum": "Sonst schnappt Bruno nach allem. Jetzt trägt er sein Futter spazieren, und das Bild funktioniert auch ohne Dialog."
+        },
+        {
+          "quote": "„Das ist keine Burg“, sagte er. „Das ist ein Stein.“",
+          "zuendet": "ja",
+          "warum": "Der trockene Satz trifft genau den Unterschied zwischen Brunos geliebter Burg und dem Stein von außen."
+        },
+        {
+          "quote": "Mats sang das Geburtstagslied rückwärts, extra falsch.",
+          "zuendet": "halb",
+          "warum": "Der Rückruf ist gut. Der Text beschreibt den Spaß, den man eigentlich hören möchte.",
+          "besser": "Mats eine verdrehte Zeile singen lassen und Brunos erwartete Korrektur ausbleiben lassen."
+        },
+        {
+          "quote": "„Der Fisch … gähnt meinen Kater an.“",
+          "zuendet": "ja",
+          "warum": "Ausgerechnet Grimmbach behandelt ein Gähnen wie eine Unverschämtheit. Die erhobene Pfote macht die Pause komisch."
+        },
+        {
+          "quote": "Ein König. Viel besser als ein Fisch. Sagte sein Blick.",
+          "zuendet": "ja",
+          "warum": "Damit kann Kaiser so tun, als wäre die Karte sein Ziel gewesen. Der Katersieg über den eigenen Fehlschlag funktioniert."
+        },
+        {
+          "quote": "„Das mit dem Ärmel vorhin war trotzdem schlecht.“ Pause. „Gegen Kater reicht's.“",
+          "zuendet": "ja",
+          "warum": "Bruno kann gleichzeitig meckern und zugeben, dass Mats den Kater mit seinem Trick gekriegt hat."
+        },
+        {
+          "quote": "„Und mit einem Kopf, auf den der Hut gepasst hat.“",
+          "zuendet": "ja",
+          "warum": "Die Antwort holt die große Enthüllung zurück zu dem viel zu großen Hut vom Anfang."
+        },
+        {
+          "quote": "„Diesmal stimmt's sogar“, sagte Ella.",
+          "zuendet": "halb",
+          "warum": "Das passt zum Geständnis, verschiebt aber die Pointe des vertrauten Auflösungsspruchs.",
+          "besser": "Ella fragt, ob Bruno die Auflösung meint. Mats erinnert ihn daran, dass er nur „egal“ gesagt hat."
+        },
+        {
+          "quote": "„Eintrag 54: Fisch bei Brandts gähnt Kaiser an. GÄHNT!!!“",
+          "zuendet": "ja",
+          "warum": "Die Ausrufezeichen machen aus dem Gähnen einen Hausvorfall. Der schlafende Kater mit der Karte liefert das letzte Bild."
+        }
+      ]
+    },
+    "unterhaltung": {
+      "score": 8,
+      "durchhaenger": [
+        {
+          "stelle": "Kapitel 2 von „3. Loben“ bis „Ihm ist sogar Brunello egal.“",
+          "warum": "Lob, Aufsatz, Lied und der zum dritten Mal vorgeführte Ärmeltrick bestätigen viermal denselben Zustand. Erst beim Namen Brunello kann wieder etwas Neues passieren.",
+          "vorschlag": "Den Aufsatz und den wiederholten Ärmeltrick streichen. Das Lob in einem Wechsel abhandeln und das Lied hörbar machen."
+        },
+        {
+          "stelle": "„Ella sah auf die Uhr. Drei. Flockenzeit.“ bis „Samstag. Vier Uhr.“",
+          "warum": "Die Proben wirken wie wenige Minuten, die Uhr behauptet eine Stunde. Das verlangsamt ausgerechnet die Folge, in der die Magie früh aus dem Weg soll.",
+          "vorschlag": "Die Flocken ohne Uhrzeit geben, Kapitel 2 schneller zum Altpapier führen und Platz für das Gespräch nach dem PLOPP lassen."
+        },
+        {
+          "stelle": "„Ob man das rückgängig machen konnte. Ob der Mann mit dem Fischhut davon wusste. Ob Bruno dann weggehen würde.“",
+          "warum": "Drei mögliche Fortsetzungen schieben sich zwischen Brunos Geständnis und Mats' Reaktion. Der Fischhutmann hat für diese Versöhnung keine Aufgabe.",
+          "vorschlag": "Bei der Frage bleiben, ob Bruno wieder Mensch werden könnte und ob Mats ihn dann noch bei sich hätte."
+        }
+      ]
+    },
+    "logikLuecken": [
+      {
+        "quote": "„Dann hast du eine Woche falsch geübt.“",
+        "problem": "Seit Lias Geschenk am Sonntag sind bis zum Samstag sechs Tage vergangen. Die genaue Angabe beißt sich mit dem direkten Anschluss und wird mehrfach wiederholt.",
+        "fix": "Mats hat seit seinem Geburtstag jeden Tag geübt. Die Dialogzeilen greifen „jeden Tag“ auf."
+      },
+      {
+        "quote": "„Und jetzt nimm ihn ab.“",
+        "problem": "Der Zylinder war bei der Vorführung bereits vom Kopf genommen worden.",
+        "fix": "Mats setzt ihn nach dem ersten Kartentrick wieder auf."
+      },
+      {
+        "quote": "„Stimmt wohl!“",
+        "problem": "Ella widerspricht. Mats bestätigt den Satz. Erst spät erfahren Kinder, dass er die Behauptung selbst für falsch hielt. Für die Auslösung ist genau das entscheidend.",
+        "fix": "Vor der Flunkerei knapp zeigen, dass Mats Brunos heftige Reaktion verstanden hat und ihm trotzdem wehtun will."
+      },
+      {
+        "quote": "„Drei. Flockenzeit.“",
+        "problem": "Die unmittelbar folgenden Proben überbrücken unbemerkt eine Stunde. Später bleibt Bruno angeblich den ganzen Nachmittag versteckt, obwohl der Zauber erst nach vier endet.",
+        "fix": "Drei Uhr streichen, den Altpapiertermin behalten und den Rückzug bis zum Abendbrot datieren."
+      },
+      {
+        "quote": "„Unser Fisch hat fast immer schlechte Laune.“",
+        "problem": "Mats liest angeblich den Aufsatz aus Folge 2, aber der Satz stimmt nicht mit der etablierten Fassung überein. Außerdem wiederholt er die Probe auf Brunos verletzte Eitelkeit.",
+        "fix": "Den Aufsatztest streichen."
+      },
+      {
+        "quote": "„Dann würde er's uns jetzt sagen!“",
+        "problem": "Gleichgültigkeit allein garantiert keine Auskunft. Mats darf es hoffen, sollte es aber nicht wie eine aus der Regel folgende Gewissheit sagen.",
+        "fix": "„Vielleicht verrät er's uns jetzt!“"
+      },
+      {
+        "quote": "Kater Kaiser schritt ins Wohnzimmer, sprang auf die Sofalehne und von dort aufs Regal.",
+        "problem": "Kaiser schafft denselben Sprung, der an der weichen Lehne gescheitert ist. Der wieder aufgehängte Alarm bleibt zudem stumm.",
+        "fix": "Den Stuhl für die Vorstellung früh neben dem Regal platzieren. Kaiser nimmt ihn als feste Trittstufe und bringt beim Sprung die elf Glöckchen zum Bimmeln."
+      },
+      {
+        "quote": "Aus seinem Ärmel flog der Herz-König.",
+        "problem": "Ein zufälliger Wurf übernimmt den Wendepunkt. Mats' Woche voller Übung könnte die Lösung verursachen.",
+        "fix": "Mats bemerkt Kaisers Blick für die flatternde Karte und wirft sie bewusst vom Glas weg. Der Kater schnappt wie gehabt zu."
+      },
+      {
+        "quote": "Im Gehen schrieb sie etwas in ihr Heft.",
+        "problem": "Die Szene klärt nicht, ob Grimmbach den gewöhnlichen Kartenwurf gesehen hat. Später weiß sie nichts über die Karte. Zudem könnte „im Gehen“ bedeuten, dass sie Bruno noch sprechen hört.",
+        "fix": "Grimmbach schaut beim Wurf ins Glas. Anschließend geht sie mit Kaiser hinunter, und Papa schließt die Küchentür, bevor Bruno spricht."
+      },
+      {
+        "quote": "Ella stopfte Mats' neue Dino-Socken in den Hut.",
+        "problem": "Socken im Hut stören die Vorführung eines leeren Huts und die Hand, die hineingreifen soll.",
+        "fix": "Eine Dino-Socke hinten zwischen Kopf und Hutrand klemmen."
+      },
+      {
+        "quote": "„Vorhin hättest du mich alles fragen können“, sagte er.",
+        "problem": "Die Zeile wirkt wie eine nachträgliche Bestätigung, dass Bruno im Zauber jede Auskunft gegeben hätte.",
+        "fix": "Bruno stellt nur fest, dass Ella ihn vorhin nicht gefragt hat. So kann er sich jetzt selbst entscheiden."
+      },
+      {
+        "quote": "„Die hatte ich schon, als ich noch Augenbrauen hatte“, sagte Bruno.",
+        "problem": "Die Mondsichel am Menschen wäre neue Information über Brunos frühere Gestalt zusätzlich zur Identitätsenthüllung.",
+        "fix": "Ella darf auf die Mondsichel schauen. Bruno kann den Augenbrauengag auf Mats' Frage nach Armen und Beinen bringen."
+      }
+    ],
+    "schulhofSatz": "Der Fisch … gähnt meinen Kater an.",
+    "staerksteMomente": [
+      "Mats führt einen großen Zauber vor einem sehr kleinen Publikum auf. Dass Ella die Karte sieht und trotzdem klatscht, macht Brunos Abfuhr spürbar.",
+      "Die Flockenmütze und der Satz über den Stein zeigen den Zauber über zwei Dinge, die Bruno sonst liebt.",
+      "Ella klappt den Planer zu, obwohl sie die Antwort seit Wochen sucht. Das ist eine Entscheidung, die man sehen kann.",
+      "Mats sagt am Abend, was er morgens mit der Flunkerei verdeckt hat. Danach wartet er tatsächlich auf Brunos Antwort.",
+      "Bruno hilft mit einem Handgriff, den ein Kind nachmachen kann. Danach sagt er selbst, wer er war.",
+      "Die Herz-Dame tritt für den Herz-König ein, während der König unter Kaisers Pfote die Folge beschließt."
+    ]
+  },
+  "mustFix": [
+    "„Eine ganze Woche“ bei einer erst am Sonntag geschenkten Bühne → seit Mats' Geburtstag täglich üben lassen und die Wiederholungen im Dialog angleichen.",
+    "„Jetzt nimm ihn ab“ nach einem Trick mit abgenommenem Zylinder → Mats setzt den Hut vor Brunos Aufforderung wieder auf.",
+    "„Stimmt wohl!“ am Auslösemoment → vorher kenntlich machen, dass Mats den Satz selbst für falsch hält. Seinen vorgeschriebenen Spruch nach dem Knacken einsetzen.",
+    "Die Proben zwischen „Drei. Flockenzeit.“ und „Vier Uhr“ → die künstliche Stunde, den falsch zitierten Aufsatz und den dritten Ärmeltrick streichen. Den Zauber früher auflösen und den Rückzug bis zum Abendbrot datieren.",
+    "„Sprang auf die Sofalehne und von dort aufs Regal“ → eine vorbereitete feste Trittstufe verwenden und den elf Glöckchen ihre Funktion zurückgeben.",
+    "„Aus seinem Ärmel flog der Herz-König“ → Mats nutzt die Karte absichtlich als Köder. Grimmbach verpasst den Wurf mit dem Blick aufs Glas. Ihr Abgang wird vor Brunos nächstem Wort eindeutig.",
+    "„Dann hast du eine Woche falsch geübt“ und danach bloß Unterricht → Bruno entschuldigt sich für diese Kränkung in seiner knappen Stimme. Der gemeinsame Trick zeigt anschließend, dass sie wieder miteinander spielen können.",
+    "„Ella stopfte Mats' neue Dino-Socken in den Hut“ und „Ella klappte der Mund auf“ → die Socke an den Hutrand klemmen und den grammatischen Stolperer korrigieren.",
+    "„Die hatte ich schon, als ich noch Augenbrauen hatte“ → den zusätzlichen Hinweis auf die menschliche Mondsichel entfernen und den Hut- und Augenbrauenwitz bei der Frage nach Brunos Menschengestalt erhalten.",
+    "„Hab ich's nicht gesagt?“, knurrte er. „Ich hab's gesagt.“ und „Diesmal stimmt's sogar“ → den Spruch wortgetreu in einem Zug sprechen lassen und die Pointe auf Brunos fehlenden Beitrag zur Auflösung zurückführen."
+  ],
+  "notes": [
+    "Brunos Ja zur Zaubervorführung kommt erst, als Mats bereit ist, den Zylinder wegzustellen. Diese Reihenfolge gibt Bruno die Entscheidung zurück.",
+    "„Dafür gibt's kein Plopp“ trägt die Beziehungsfolge. Der Satz braucht keine Erklärung dahinter.",
+    "Das Gespräch über Brunello funktioniert über dieselbe Karte und denselben Hut, die den Streit begonnen haben. Das Geständnis braucht deshalb keine Rückschau auf acht Folgen.",
+    "Kaisers beleidigte Würde, die Flockenmütze und Grimmbachs GÄHNT!!! tragen den Humor bis in den ernsten Teil.",
+    "Mats' Zusatz auf der Flunker-Karte ist der richtige persönliche Abschluss. Die leise Frage „Will er das?“ lässt Bruno auch nach der Enthüllung selbst bestimmen."
+  ],
+  "revision": {
+    "changes": [
+      "„Hochverehrtes Publikum“ zu „Verehrtes Publikum“ gekürzt. Der große Auftritt vor Ella und Bruno bleibt.",
+      "„Eine ganze Woche hatte Mats geübt“ durch tägliches Üben seit dem Geburtstag ersetzt und den Streitdialog auf „jeden Tag“ abgestimmt.",
+      "Den Stuhl zu Beginn als Ablage direkt neben dem Regal eingeführt. Später dient er Kaiser als feste Trittstufe.",
+      "Mats setzt den Zylinder nach dem ersten Trick wieder auf. Brunos Aufforderung zum Abnehmen hat damit einen sichtbaren Anlass.",
+      "Vor der Flunkerei Brunos zitternde Kiemen aus Mats' Sicht aufgegriffen. Mats weiß, dass Bruno der Trick gerade sehr wichtig ist, und will ihn trotzdem treffen.",
+      "„Stimmt wohl!“ gestrichen und nach dem Knacken „Das war nicht geflunkert, das war ausgedacht!“ eingesetzt. Ellas Antwort unterscheidet den gespielten Trick von der absichtlichen Kränkung.",
+      "Den zweiten Ärmeltrick in Kapitel 1 auf das sichtbare Herabhängen der Karte gekürzt. Mats darf sich weiterhin kurz über das Ende des Gemeckers freuen.",
+      "„Drei. Flockenzeit.“ gestrichen und die Flocken auf Brunos Kopf und den Burgtürmen räumlich zugeordnet.",
+      "Ellas nummerierte Prüfliste zu „Wir holen sein Gemecker zurück“ gekürzt. Den Aufsatztest und den dritten Ärmeltrick gestrichen.",
+      "Das rückwärts gesungene Geburtstagslied bekommt mit „Bist schön, dass du wie geboren!“ eine hörbare falsche Zeile.",
+      "„Dann würde er's uns jetzt sagen!“ durch „Vielleicht verrät er's uns jetzt!“ ersetzt. Ella entscheidet weiter, ihn erst selbst erzählen zu lassen.",
+      "„Dann eben nicht“ durch Mats' Hand am Glas und sein Zurückzucken ersetzt.",
+      "Kaiser springt über den Stuhl. Sein Bauch streift einen Wollfaden, und die elf Glöckchen schlagen an.",
+      "Mats beobachtet, wohin Kaiser schaut, und wirft den Herz-König bewusst vom Aquarium weg. Grimmbach schaut dabei ins Glas.",
+      "Grimmbach geht mit Kaiser eindeutig nach unten. Papa zieht nach dem Altpapier die Küchentür zu, bevor Bruno wieder spricht.",
+      "Mats' Geständnis auf die konkrete Wahrheit, Flocken, Kaiser und seine Absicht zugespitzt.",
+      "„Den ganzen Nachmittag“ samt Wiederholung von Mamas Ankunft auf Brunos Rückzug bis zum Abendbrot gekürzt.",
+      "Die Erinnerung an Lia auf das dreimal aufgerissene Paket und Mats' verspätete Frage zugespitzt. Mats benennt beim zweiten Anlauf, was ihm leidtut.",
+      "„Ich setz ihn nicht mehr auf“ durch das Angebot ersetzt, den Hut in Ellas Regal zu lassen. Bruno darf ihn ausdrücklich wieder aufsetzen lassen.",
+      "Bruno sagt „Das mit dem Falschüben war gemein. Von mir“, bevor er Mats die bessere Methode zeigt.",
+      "Eine Dino-Socke sitzt hinten am Hutrand. Mats holt die Herz-Dame aus dem Kartenspiel, und „Ellas Mund klappte auf“ ersetzt den fehlerhaften Satz.",
+      "„Vorhin hättest du mich alles fragen können“ durch „Vorhin hast du mich nicht gefragt“ ersetzt. Bruno nennt den Zylinder seinen und bestätigt selbst seine Identität.",
+      "Die Mondsichel bleibt ein Blick zwischen Hut, Planer und Fisch. Die Augenbrauen gehören jetzt zu Brunos Antwort auf Mats' Frage nach Armen und Beinen.",
+      "Die Fragen nach Rückverwandlung, Fischhutmann und Weggehen auf zwei konkrete Fragen zu Brunos Rückkehr in ein Menschenleben und seinem möglichen Auszug gekürzt.",
+      "„Hab ich's nicht gesagt? Ich hab's gesagt.“ steht am Stück. Ella und Mats holen die Pointe zur Auflösung zurück. Flunker-Karte, Heft und Herz-König bleiben am Schluss."
+    ],
+    "text": "KAPITEL 1: Der Große Mats\n\nAm Samstag nach seinem Geburtstag stand Mats im Wohnzimmer vor Brunos Regal. Auf seinem Kopf saß der Zylinder. Er rutschte ihm bis auf die Nase.\n\n„Verehrtes Publikum!“, rief Mats.\n\nDas Publikum war Ella auf dem Sofa. Und Bruno im Glas.\n\nSeit seinem Geburtstag hatte Mats jeden Tag geübt, in seinem Zimmer hinter Lias Pappbühne, damit keiner zuguckte. Heute Morgen hatte Ella den Zylinder ganz oben aus ihrem Regal geholt. „Nur heute“, hatte sie gesagt. „Und ich weiß nicht, ob Bruno das mag.“\n\n„Der wird staunen.“ Bruno konnte mit der Flosse Karten mischen. Bruno wusste, wie schwer so ein Trick war.\n\nMama war beim Einkaufen. Papa hörte in der Küche Radio, die Tür war zu. Mats hatte sich für die Vorstellung einen Stuhl neben das Regal gestellt. Darauf konnte er den Hut ablegen.\n\n„Ein leerer Hut!“ Mats nahm ihn ab und wedelte mit der Hand darüber. „Und jetzt: Simsalabrunello!“\n\n„Mats …“, sagte Ella leise.\n\nMats griff in den Hut und zog den Herz-König heraus. Genau wie bei Brunos Trick. Dann setzte er den Zylinder wieder auf.\n\nElla klatschte. Sie hatte gesehen, wie die Karte aus seinem Ärmel rutschte. Sie klatschte trotzdem.\n\n„Na?“, fragte Mats. „Wie der Große Brunello, oder?“\n\nBruno schwamm ganz langsam nach vorn. „Im Ärmel.“\n\n„Was?“\n\n„Die Karte war im Ärmel. Das sieht sogar Kaiser. Mit geschlossenen Augen.“ Brunos Kiemen zitterten. „Der Hut ist dir drei Nummern zu groß. Das Wort sagst du nie wieder. Und jetzt nimm ihn ab.“\n\n„Ich hab jeden Tag geübt! Für dich!“\n\n„Dann hast du jeden Tag falsch geübt.“ Bruno drehte ihm die Schwanzflosse zu.\n\nMats' Ohren wurden heiß. Er riss sich den Hut vom Kopf und stellte ihn auf den Stuhl. Egal war Bruno der Trick ganz bestimmt nicht. Davon hatten ihm ja sogar die Kiemen gezittert. Mats wollte, dass Bruno sich auch mal ärgerte.\n\n„Ella“, rief er. „Unserem Bruno ist alles egal!“\n\nIm Glas knackte es. Wie ein Kiesel, der gegen die Scheibe tippt.\n\n„Mats! Vor dem Glas!“\n\n„Das war nicht geflunkert, das war ausgedacht!“\n\n„Ausgedacht war deine Zaubershow“, sagte Ella.\n\nBruno drehte sich um. Mats machte sich auf das nächste Gemecker gefasst.\n\n„Egal“, sagte Bruno.\n\nMats ließ den Herz-König halb aus seinem Ärmel hängen. Bruno guckte kurz hin.\n\n„Egal.“\n\n„Ha! Kein Gemecker! Ella, das ist der beste Zauber überhaupt!“\n\nElla streute drei Flocken ins Wasser. Sonst schoss Bruno schon bei der ersten nach oben und rief: „Meine!“\n\nHeute schwebte er vor seiner Burg und guckte, als würde er auf den Bus warten. Zwei Flocken blieben auf den Türmen liegen. Jetzt sahen sie aus wie mit Schnee bestäubt. Die dritte blieb auf Brunos Kopf liegen, wie eine kleine Mütze.\n\n„Deine Burg ist ganz voll“, sagte Ella.\n\nBruno sah hinunter. „Das ist keine Burg. Das ist ein Stein.“\n\nKAPITEL 2: Egal\n\n„Okay. Plan B.“ Ella schlug ihren Planer auf. „Wir holen sein Gemecker zurück.“\n\n„Bruno, du hast die schönste Schwanzflosse der ganzen Stadt.“\n\n„Egal.“\n\nMats sang: „Bist schön, dass du wie geboren!“\n\nBruno hatte das Geburtstagslied rückwärts gekonnt. Jetzt ließ er sogar das durchgehen.\n\nMats beugte sich ganz nah ans Glas. „Brunello.“\n\n„Mats!“, rief Ella.\n\nBruno versteckte sich nicht. Er schwebte vor seinem Stein. „Egal.“\n\n„Vielleicht verrät er's uns jetzt!“, flüsterte Mats. „Frag ihn!“\n\nElla blätterte zu der Seite mit der Mondsichel. Darunter stand seit Wochen: Brunello? Sie sah Bruno an. Bruno sah zurück, die Flocke auf dem Kopf.\n\nElla klappte den Planer zu. „Nein. So will ich's nicht wissen.“\n\n„Aber wir wollen es doch schon so lange wissen!“\n\n„Dann soll er es uns selber sagen.“ Ella legte den Planer weg. „Mats. Sag die Wahrheit.“\n\nMats verschränkte die Arme. „Er war zuerst gemein. Er soll sich zuerst entschuldigen.“\n\n„Wie denn? Ihm ist alles egal.“ Ella schluckte. „Du auch.“\n\nMats legte die Hand ans Glas. „Bruno? Bin ich dir egal?“\n\n„Egal.“\n\nMats zog die Hand weg.\n\nIm Flur klapperte es. „Ich bring das Altpapier runter!“, rief Papa. Die Wohnungstür quietschte.\n\nSamstag. Vier Uhr. Genau wie auf Seite zwölf in Frau Grimmbachs Heft.\n\nKater Kaisers goldenes Glöckchen bimmelte im Flur. Kaiser schritt herein, sprang auf den Stuhl und von dort aufs Regal. Sein Bauch streifte einen Wollfaden. Alle elf Glöckchen am Kater-Alarm bimmelten los. Kaiser saß schon neben dem Glas.\n\n„Bruno! Kater! Versteck dich!“\n\n„Egal.“ Bruno blieb ganz vorne.\n\nKaiser hob eine Pfote. Bruno sah ihn an. Dann gähnte er. Ein großes, rundes Fischgähnen.\n\nKaiser erstarrte. Ein Fisch, der ihn angähnte. Das war ihm noch nie passiert.\n\n„Kaiser!“ Frau Grimmbach stand in der Wohnzimmertür. „Ihre Tür steht offen, Brandt. Wie JEDES MAL.“ Sie trat näher und guckte ins Glas. „Der Fisch … gähnt meinen Kater an.“\n\nKaisers Pfote sank zum Wasser hin. Mats hob den Arm. Der Herz-König wippte im Ärmel. Kaisers Augen zuckten zur Karte.\n\nMats zog sie heraus und warf sie quer durchs Zimmer. „Kaiser! Fang!“\n\nDie Karte flatterte. Kaiser sprang. Mitten in der Luft schnappte er den Herz-König und landete auf dem Teppich.\n\nKaiser hob das Kinn. Ein König. Viel besser als ein Fisch. Sagte sein Blick.\n\nFrau Grimmbach schlug ihr Heft auf und schrieb. Dann hob sie Kaiser hoch, Karte und alles. „Komm, Kaiser. Hier nimmt einen ja keiner ernst.“ Sie ging mit ihm nach unten.\n\nPapa kam herauf und machte die Wohnungstür zu. „Hab ich die etwa offen gelassen?“ Er ging in die Küche und zog die Tür hinter sich zu.\n\n„Bruno“, sagte Mats. „Der Kater war direkt über dir!“\n\n„Egal.“\n\nMats sah die Flocke auf Brunos Kopf. Sonst hätte Bruno „KATER!“ geschrien und sich hinter der Burg versteckt. Danach hätte er Extra-Flocken verlangt. Für den Schreck.\n\nMats drehte sich zu Ella. „Unserem Bruno ist nicht alles egal. Er liebt Flocken. Und vor Kaiser hat er Schiss.“ Er schluckte. „Das mit dem Egal hab ich geflunkert. Ich war sauer, weil er meinen Trick blöd fand. Ich wollte gemein sein.“\n\nPLOPP.\n\nBruno schüttelte sich. Die Flocke flog von seinem Kopf. Dann schnappte er sie weg und fraß auch die beiden von den Burgtürmen.\n\n„Bruno! Du bist wieder da!“\n\n„Ich war die ganze Zeit da“, sagte Bruno. „Ich hab alles gehört.“\n\nDann schwamm er hinter seine Burg. Nur die Schwanzflosse guckte heraus.\n\n„Tschuldigung!“, rief Mats.\n\nMats streute drei Extra-Flocken ins Wasser. Bruno kam heraus, fraß sie und schwamm zurück hinter die Burg. Ohne ein Wort.\n\n„Ich hab doch die Wahrheit gesagt! Wieso ist es nicht wieder gut?“\n\nElla setzte sich neben ihn. „Ihr habt beide was Gemeines gesagt. Dafür gibt's kein Plopp.“\n\nKAPITEL 3: Nicht im Ärmel\n\nBis zum Abendbrot blieb Bruno hinter seiner Burg. Danach kam Mats im Schlafanzug zurück. Ella kam mit. Die Küchentür war zu. Dahinter klapperte Geschirr. Nur die kleine Lampe über dem Glas brannte.\n\nMats setzte sich im Schneidersitz vor das Regal und stellte den Zylinder neben sich. Er dachte an Lia. Dreimal hatte er ihr Paket aufgerissen. Erst als er gefragt hatte, hatte sie ihm gezeigt, wie der Vorhang aufging.\n\n„Bruno? Ich hab gar nicht gedacht, dass dir alles egal ist. Ich hab gedacht, ich bin dir egal. Weil du meinen Trick doof fandst.“ Er zupfte an seiner Socke. „Dabei wollte ich bloß, dass du ihn gut findest. Tut mir leid, dass ich gesagt hab, dir wär alles egal.“\n\nHinter der Burg rührte sich nichts.\n\n„Ich stell den Hut zurück in Ellas Regal. Wenn du willst, bleibt er da.“\n\nDann wartete Mats. Mats konnte nie warten. Heute wartete er.\n\nDie Schwanzflosse zuckte. Bruno kam halb hinter der Burg hervor.\n\n„Das mit dem Falschüben war gemein“, sagte er. „Von mir.“ Er blubberte. „Und die Karte kommt nicht in den Ärmel.“\n\n„Was?“\n\n„Flach in die Hand, mit dem Daumen fest. Und jetzt setz den Hut auf.“\n\n„Du hast doch gesagt …“\n\n„Ich weiß, was ich gesagt hab. Setz ihn auf.“\n\nMats setzte den Zylinder auf. Er rutschte ihm auf die Nase. Ella klemmte ihm eine seiner Dino-Socken hinten unter den Hutrand. Jetzt saß er.\n\nDer Herz-König war bei Kaiser. Mats nahm die Herz-Dame aus dem Kartenspiel.\n\n„Zeig den leeren Hut“, sagte Bruno. „Wenn du hineingreifst, guckst du Ella an. Wo der Zauberer hinguckt, guckt das Publikum hin.“\n\nMats zeigte den leeren Hut. Er sah Ella in die Augen. Seine Hand ging in den Hut. „Simsalabim.“\n\nHeraus kam die Herz-Dame.\n\nEllas Mund klappte auf. „Ich hab nichts gesehen! Gar nichts!“\n\n„Nicht schlecht. Für einen Anfänger.“ Bruno blubberte. „Das mit dem Ärmel vorhin war trotzdem schlecht.“ Er schwamm eine kleine Runde. „Gegen Kater reicht's.“\n\nMats grinste.\n\n„Woher weißt du das mit dem Hingucken?“, fragte Ella.\n\nBruno sah auf den silbernen Fisch am Hutband. Auf die Mondsichel darüber. Lange.\n\n„Vorhin hast du mich nicht gefragt“, sagte er.\n\n„Da warst du noch verzaubert.“\n\nBruno schwamm ganz nach vorn ans Glas. „Der Hut ist meiner. Ich war der Große Brunello.“\n\nMats ließ die Herz-Dame fallen. „DER Brunello? Vom Plakat? Den Oma gesehen hat?“\n\n„Genau der.“\n\nElla sah die Mondsichel auf dem Hut an. Dann den weißen Fleck über Brunos linkem Auge.\n\n„Du hattest mal Arme und Beine?“, fragte Mats.\n\n„Sogar Augenbrauen. Und einen Kopf, auf den der Hut gepasst hat.“\n\nMats kicherte.\n\n„Und wie bist du …“, fing Ella an.\n\nBruno schwamm ein Stück zurück. „Das ist der Teil, den ich nicht gern erzähle. Heute nicht.“\n\nKönnte Bruno wieder ein Mensch werden? Und würde er dann ausziehen? Mats machte den Mund auf. Dann machte er ihn wieder zu.\n\n„Du musst nichts sagen.“\n\nElla schrieb unter die Mondsichel in ihrem Planer: Kann Bruno wieder ein Mensch werden? Darunter schrieb sie ganz klein: Will er das?\n\nBruno schwamm um seine Burg. „Hab ich's nicht gesagt? Ich hab's gesagt.“\n\n„Wie der Zauber weggeht?“, fragte Ella.\n\n„Da hast du nur ‚egal‘ gesagt“, sagte Mats.\n\n„Sehr deutlich sogar.“ Bruno kam an die Scheibe. „Und jetzt Extra-Flocken. Für den Kater-Schreck.“\n\nElla pinnte Flunker-Karte Nr. 9 neben das Glas. Mats schrieb darunter: Bruno ist nicht alles egal. Ich ihm auch nicht.\n\nUnten im Erdgeschoss schlug Frau Grimmbach ihr Heft auf und stutzte. Da stand ein Eintrag in ihrer eigenen Schrift, und sie konnte sich nicht erinnern, ihn geschrieben zu haben.\n\n„Eintrag 54: Fisch bei Brandts gähnt Kaiser an. GÄHNT!!!“\n\nKaiser lag auf der Heizung und schnarchte. Unter seiner Pfote lag eine Spielkarte. Der Herz-König. Woher er die hatte, wusste Frau Grimmbach nicht."
+  },
+  "gesamtnote": 7,
+  "_meta": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol (codex)",
+    "effort": "high",
+    "costUSD": null,
+    "tokens": {
+      "completion": 65832
+    },
+    "seconds": 310,
+    "words": [
+      467,
+      618,
+      797
+    ],
+    "revisedWords": [
+      455,
+      602,
+      617
+    ]
+  }
+}

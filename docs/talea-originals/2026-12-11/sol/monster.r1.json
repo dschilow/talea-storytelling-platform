@@ -1,0 +1,729 @@
+{
+  "canonChecks": [
+    {
+      "quote": "Am Nachmittag war sie auf der nassen Hofstufe umgeknickt.",
+      "fact": "Omas Verletzung begründet die erlaubte Vertretung auf dieser Schicht.",
+      "agrees": true
+    },
+    {
+      "quote": "„Und nachts nicht fahren“, sagte Mama Sina.",
+      "fact": "Sina weiß von der Nachtschicht und ist in die Entscheidung einbezogen.",
+      "agrees": true
+    },
+    {
+      "quote": "Um den Hals trug sie ihre winzige alte Azubi-Weste wie einen Schal.",
+      "fact": "Sina war als Kind Azubine. Ihre erste Weste trug sie schon in Folge 7 als Schal.",
+      "agrees": true
+    },
+    {
+      "quote": "Wie jedes Wochenende hatte Jona zuerst den Riegel an der Pensionsklappe geprüft.",
+      "fact": "Seit den Abdrücken vor der Pension prüft Jona den Riegel zu Beginn jedes Wochenendes.",
+      "agrees": true
+    },
+    {
+      "quote": "Um Mitternacht knackte der Monster-Funk auf dem Fensterbrett.",
+      "fact": "Der Monster-Funk steht auf Omas Küchenfensterbrett.",
+      "agrees": true
+    },
+    {
+      "quote": "„Schattenalarm. Stadtbücherei, Kinderabteilung. Seit drei Nächten wandern Schatten über die Wände. Morgens liegen alle Bilderbücher aufgeschlagen auf dem Boden.“",
+      "fact": "Der Funk meldet einen örtlichen Einsatz anhand sichtbarer Schatten und Unordnung.",
+      "agrees": true
+    },
+    {
+      "quote": "„Sina“, sagte sie. „Du fährst.“",
+      "fact": "Sina darf Oma als erwachsene ehemalige Azubine vertreten.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ich bin noch nie mit Gertrud gefahren.“",
+      "fact": "In Folge 7 ist Sina bereits in Gertrud mitgefahren. Gemeint ist hier, dass sie noch nie am Steuer saß.",
+      "agrees": false
+    },
+    {
+      "quote": "„Gertrud fährt fast von allein. Du musst nur lenken.“",
+      "fact": "Gertrud kann seit Folge 8 nachweislich selbst langsam rollen. Auf der Fahrt zur Bücherei lenkt Sina.",
+      "agrees": true
+    },
+    {
+      "quote": "„Und Jona leitet.“",
+      "fact": "Jona darf die Einsatzleitung übernehmen. In Folge 4 und 7 hat er bereits Einsätze geleitet, jeweils mit Oma vor Ort.",
+      "agrees": true
+    },
+    {
+      "quote": "„Wer hat in der Turnhalle gepfiffen? Wer hat siebenundvierzig Schlaufen gelöst?“",
+      "fact": "Jona gab in Folge 4 mit der Pfeife das Signal und löste in Folge 7 siebenundvierzig Schlaufen.",
+      "agrees": true
+    },
+    {
+      "quote": "Sie zog ein kleines Funkgerät aus der Schublade und drückte es Jona in die Hand.",
+      "fact": "Oma kann Sina und Jona per Funk begleiten. Das tragbare Gerät ergänzt den Monster-Funk auf der Fensterbank.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ich bin hier. Die ganze Zeit.“",
+      "fact": "Oma bleibt auf dem Hof erreichbar und überlässt Sina die Begleitung vor Ort.",
+      "agrees": true
+    },
+    {
+      "quote": "Jona holte seine Weste vom Haken in der Pension und zog die Gummistiefel an.",
+      "fact": "Jona trägt seine Warnweste und Gummistiefel. Seit Folge 6 hat er einen eigenen Haken in der Pension.",
+      "agrees": true
+    },
+    {
+      "quote": "Im Hof stieg Mama in Gertruds Führerhaus.",
+      "fact": "Sina übernimmt den Fahrerplatz im einzigen Wagen der Crew.",
+      "agrees": true
+    },
+    {
+      "quote": "Gertruds Scheinwerfer blieben dunkel.",
+      "fact": "Gertrud kann ihre Scheinwerfer als Ausdrucksmittel einsetzen und selbst auf die Crew reagieren.",
+      "agrees": true
+    },
+    {
+      "quote": "„Heute fährt Mama, und ich sag an.“",
+      "fact": "Sina fährt, Jona leitet. Die Zuständigkeiten sind getrennt.",
+      "agrees": true
+    },
+    {
+      "quote": "Gertrud sah zu Mama hinauf.",
+      "fact": "Gertrud ist eine eigenwillige Figur und reagiert ohne Worte.",
+      "agrees": true
+    },
+    {
+      "quote": "Auf die kleine, ausgeblichene Weste an ihrem Hals.",
+      "fact": "Sinas alte Weste ist klein und ausgeblichen. Sie trägt sie um den Hals.",
+      "agrees": true
+    },
+    {
+      "quote": "Dann blinkte sie zweimal, und der Motor sprang an.",
+      "fact": "Zweimaliges Blinken ist Gertruds etablierter Gruß.",
+      "agrees": true
+    },
+    {
+      "quote": "„Für Schatten nehmen wir ‚Schattenboxer‘!“, rief Oma.",
+      "fact": "Oma wählt einen erfundenen Rocksong passend zum Einsatz.",
+      "agrees": true
+    },
+    {
+      "quote": "Dann sang sie.",
+      "fact": "Oma kann den Einsatzsong auch ohne Kassette anstimmen, wie in Folge 8.",
+      "agrees": true
+    },
+    {
+      "quote": "Gertrud hupte im Takt.",
+      "fact": "Gertrud begleitet Omas Einsatzsong mit der Hupe.",
+      "agrees": true
+    },
+    {
+      "quote": "Mama lachte und lenkte ganz langsam durchs Hoftor.",
+      "fact": "Sina fährt aus eigener Verantwortung. Jona fährt nie selbst.",
+      "agrees": true
+    },
+    {
+      "quote": "„Sonderabfuhr? Für Schatten?“",
+      "fact": "Herr Petersen kennt die Crew als Sonderabfuhr. Schatten kann er als Außenstehender wahrnehmen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Für alles, was nachts liegen bleibt“, sagte Mama.",
+      "fact": "Sina verwendet die Deckbezeichnung der Crew und erzählt Außenstehenden nichts von Monstern.",
+      "agrees": true
+    },
+    {
+      "quote": "Mama zeigte auf Jona.",
+      "fact": "Sina überlässt Jona die Einsatzleitung.",
+      "agrees": true
+    },
+    {
+      "quote": "Mama parkte Gertrud direkt vor dem großen Fenster der Kinderabteilung.",
+      "fact": "Sina bleibt Fahrerin. Gertrud arbeitet vom Einsatzort aus mit.",
+      "agrees": true
+    },
+    {
+      "quote": "Herr Petersen schloss die Tür auf und blieb lieber draußen.",
+      "fact": "Herr Petersen gewährt der Sonderabfuhr Zutritt. Sina ist mit Jona im Gebäude.",
+      "agrees": true
+    },
+    {
+      "quote": "Überall lagen Bilderbücher auf dem Boden, aufgeschlagen.",
+      "fact": "Die sichtbare Unordnung aus dem Notruf findet sich am Einsatzort wieder.",
+      "agrees": true
+    },
+    {
+      "quote": "„HATSCHI!“, machte Flusi.",
+      "fact": "Flusi niest unmittelbar vor dem Auftauchen des Monsters.",
+      "agrees": true
+    },
+    {
+      "quote": "An der Wand wuchs ein Schatten.",
+      "fact": "Der Schattenschreck erscheint als Schatten. Er ist ein eigenständiger Fall und keine Enthüllung des Sockenkönigs.",
+      "agrees": true
+    },
+    {
+      "quote": "„Schattenschreck“, flüsterte Flusi. „Flusi will heim.“",
+      "fact": "Flusi spricht in kurzen Sätzen in der dritten Person. Er darf Angst haben und bleibt im Team.",
+      "agrees": true
+    },
+    {
+      "quote": "Jona zählte die Regale. Eins, zwei, drei.",
+      "fact": "Jona zählt, wenn er Angst hat.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ich hab Angst“, flüsterte Jona.",
+      "fact": "Jona kann seine Angst aussprechen. Die Serie behandelt sie ernst.",
+      "agrees": true
+    },
+    {
+      "quote": "„Darf der Chef“, sagte Mama leise. „Was machen wir?“",
+      "fact": "Sina gibt Jona Rückhalt und lässt ihn entscheiden. Sie bleibt bei ihm.",
+      "agrees": true
+    },
+    {
+      "quote": "„Moment … ich weiß die Schwäche! Schatten verschwinden, wenn es hell wird. Alle Lampen an!“",
+      "fact": "Jonas Erkennungssatz steht wörtlich im Text. Sein erster Versuch ist falsch.",
+      "agrees": true
+    },
+    {
+      "quote": "Plötzlich war an jeder Wand einer.",
+      "fact": "Helles weißes Licht verschärft das Problem. Es ist keine weitere Schwäche des Monsters.",
+      "agrees": true
+    },
+    {
+      "quote": "Die Schatten krochen zusammen, bis es wieder einer war.",
+      "fact": "Die vielen Schatten gehören zu demselben Monster.",
+      "agrees": true
+    },
+    {
+      "quote": "Jona drückte auf das Funkgerät.",
+      "fact": "Jona greift auf die vereinbarte Funkbegleitung zurück.",
+      "agrees": true
+    },
+    {
+      "quote": "„Schatten hatte ich noch nie, Süßer.“",
+      "fact": "Oma nennt Jona wie gewohnt Süßer. Keine frühere Folge etabliert einen Schattenschreck-Einsatz.",
+      "agrees": true
+    },
+    {
+      "quote": "„Du bist da. Ich nicht. Was siehst du?“",
+      "fact": "Oma unterstützt aus der Ferne. Die Beobachtung bleibt Jonas Aufgabe.",
+      "agrees": true
+    },
+    {
+      "quote": "Für einen Augenblick leuchtete eine Kralle rot. Ein Zahn leuchtete golden.",
+      "fact": "Gertruds gelbes Licht liefert vor der Lösung einen beobachtbaren Hinweis auf die Schwäche.",
+      "agrees": true
+    },
+    {
+      "quote": "Ein kleines flaches Boot aus Pappe, an einem dünnen Stab.",
+      "fact": "Das Boot ist eine der vergessenen Schattenspielfiguren, aus denen der Schattenschreck besteht.",
+      "agrees": true
+    },
+    {
+      "quote": "Jona hielt es in Gertruds Licht.",
+      "fact": "Jona prüft seine Beobachtung am Ursprungsmaterial.",
+      "agrees": true
+    },
+    {
+      "quote": "„Für Schattentheater.“",
+      "fact": "Jona erkennt den vorgesehenen Ursprung des Monsters.",
+      "agrees": true
+    },
+    {
+      "quote": "Er ging mit Mama zur Vorlesebühne, Schritt für Schritt.",
+      "fact": "Die erwachsene Begleitung bleibt bei Jona.",
+      "agrees": true
+    },
+    {
+      "quote": "„Hat mal einer gebracht, für die Vorlesestunde. Aufgemacht hat sie nie jemand.“",
+      "fact": "Die Figuren wurden in der Bücherei vergessen. Herr Petersen kann persönlich nur bezeugen, dass er die Kiste nie geöffnet hat.",
+      "agrees": true
+    },
+    {
+      "quote": "„Moment … ich weiß die Schwäche. Warmes Licht von hinten. Dann sieht man, wer sie sind. Wir bauen eine Bühne.“",
+      "fact": "Jona leitet die vorgesehene Schwäche aus dem Ursprung ab. Der wörtliche Erkennungssatz ist bereits beim Fehlversuch gefallen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Oma, wie macht Gertrud ihr Licht ganz weich?“",
+      "fact": "Jona bittet Oma gezielt um ihr Wissen über Gertrud und behält die Einsatzleitung.",
+      "agrees": true
+    },
+    {
+      "quote": "„Standlicht, Süßer. Sag's ihr nett.“",
+      "fact": "Oma gibt einen kurzen Tipp. Gertrud kann selbst auf Bitten reagieren.",
+      "agrees": true
+    },
+    {
+      "quote": "„Gertrud? Standlicht, bitte. Genau aufs Laken.“",
+      "fact": "Jona gibt Gertrud ein Signal. Er bedient oder fährt den Wagen nicht selbst.",
+      "agrees": true
+    },
+    {
+      "quote": "„Flusi, du hältst oben die Ecke fest.“",
+      "fact": "Flusi wird am Fang beteiligt und bleibt auf der Seite der Crew.",
+      "agrees": true
+    },
+    {
+      "quote": "„Flusi hilft!“",
+      "fact": "Flusis Erkennungssatz steht wörtlich im Text.",
+      "agrees": true
+    },
+    {
+      "quote": "Mama stellte sich neben ihn.",
+      "fact": "Sina bleibt beim entscheidenden Fangschritt bei Jona.",
+      "agrees": true
+    },
+    {
+      "quote": "Vorne auf dem Laken erschien ein Boot mit einem roten, leuchtenden Segel.",
+      "fact": "Unter warmem Gegenlicht wird der Ursprung erkennbar. Das ist der vorgesehene Fangmechanismus.",
+      "agrees": true
+    },
+    {
+      "quote": "„Erzähl weiter, Chef“, sagte Mama. „Ich sag's dir nachher.“",
+      "fact": "Sina greift Jona erzählerisch unter die Arme und lässt ihn die Szene führen.",
+      "agrees": true
+    },
+    {
+      "quote": "Die Krallen von vorhin waren Zweige gewesen. Die Zähne waren ein Zaun.",
+      "fact": "Der Schattenschreck ist harmlos. Sein bedrohliches Aussehen kommt von den vergessenen Figuren.",
+      "agrees": true
+    },
+    {
+      "quote": "Als das Licht fast aus war, gab es keinen Schatten mehr.",
+      "fact": "Eine einzige Schwäche muss den Fang erklären. Der Satz legt nahe, dass am Ende gerade das Ausschalten des Lichts den Schattenschreck auflöst.",
+      "agrees": false
+    },
+    {
+      "quote": "„Noch mal?“, piepste die Gans.",
+      "fact": "Die Figuren reagieren nach dem Fang freiwillig und bleiben unversehrt. Dass sie Teile eines einzigen Monsters sind, wird erst im Schlussbild deutlich.",
+      "agrees": true
+    },
+    {
+      "quote": "„Ab in die … Kiste, Süße.“",
+      "fact": "Die Abwandlung kann als Jonas Gag bleiben. Omas feststehendes „Ab in die Tonne, Süße!“ fehlt im Original vollständig.",
+      "agrees": false
+    },
+    {
+      "quote": "Die Figuren legten sich in ihre Kiste, eine auf die andere.",
+      "fact": "Das Monster wird schonend aufgenommen. Die Figuren gehen freiwillig in ihren vertrauten Behälter.",
+      "agrees": true
+    },
+    {
+      "quote": "Unter der letzten, ganz unten im Filz, lag etwas. Ein alter, langer Schlüssel an einem runden Anhänger.",
+      "fact": "Der Schlüssel liegt wie vorgesehen unter den Schattenspielfiguren. Im Original bewacht oder übergibt ihn der Schattenschreck allerdings nicht erkennbar.",
+      "agrees": true
+    },
+    {
+      "quote": "Eine Waschmaschine mit einem Stern im runden Fenster.",
+      "fact": "Das Zeichen entspricht genau dem Blechschild, das Sina in Folge 7 beschrieben hat. Sie hat damals keinen Schlüsselanhänger beschrieben.",
+      "agrees": true
+    },
+    {
+      "quote": "Er hatte es unter Steckbrief Nr. 7 gemalt.",
+      "fact": "Jona hat das Blechschild in Folge 7 unter dem Steckbrief des Kabelsalats gezeichnet.",
+      "agrees": true
+    },
+    {
+      "quote": "Letzte Woche hatte es über einer abgeschlossenen Tür gehangen.",
+      "fact": "In Folge 8 sah Jona das Schild über der verschlossenen Hintertür des Waschsalons.",
+      "agrees": true
+    },
+    {
+      "quote": "„Der Schlüssel vom Waschsalon“, flüsterte er.",
+      "fact": "Jona verbindet den Fund mit dem alten Waschsalon. Der Fund zeigt nicht, in welches Schloss der Schlüssel passt.",
+      "agrees": true
+    },
+    {
+      "quote": "„Die war im Schaufenster vom Waschsalon. Als ich klein war.“",
+      "fact": "Sinas neue Kindheitserinnerung verbindet die Figuren mit dem Waschsalon und widerspricht ihrer Erinnerung aus Folge 7 nicht.",
+      "agrees": true
+    },
+    {
+      "quote": "„War eine Krone dabei?“",
+      "fact": "Jona stellt eine Frage. Der Sockenkönig wird weder gezeigt noch identifiziert.",
+      "agrees": true
+    },
+    {
+      "quote": "„Boot, Gans, Baum, Zaun, Sonne, Mond. Keine Krone.“",
+      "fact": "Die Aufzählung enthüllt nichts über Herkunft oder Absicht des Sockenkönigs und liefert keinen weiteren belastbaren Staffelinweis.",
+      "agrees": true
+    },
+    {
+      "quote": "„Dann haben sie die Figuren und den Schlüssel zusammen eingepackt“, sagte Jona. „Als der Waschsalon zugemacht hat.“",
+      "fact": "Die gemeinsame Aufbewahrung passt zur Vorgabe. Wann und von wem alles eingepackt wurde, kann Jona aus den vorliegenden Hinweisen nicht wissen.",
+      "agrees": false
+    },
+    {
+      "quote": "„Sind die Schatten weg?“",
+      "fact": "Herr Petersen fragt nach dem, was er als Außenstehender gesehen hat.",
+      "agrees": true
+    },
+    {
+      "quote": "„Nehmen Sie sie mit. Mit allem, was drin ist.“",
+      "fact": "Die Crew erhält die Erlaubnis, die Kiste samt Inhalt mitzunehmen.",
+      "agrees": true
+    },
+    {
+      "quote": "„Oma. Wir haben den Schlüssel vom Waschsalon.“",
+      "fact": "Oma erfährt per Funk vom Fund. Die Crew hält ihn vor keinem Elternteil geheim.",
+      "agrees": true
+    },
+    {
+      "quote": "In der Küche pustete Oma jede Figur vorsichtig ab, den Fuß noch auf dem Kissen.",
+      "fact": "Neue Monster werden behutsam und ihrem Material entsprechend gereinigt.",
+      "agrees": true
+    },
+    {
+      "quote": "„Papier kommt nicht in die Wanne“, sagte sie. „Papier kriegt Puste.“",
+      "fact": "Die Papp- und Papierfiguren werden trocken gereinigt.",
+      "agrees": true
+    },
+    {
+      "quote": "Der Kabelsalat schraubte warme Glühbirnen hinein.",
+      "fact": "Der Kabelsalat nutzt seinen seit Folge 7 etablierten Job als Elektriker der Pension.",
+      "agrees": true
+    },
+    {
+      "quote": "Das Gähnmonster gähnte in seine Mütze.",
+      "fact": "Der Nachtruhe-Wächter gähnt wie vereinbart nur in seine Mütze.",
+      "agrees": true
+    },
+    {
+      "quote": "Die Krümelkrake klatschte mit allen acht Armen.",
+      "fact": "Die Krümelkrake hat acht Arme und lebt in der Pension.",
+      "agrees": true
+    },
+    {
+      "quote": "„Laternenanzünder“, sagte Jona. „Jeden Abend. Wenn ihr mögt.“",
+      "fact": "Das neue Monster bekommt einen freiwilligen, passenden Job in der Pension.",
+      "agrees": true
+    },
+    {
+      "quote": "Jona holte Omas dicken Ordner und schrieb Monster-Steckbrief Nr. 9: Schattenschreck.",
+      "fact": "Jona führt den Ordner und schreibt den neunten Monster-Steckbrief.",
+      "agrees": true
+    },
+    {
+      "quote": "Schwäche: Warmes Licht von hinten. Dann sieht man, wer sie sind.",
+      "fact": "Der Steckbrief nennt genau die vorgesehene Schwäche. Die Fangszene muss sie ebenso eindeutig zeigen.",
+      "agrees": true
+    },
+    {
+      "quote": "Fangtrick: Eine Bühne aus einem Laken, Gertruds Standlicht und eine Geschichte.",
+      "fact": "Die Bühne setzt die Schwäche ein. Die Geschichte kann die Figuren zum Mitspielen bewegen.",
+      "agrees": true
+    },
+    {
+      "quote": "Darunter malte er den Schlüssel mit dem runden Anhänger.",
+      "fact": "Jona hält den Staffelfund wie frühere Hinweise als Zeichnung unter dem Steckbrief fest.",
+      "agrees": true
+    },
+    {
+      "quote": "„Jawohl, Chef“, sagte sie.",
+      "fact": "Oma verwendet die seit Folge 4 etablierte Anrede, wenn Jona die Führung übernimmt.",
+      "agrees": true
+    },
+    {
+      "quote": "„Nächste Woche gehen wir zusammen hin. Mit Fuß.“",
+      "fact": "Der Ausblick auf den nächsten Einsatz gehört zum separat gespeicherten Teaser.",
+      "agrees": false
+    },
+    {
+      "quote": "Als die erste Amsel sang, schliefen alle Monster ein.",
+      "fact": "Die Nachtschicht endet mit dem ersten Vogelgesang. Alle Monster schlafen ein.",
+      "agrees": true
+    },
+    {
+      "quote": "Der Schattenschreck in seiner Kiste, flach wie ein zugeklapptes Buch.",
+      "fact": "Die Figuren werden am Schluss wieder ausdrücklich als ein Monster bezeichnet.",
+      "agrees": true
+    },
+    {
+      "quote": "Flusi in Jonas Kapuze.",
+      "fact": "Flusi bleibt bei Jona und schläft beim Vogelgesang ein.",
+      "agrees": true
+    }
+  ],
+  "dimensions": {
+    "figurenkonsistenz": {
+      "score": 7,
+      "why": "„Darf der Chef“ trifft Sinas warmen, verschmitzten Ton. „Ich bin noch nie mit Gertrud gefahren“ widerspricht ihrer Mitfahrt in Folge 7. Jonas Einsatzleitung ist glaubwürdig, ihre Premiere besteht in Omas Abwesenheit vor Ort."
+    },
+    "plotKohaerenz": {
+      "score": 6,
+      "why": "„Da ist Farbe drin“ kündigt die Lösung gut an. „Als das Licht fast aus war, gab es keinen Schatten mehr“ hängt den Erfolg anschließend ans falsche Signal. Die Gans gerät auf der falschen Seite des Lakens ins Licht, und der Schlüssel kommt beim Einpacken zum Vorschein, ohne dass sein Bewacher ihn bewusst freigibt."
+    },
+    "sprachqualitaet": {
+      "score": 8,
+      "why": "„Das Segel leuchtete rot wie ein Kirschbonbon“ ist konkret, knapp und gut vorlesbar. „Ganz unten im Filz“ und „Genau aufs Laken“ verlangen ausgerechnet im Fang und beim Fund zusätzliche Vorstellungsarbeit."
+    },
+    "emotionaleTiefe": {
+      "score": 8,
+      "why": "„Seine Stimme wackelte. Er sprach trotzdem weiter“ zeigt Jonas Mut in einer hörbaren Handlung. Am Schluss hält er das Funkgerät noch fest. Eine kleine letzte Entscheidung könnte zeigen, was Jona durch die Schicht gewonnen hat."
+    },
+    "altersangemessenheit": {
+      "score": 7,
+      "why": "„Die Zähne waren ein Zaun“ löst den Grusel mit einem Bild auf, das ein sechsjähriges Kind versteht. Bei „Warmes Licht von hinten“ und dem anschließenden Abdunkeln muss es die entscheidende Regel selbst zusammensetzen."
+    },
+    "ende": {
+      "score": 7,
+      "why": "„Flach wie ein zugeklapptes Buch“ ist ein gutes Schlussbild für das Büchereimonster. Der Text lässt die verstreuten Bücher liegen und schiebt mit „Nächste Woche gehen wir zusammen hin“ noch den Ausblick auf die nächste Folge ein."
+    },
+    "kanonTreue": {
+      "score": 7,
+      "why": "„Eine Waschmaschine mit einem Stern im runden Fenster“ greift das richtige Zeichen aus Folge 7 und 8 auf. Sinas angeblich erste Mitfahrt und der fehlende wörtliche Tonnenspruch sind konkrete Abweichungen. Omas Funkbegleitung und Sinas Anwesenheit halten die zentrale Begleitregel ein."
+    },
+    "weitererzaehlFaktor": {
+      "score": 8,
+      "why": "„Die Zähne waren ein Zaun“ ist eine Enthüllung zum Nacherzählen. „Darf der Chef“ ist kurz genug für den Schulhof. Der Ganslaut und der geliehene Tonnenspruch kommen nah an einen größeren Lacher heran."
+    }
+  },
+  "kinderCheck": {
+    "verstaendlichkeit": {
+      "score": 7,
+      "stolpersteine": [
+        {
+          "quote": "Er saß im Schlafanzug am Küchentisch und zählte die Erbsen durch den Beutel.",
+          "warum": "Das Kind muss sich einen durchsichtigen Beutel vorstellen. Bei einem undurchsichtigen Beutel funktioniert das Bild nicht.",
+          "vorschlag": "Durch den klaren Beutel konnte Jona die Erbsen sehen. Er zählte bis neunundachtzig."
+        },
+        {
+          "quote": "„Ich bin noch nie mit Gertrud gefahren.“",
+          "warum": "Mitfahren und selber fahren werden im Satz verwechselt. Kinder, die Folge 7 kennen, haben Sina auf dem Beifahrersitz gesehen.",
+          "vorschlag": "„Ich saß bei Gertrud noch nie am Steuer.“"
+        },
+        {
+          "quote": "Hinten stand eine kleine Vorlesebühne.",
+          "warum": "Wer das Wort zum ersten Mal hört, weiß noch nicht, wie diese Bühne aussieht und warum darunter eine Kiste stehen kann.",
+          "vorschlag": "Hinten stand eine niedrige Bühne mit einem Sessel zum Vorlesen."
+        },
+        {
+          "quote": "„Die suchen ihre Geschichte“, sagte er.",
+          "warum": "Die Geschichte kommt als fertige Behauptung. Die aufgeschlagenen Bilderbücher geben Jona einen Anlass für eine Vermutung.",
+          "vorschlag": "Jona sah die Bilder in den offenen Büchern. „Vielleicht sucht er eine Geschichte.“"
+        },
+        {
+          "quote": "„Warmes Licht von hinten. Dann sieht man, wer sie sind.“",
+          "warum": "Warmes Licht klingt für ein Kind schnell nach einer heißen Lampe. Es fehlt der Bezug zum gelben Streifen, in dem das Segel eben rot geworden ist.",
+          "vorschlag": "„Gertruds gelbes Licht. Wenn es von hinten durch die Figuren scheint, kommen die Farben raus.“"
+        },
+        {
+          "quote": "„Standlicht, Süßer. Sag's ihr nett.“",
+          "warum": "Das Autowort erklärt weder die kleinen Lampen noch den sichtbaren Unterschied.",
+          "vorschlag": "„Sag Standlicht, Süßer. Dann leuchten nur die kleinen Lampen.“"
+        },
+        {
+          "quote": "Draußen wurden Gertruds Scheinwerfer kleiner und weicher.",
+          "warum": "Das Bild lädt dazu ein, sich schrumpfende Lampen vorzustellen. Gemeint ist ein Wechsel des Lichts.",
+          "vorschlag": "Gertrud schaltete die großen Lampen aus. Zwei kleine leuchteten gelb weiter."
+        },
+        {
+          "quote": "Es rutschte über den Boden, um das Laken herum, ins Licht.",
+          "warum": "Das Kind muss Fenster, Laken und Figuren verfolgen. Die Gans muss wie das Boot auf der beleuchteten Seite vor das Tuch.",
+          "vorschlag": "Neben dem Boot schob sich eine Gans ins Licht. Ihr Schnabel ragte bis ans Laken."
+        },
+        {
+          "quote": "Unter der letzten, ganz unten im Filz, lag etwas.",
+          "warum": "Die letzte Figur bleibt unbenannt. Dazu muss das Kind noch wissen, dass mit Filz der weiche Stoff in der Kiste gemeint ist.",
+          "vorschlag": "Die Gans hob den weichen Stoff am Boden der Kiste an. Darunter lag ein Schlüssel."
+        },
+        {
+          "quote": "Der Kabelsalat schraubte warme Glühbirnen hinein.",
+          "warum": "Dass die Glühbirnen schon beim Einschrauben warm sein sollen, lenkt vom Lichteffekt ab.",
+          "vorschlag": "Der Kabelsalat drehte Birnen in die Laternen. Als die Gans an der Schnur zog, leuchtete die erste gelb."
+        }
+      ]
+    },
+    "humor": {
+      "score": 8,
+      "witze": [
+        {
+          "quote": "„Au.“ Sie setzte sich wieder hin. Die Erbsen rutschten.",
+          "zuendet": "ja",
+          "warum": "Omas Startreflex verliert in drei kurzen Schlägen gegen ihren Fuß und die rutschenden Erbsen."
+        },
+        {
+          "quote": "„Ich weiß auch nie alles. Ich bin nur lauter.“",
+          "zuendet": "ja",
+          "warum": "Oma nimmt sich selbst aufs Korn. Kinder hören den Witz sofort in ihrer Stimme."
+        },
+        {
+          "quote": "Durchs Funkgerät klang es, als würde jemand in eine Blechdose singen. Gertrud hupte im Takt.",
+          "zuendet": "ja",
+          "warum": "Zwei Geräusche, die man beim Vorlesen spielen kann. Gertrud nimmt die kratzige Darbietung völlig ernst."
+        },
+        {
+          "quote": "„Darf der Chef“, sagte Mama leise.",
+          "zuendet": "ja",
+          "warum": "Sina gibt ausgerechnet dem Chef die Erlaubnis, Angst zu haben. Das überrascht und tröstet zugleich."
+        },
+        {
+          "quote": "„Gak-gak“, machte Mama für die Gans.",
+          "zuendet": "halb",
+          "warum": "Ein Gänselaut allein trägt Flusis heftigen Kicheranfall kaum.",
+          "besser": "Sina schnattert „Gak! Gak!“ und hält Jona die freie Hand wie einen Schnabel hin, der mit aufs Boot will."
+        },
+        {
+          "quote": "„Nur geliehen, Oma.“",
+          "zuendet": "ja",
+          "warum": "Oma erkennt ihren Spruch sogar durchs knisternde Funkgerät. Jona antwortet trocken."
+        },
+        {
+          "quote": "„Papier kommt nicht in die Wanne“, sagte sie. „Papier kriegt Puste.“",
+          "zuendet": "ja",
+          "warum": "Der Sprachrhythmus funktioniert, und Omas Spezialbehandlung klingt wie etwas, das nur sie sagen würde."
+        },
+        {
+          "quote": "„Nächste Woche gehen wir zusammen hin. Mit Fuß.“",
+          "zuendet": "halb",
+          "warum": "„Mit Fuß“ ist trocken, hängt aber an einer Einladung in die nächste Folge, während der eigentliche Einsatz schon vorbei ist.",
+          "besser": "Oma meldet sich zum Schichtende noch einmal und erklärt ihren Fuß zum ersten, der Feierabend hatte."
+        }
+      ]
+    },
+    "unterhaltung": {
+      "score": 8,
+      "durchhaenger": [
+        {
+          "stelle": "Kapitel 1, vom Einsteigen bis „Mama lachte und lenkte ganz langsam durchs Hoftor.“",
+          "warum": "Zweimal „Nichts“, dann Bitte, Weste und Start. Der zweite Stillstand bringt keine neue Beobachtung.",
+          "vorschlag": "Ein Startversuch reicht. Auf Jonas Bitte folgen Sinas Weste, Gertruds Gruß und Sinas zweiter Dreh am Schlüssel."
+        },
+        {
+          "stelle": "Kapitel 2, ab „Diesmal sagte er genau, wer was macht.“",
+          "warum": "Die Ansage erklärt, was die Dialoge gleich zeigen. Gleichzeitig verschweigt sie den einen Handgriff, der für die Bühne zählt, nämlich wo das Laken aufgehängt wird.",
+          "vorschlag": "Die Ansage streichen. Jona zeigt auf die Regale vor dem Fenster und holt das Laken mit Sina."
+        },
+        {
+          "stelle": "Kapitel 3, zwischen „Der Schlüssel vom Waschsalon“ und „Sind die Schatten weg?“",
+          "warum": "Schaufenstererinnerung, Kronenfrage, Aufzählung und zugespitzte Herkunftsbehauptung bremsen den Fund. Die Figurenliste ist gerade erst auf der Bühne erschienen.",
+          "vorschlag": "Sinas Erinnerung beim Anblick der Gans einsetzen. Am Schlüssel genügen Zeichen, Wiedererkennen und die kurze Funkmeldung."
+        }
+      ]
+    },
+    "logikLuecken": [
+      {
+        "quote": "„Ich bin noch nie mit Gertrud gefahren.“",
+        "problem": "Sina war in Folge 7 Mitfahrerin. Jona hat außerdem schon zuvor Einsatzentscheidungen geleitet.",
+        "fix": "Sina hatte noch nie das Steuer. Oma benennt ihre eigene Abwesenheit vor Ort als neue Verantwortung für Jona."
+      },
+      {
+        "quote": "„Aufgemacht hat sie nie jemand.“",
+        "problem": "Herr Petersen behauptet mehr, als er wissen kann. Der Deckel steht inzwischen sichtbar offen, ohne dass seine aktuelle Stellung vom früheren Zustand unterschieden wird.",
+        "fix": "Petersen sagt, dass er selbst die Kiste nie geöffnet hat und dass der Deckel abends noch zu war."
+      },
+      {
+        "quote": "„Die suchen ihre Geschichte“, sagte er.",
+        "problem": "Jona weiß noch nicht, was das Monster will. Zudem kann der Satz die Geschichte wie eine zweite Schwäche erscheinen lassen.",
+        "fix": "Die Bilderbücher lösen eine Vermutung aus. Das gelbe Licht zeigt bereits vor Jonas erstem Erzählsatz die Gestalt des Boots."
+      },
+      {
+        "quote": "„Spannst du es zwischen die zwei Regale da?“",
+        "problem": "Die Regale sind räumlich unbestimmt. Sina hat das Laken noch im Wagen, und sein Weg in die Bücherei fehlt.",
+        "fix": "Gertrud parkt mit der Nase zum Fenster. Sina und Jona holen das Laken zusammen und hängen es zwischen zwei Regale am Fenster."
+      },
+      {
+        "quote": "Es rutschte über den Boden, um das Laken herum, ins Licht.",
+        "problem": "Das Laken trennt Lichtquelle und Zuschauer. Der Gans fehlt ein klarer Platz neben dem Boot auf der beleuchteten Seite.",
+        "fix": "Die Gans schiebt sich auf derselben Seite neben das Boot und dicht ans Laken."
+      },
+      {
+        "quote": "Als das Licht fast aus war, gab es keinen Schatten mehr.",
+        "problem": "Die Dramaturgie macht das Abdunkeln zur Auflösung. Unklar bleibt außerdem, ob der Schattenschreck verschwindet, zerfällt oder nur ruhig wird.",
+        "fix": "Der große Zackenschatten geht schon im gelben Licht in seine erkennbaren, unverletzten Figuren über. Gertrud dimmt danach für den Sonnenuntergang."
+      },
+      {
+        "quote": "Unter der letzten, ganz unten im Filz, lag etwas.",
+        "problem": "Der Schlüssel fällt der Crew beim Einpacken zu. Die geplante Bewachung und die freiwillige Freigabe fehlen.",
+        "fix": "Der Schatten wehrt Jonas Griff nach der Kiste mit einem Schutzreflex ab. Nach dem Fang zeigt die Gans Jona das Versteck und schiebt ihm den Schlüssel zu."
+      },
+      {
+        "quote": "„Dann haben sie die Figuren und den Schlüssel zusammen eingepackt“, sagte Jona. „Als der Waschsalon zugemacht hat.“",
+        "problem": "Jona kennt den Zeitpunkt des Einpackens nicht. In Folge 7 beschrieben wurde das Schild am Gebäude, kein Schlüsselanhänger.",
+        "fix": "Ein Zettel an der Kiste nennt die Herkunft der Figuren, Sina erkennt die Gans, und Jona erkennt am Schlüssel das Zeichen vom Schild. Die passende Tür bleibt ungeprüft."
+      },
+      {
+        "quote": "„Sind die Schatten weg?“",
+        "problem": "Die Fangsache ist gelöst, der zweite Teil des Notrufs bleibt offen. Die Bilderbücher liegen noch überall.",
+        "fix": "Vor der Abfahrt kommen die Bücher sichtbar zurück in die Regale."
+      }
+    ],
+    "schulhofSatz": "„Ich weiß auch nie alles. Ich bin nur lauter.“",
+    "staerksteMomente": [
+      "Sina sagt „Darf der Chef“, als Jona sich zu seiner Angst bekennt. Danach gibt sie ihm die Entscheidung zurück.",
+      "Das rote Segel leuchtet wie ein Kirschbonbon. Jona sieht den Hinweis, hält das Boot ins Licht und kann seine Vermutung prüfen.",
+      "Aus den Zähnen wird ein Zaun. Das Kind bekommt einen zweiten Blick auf genau das Bild, vor dem es eben noch Angst hatte.",
+      "Gertrud macht den Sonnenuntergang selbst. Die Szene gibt ihr eine Aufgabe, die nur sie übernehmen kann.",
+      "Der Waschmaschinenstern ist ein Fund zum Wiedererkennen. Wer sich an Jonas Zeichnung erinnert, kann mit ihm darauf kommen."
+    ]
+  },
+  "mustFix": [
+    "„Ich bin noch nie mit Gertrud gefahren.“ → Sina war in Folge 7 dabei. Sie hatte noch nie das Steuer. Jonas Premiere ist die Leitung mit Oma am Funk, denn Entscheidungen hat er schon in der Turnhalle und beim Kabelsalat geführt.",
+    "„Genau aufs Laken“ und „um das Laken herum“ → Fenster, Gertrud, Laken und Figuren so stellen, dass ein Kind den Lichtweg verfolgen kann. Den Wechsel auf Standlicht sichtbar machen.",
+    "„Die suchen ihre Geschichte“ und „Als das Licht fast aus war, gab es keinen Schatten mehr“ → Warmes gelbes Gegenlicht macht die Figuren erkennbar und den Schattenschreck ruhig. Die Geschichte lädt ihn zum Mitspielen ein. Der Sonnenuntergang folgt auf die Auflösung.",
+    "„Unter der letzten, ganz unten im Filz, lag etwas“ → Die Kiste früh mit dem Waschsalon verbinden. Der Schattenschreck schützt sie erkennbar und übergibt den Schlüssel später freiwillig. Jona erkennt das Zeichen vom Blechschild und behauptet kein unbewiesenes Einpackdatum.",
+    "„Ab in die … Kiste, Süße.“ → Jonas Abwandlung behalten und Oma ihren wörtlichen Tonnenspruch durch den Funk geben.",
+    "„Sind die Schatten weg?“ → Auch die verstreuten Bücher wieder einräumen. Damit endet der Büchereieinsatz vollständig.",
+    "„Nächste Woche gehen wir zusammen hin. Mit Fuß.“ → Den Vorgriff streichen und mit Jonas eigener Schichtende-Meldung und dem ersten Vogelgesang schließen."
+  ],
+  "notes": [
+    "Omas „Ich weiß auch nie alles. Ich bin nur lauter“ und Sinas „Darf der Chef“ tragen Jonas Entwicklung ohne erklärende Rede.",
+    "Die leuchtenden Farben, der Zaun als Gebiss und Gertruds Sonnenuntergang gehören zu derselben starken Szene. Die Reihenfolge der Effekte braucht Korrektur, die Bilder haben Bestand.",
+    "Omas Rock aus der Blechdose und Gertruds Hupen funktionieren auch bei einer getrennten Crew.",
+    "Flusi hält trotz Angst seine Ecke. Sein Kichern kann die Bühne kurz ins Wackeln bringen, ohne seinen Beitrag kleinzumachen.",
+    "Die trockene Reinigung und der Laternenjob führen die Eigenart der Figuren in der Pension fort. Das Schlussbild vom zugeklappten Buch passt zur ganzen Folge."
+  ],
+  "revision": {
+    "changes": [
+      "Kapitel 1: Die ärztliche Anweisung „Drei Tage hochlegen“ wird zu Omas knapper Auskunft „Verknackst“ und Sinas „Der bleibt oben. Auch nachts.“",
+      "Kapitel 1: Der Beutel ist durchsichtig. Die neunundachtzig Erbsen bekommen mit Omas Aufstehversuch und Jonas „Ich fang nicht noch mal an“ eine Pointe.",
+      "Kapitel 1: „Ich bin noch nie mit Gertrud gefahren“ wird zu „Ich saß bei Gertrud noch nie am Steuer.“",
+      "Kapitel 1: Oma streicht „Du musst nur lenken“ und benennt die Premiere mit „Diesmal bleibe ich hier und du sagst vor Ort an.“",
+      "Kapitel 1: Oma gibt Jona das kleine Funkgerät mit „Du rufst, ich hör zu.“",
+      "Kapitel 1: Zwei „Nichts“ werden zu einem Fehlstart. Sina zeigt ihre Weste, Gertrud grüßt mit zwei Blinkern, und Sina startet den Motor beim zweiten Dreh.",
+      "Kapitel 1: „Direkt vor dem großen Fenster“ wird zu „mit der Nase zum großen Fenster“. Die Bühne bekommt einen Sessel zum Vorlesen.",
+      "Kapitel 2: Das gelbe Licht bleibt nach dem Ausschalten der Lampen als schmaler Streifen im Raum. Jona sieht darin zwei Farben und prüft den Effekt am roten Segel.",
+      "Kapitel 2: „Aufgemacht hat sie nie jemand“ wird zu Petersens Auskunft „Ich hab sie nie aufgemacht. Heute Abend war der Deckel noch zu.“",
+      "Kapitel 2: Der Schattenschreck wehrt Jonas Griff nach der Kiste ab. Ein Zettel am Deckel erklärt, dass die Figuren aus dem Waschsalon für die Vorlesestunde kamen.",
+      "Kapitel 2: „Die suchen ihre Geschichte“ wird zu „Vielleicht sucht er eine Geschichte“. Die Vermutung geht von den offenen Bilderbüchern aus.",
+      "Kapitel 2: „Warmes Licht von hinten“ wird im Dialog als Gertruds gelbes Licht erklärt, das durch die Figuren scheint. Jonas Schwächensatz steht auch hier wörtlich.",
+      "Kapitel 2: Sina holt das Laken mit Jona. Er zeigt auf die Regale am Fenster und bittet Oma gezielt um Hilfe mit Gertruds Licht.",
+      "Kapitel 2: Auf „Standlicht“ folgen zwei kleine gelbe Lampen. Flusi hält die obere Ecke vom Regal aus. Sina steht mit Jona zwischen Fenster und Laken.",
+      "Kapitel 3: Die Gans schiebt sich auf der Lichtseite neben das Boot. Sina erkennt sie und erzählt gleich in einem Satz von ihrem Platz im Schaufenster.",
+      "Kapitel 3: Sina macht beim Gänselaut mit der Hand einen Schnabel. Flusis Kichern lässt das Laken wackeln.",
+      "Kapitel 3: Der Zackenschatten löst sich im gelben Licht in die erkennbaren Figuren auf. Erst danach dimmt Gertrud für Jonas Sonnenuntergang.",
+      "Kapitel 3: „Morgen wieder“ wird zu Jonas Einladung, in der Pension vor Publikum zu spielen.",
+      "Kapitel 3: Oma ruft „Ab in die Tonne, Süße!“ durchs Funkgerät. Jonas Kistenfassung und „Nur geliehen, Oma“ bleiben.",
+      "Kapitel 3: Die Gans hebt den Stoff am Kistenboden und schiebt Jona den Schlüssel hin. Jona erkennt das Zeichen von der Hintertür, ohne zu behaupten, das Schloss schon zu kennen.",
+      "Kapitel 3: Kronenfrage, Figurenliste und Mutmaßung über das Schließdatum entfallen. Die Herkunft ergibt sich aus dem Zettel und Sinas Erinnerung.",
+      "Kapitel 3: Sina und Jona stellen die Bücher zurück. Petersen erlaubt wie zuvor, die Kiste samt Inhalt mitzunehmen, und Jona meldet Oma den Fund.",
+      "Kapitel 3: Der Kabelsalat bestückt die Laternen mit Birnen. Die Gans zieht an einer Schnur und führt mit dem Boot vor, wie der Job und das Schattenspiel zusammenpassen.",
+      "Kapitel 3: Jona schreibt den Steckbrief und zeichnet den Schlüssel. Der Fangtrick bleibt als kurzer Eintrag im Erzähltext.",
+      "Kapitel 3: Nach dem ersten Vogelgesang meldet Jona selbst „Schichtende“. Oma antwortet „Jawohl, Chef. Mein Fuß war schneller.“ Der Ausblick auf nächste Woche entfällt."
+    ],
+    "text": "KAPITEL 1: Oma fährt nicht\n\nOma Hilde saß auf der Küchenbank. Ihr rechter Fuß lag auf einem Kissen auf dem Stuhl gegenüber. Obendrauf lag ein durchsichtiger Beutel mit Tiefkühlerbsen.\n\nAm Nachmittag war Oma auf der nassen Hofstufe umgeknickt. „Verknackst“, sagte sie.\n\n„Der bleibt oben“, sagte Mama Sina. „Auch nachts.“ Sie war am Abend gekommen, für alle Fälle. Um den Hals trug sie ihre winzige alte Azubi-Weste wie einen Schal.\n\nWie jedes Wochenende hatte Jona zuerst den Riegel an der Pensionsklappe geprüft. Zu. Jetzt saß er im Schlafanzug am Küchentisch und zählte die Erbsen. Er kam bis neunundachtzig.\n\nUm Mitternacht knackte der Monster-Funk auf dem Fensterbrett.\n\n„Schattenalarm. Stadtbücherei, Kinderabteilung. Seit drei Nächten wandern Schatten über die Wände. Morgens liegen alle Bilderbücher aufgeschlagen auf dem Boden.“\n\nOma stand auf. „Au.“ Sie setzte sich wieder hin. Der Beutel rutschte. Die Erbsen kullerten durcheinander.\n\n„Ich fang nicht noch mal an“, sagte Jona.\n\n„Sina, du fährst“, sagte Oma.\n\nMama hob die Augenbrauen. „Ich saß bei Gertrud noch nie am Steuer.“\n\n„Das kriegt ihr hin.“ Oma sah Jona an. „Und du leitest.“\n\n„Ich?“\n\n„Wer hat in der Turnhalle gepfiffen? Wer hat siebenundvierzig Schlaufen gelöst? Diesmal bleibe ich hier und du sagst vor Ort an.“\n\n„Und wenn ich was nicht weiß?“\n\n„Dann weißt du's nicht.“ Oma zuckte mit den Schultern. „Ich weiß auch nie alles. Ich bin nur lauter.“\n\nSie zog ein kleines Funkgerät aus der Schublade. „Du rufst, ich hör zu.“\n\nJona holte seine Weste vom Haken in der Pension und zog die Gummistiefel an. Flusi hüpfte auf seine Schulter.\n\nIm Hof stieg Mama in Gertruds Führerhaus und drehte den Schlüssel. Nichts.\n\nJona legte die Hand auf die Stoßstange. „Oma hat sich den Fuß verknackst. Heute fährt Mama, und ich sag an. Wir brauchen dich.“\n\nMama hielt einen Zipfel ihrer kleinen Weste aus dem Fenster. Gertrud blinkte zweimal. Als Mama den Schlüssel noch mal drehte, sprang der Motor an.\n\nDas Funkgerät knisterte. „Für Schatten nehmen wir ‚Schattenboxer‘!“, rief Oma. Dann sang sie. Durchs Funkgerät klang es, als würde jemand in eine Blechdose singen. Gertrud hupte im Takt. Mama lachte und lenkte ganz langsam durchs Hoftor.\n\nVor der Stadtbücherei wartete der Hausmeister, Herr Petersen. „Sonderabfuhr? Für Schatten?“\n\n„Für alles, was nachts liegen bleibt“, sagte Mama.\n\n„Und wer ist hier der Chef?“\n\nMama zeigte auf Jona. Jona schluckte. „Ich.“\n\nMama parkte Gertrud mit der Nase zum großen Fenster der Kinderabteilung. Die Scheinwerfer leuchteten gelb, wie zwei alte Lampen. Herr Petersen schloss auf und blieb lieber draußen.\n\nDrinnen lagen überall offene Bilderbücher. Hinten stand eine niedrige Bühne mit einem Sessel zum Vorlesen. Mama knipste ihre Taschenlampe an. Ihr Licht war weiß.\n\n„HATSCHI!“, machte Flusi.\n\nAn der Wand wuchs ein Schatten. Riesengroß. Mit Zacken wie Krallen und einem Maul voller spitzer Zähne. Er kroch über die Regale bis an die Decke.\n\n„Schattenschreck“, flüsterte Flusi. „Flusi will heim.“\n\nJona zählte die Regale. Eins, zwei, drei. Es half nicht.\n\nKAPITEL 2: Zu viel Licht\n\nDer Schatten beugte sich über sie. Flusi rutschte in Jonas Kapuze.\n\n„Ich hab Angst“, flüsterte Jona.\n\n„Darf der Chef“, sagte Mama leise. „Was machen wir?“\n\nJona holte Luft. „Moment … ich weiß die Schwäche! Schatten verschwinden, wenn es hell wird. Alle Lampen an!“\n\nMama fand den Schalter neben der Tür. Klick. Die Lampen an der Decke flackerten an, grell und weiß. Der Schatten zersprang. Jetzt war an jeder Wand einer. Die Zacken fegten über die Regale. Bücher polterten zu Boden.\n\n„Falsch! Licht aus! Mein Fehler!“\n\nMama schaltete die Lampen aus. Auch ihre Taschenlampe. Jetzt fiel nur noch ein gelber Streifen von Gertruds Licht durchs Fenster. Die Schatten krochen zusammen, bis es wieder einer war. Er duckte sich bei der Bühne.\n\nJona drückte auf die Funktaste. „Oma? Licht macht es schlimmer. Was machen Schatten?“\n\nEs knisterte. „Schatten hatte ich noch nie, Süßer. Du bist da. Ich nicht. Was siehst du?“\n\nDer Schatten huschte durch den gelben Streifen. Eine Kralle leuchtete rot. Ein Zahn blitzte golden auf.\n\nEtwas löste sich und rutschte vor Jonas Stiefel. Ein flaches Pappboot an einem Stab. Jona hielt es in Gertruds Licht. Das Licht schien durch das Papiersegel. Es leuchtete rot wie ein Kirschbonbon.\n\n„Eine Figur fürs Schattentheater.“\n\nJona ging mit Mama zur Bühne. Darunter stand eine flache Holzkiste. Der Deckel stand offen. Als Jona danach griff, warf sich der Schatten darüber. In der Kiste klirrte es leise. Jona nahm die Hand zurück.\n\n„Die Kiste steht da, seit ich hier arbeite“, rief Herr Petersen von draußen. „Ich hab sie nie aufgemacht. Heute Abend war der Deckel noch zu.“\n\nVorn am Deckel klebte ein vergilbter Zettel. Jona las vor: „Schattenspiel aus dem alten Waschsalon. Für die Vorlesestunde.“\n\nVergessene Schattenspielfiguren. Jona sah auf die Bilder in den offenen Büchern. „Vielleicht sucht er eine Geschichte.“ Er hielt das Boot noch einmal in den gelben Streifen. Rot. „Moment … ich weiß die Schwäche! Gertruds gelbes Licht. Wenn es von hinten durch die Figuren scheint, kommen die Farben raus.“\n\n„Mama, haben wir was Großes, Weißes?“\n\n„Hinten in Gertrud liegt ein Laken. Für nasse Monster.“\n\nSie holten es zusammen. Jona zeigte auf die zwei Regale am Fenster. „Spannst du es dazwischen?“ Dann fragte er ins Funkgerät: „Oma, wie macht Gertrud ihr Licht ganz weich?“\n\n„Sag Standlicht, Süßer. Dann leuchten nur die kleinen Lampen.“\n\nJona rief hinaus: „Gertrud? Standlicht, bitte.“\n\nDie großen Lampen gingen aus. Zwei kleine leuchteten gelb weiter. Mama spannte das Tuch zwischen die Regale. Jona zeigte nach oben. „Flusi, hältst du die Ecke?“\n\n„Flusi hilft!“ Flusi kletterte aufs Regal und hielt die Ecke fest.\n\nDas gelbe Licht fiel durchs Fenster aufs Laken. Jona stellte sich mit dem Boot dazwischen. Mama stellte sich neben ihn.\n\nKAPITEL 3: Das rote Boot\n\nJona hielt das Boot dicht ans Laken. Auf der anderen Seite leuchtete das rote Segel.\n\n„Es war einmal ein kleines rotes Boot“, sagte Jona. Seine Stimme wackelte. Er sprach trotzdem weiter. „Es fuhr ganz allein übers Meer.“\n\nDer Schatten neben der Bühne hielt still. Dann schob sich eine Gans neben das Boot, dicht vor das gelbe Licht. Ihr Schnabel leuchtete orange, ihr Auge blau.\n\nMama hielt die Luft an. „Die Gans aus dem Waschsalon! Freitags gab's im Schaufenster Schattentheater. Da hab ich mir die Nase an der Scheibe plattgedrückt.“\n\nJona schob das Boot ein Stück zur Gans. „Und da kam eine Gans geschwommen. Die wollte mit.“\n\n„Gak! Gak!“ Mama hielt die Hand wie einen Schnabel hin. Flusi kicherte. Eine Ecke des Meeres wackelte.\n\nJetzt drängten sich die anderen Figuren ins gelbe Licht. Ein Baum mit spitzen Zweigen. Ein Zaun mit spitzen Latten. Eine gelbe Sonne und ein runder Mond. Die Krallen waren Zweige gewesen. Die Zähne waren ein Zaun. Auf dem Laken leuchteten die bunten Figuren. Der große Zackenschatten war weg.\n\nDas Boot fuhr mit der Gans am Baum vorbei und am Zaun entlang. Jona hielt die Sonne immer tiefer. Draußen dimmte Gertrud ihr Licht. Als der Mond aufging, lehnte die Gans müde am Laken.\n\n„Noch mal?“, piepste sie.\n\n„Kommt mit in die Pension“, sagte Jona. „Da haben wir Publikum.“\n\nEr drückte die Funktaste. „Oma? Der Schattenschreck ist ruhig.“\n\n„Ab in die Tonne, Süße!“, rief Oma durchs Funkgerät.\n\nJona hielt der Gans den Deckel auf. „Ab in die … Kiste, Süße!“ Er wurde rot.\n\nDas Funkgerät knisterte. „Hab ich da meinen Satz gehört?“\n\n„Nur geliehen, Oma.“\n\nDie Figuren legten sich in die Kiste. Die Gans blieb am Rand stehen. Mit dem Schnabel hob sie den weichen Stoff am Kistenboden an. Darunter lag ein alter Schlüssel. Sie schob ihn Jona hin.\n\nAm Schlüssel hing ein runder Anhänger. Darauf war eine Waschmaschine mit einem Stern im runden Fenster.\n\nJona kannte das Zeichen. Er hatte es unter Steckbrief Nr. 7 gemalt. Letzte Woche hatte er es über der verschlossenen Hintertür gesehen. „Vom Waschsalon“, flüsterte er. Flusi drückte sich an seinen Hals.\n\nHerr Petersen steckte den Kopf herein. „Sind die Schatten weg?“\n\nMama nickte. Sie und Jona stellten die Bücher zurück in die Regale. Dann fragte Mama: „Dürfen wir die Kiste mitnehmen?“\n\n„Gern. Mit allem, was drin ist.“\n\nJona drückte die Funktaste. „Oma, wir haben einen Schlüssel vom Waschsalon.“\n\nEs knisterte. „Bring ihn heim, Chef.“\n\nIn der Küche pustete Oma jede Figur vorsichtig ab, den Fuß noch auf dem Kissen. „Papier kommt nicht in die Wanne. Papier kriegt Puste.“\n\nIn der Pension drehte der Kabelsalat Birnen in die Laternen. Die Gans zog an der ersten Schnur. Klick. Die Laterne leuchtete gelb. Die Gans hielt das Boot davor, und über den Betten leuchtete ein rotes Segel. Das Gähnmonster gähnte in seine Mütze. Die Krümelkrake klatschte mit allen acht Armen.\n\n„Laternenanzünder“, sagte Jona. „Jeden Abend. Wenn ihr mögt.“\n\nDie Gans nickte.\n\nJona schrieb Monster-Steckbrief Nr. 9: Schattenschreck. Beim Fangtrick schrieb er: Ein Laken, Gertruds gelbes Licht und ein rotes Boot. Darunter malte er den Schlüssel mit dem runden Anhänger. Oma hängte ihn neben den Monster-Funk.\n\nAls die erste Amsel sang, schliefen alle Monster ein. Der Schattenschreck in seiner Kiste, flach wie ein zugeklapptes Buch. Flusi in Jonas Kapuze.\n\nAuf dem Klappsofa drückte Jona noch einmal die Funktaste. „Schichtende.“\n\nAus der Küche knisterte es. „Jawohl, Chef. Mein Fuß war schneller.“\n\nJona stellte das Funkgerät neben das Sofa. Er wollte noch die Risse an der Decke zählen. Beim ersten fielen ihm die Augen zu."
+  },
+  "gesamtnote": 7,
+  "_meta": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol (codex)",
+    "effort": "high",
+    "costUSD": null,
+    "tokens": {
+      "completion": 63250
+    },
+    "seconds": 301,
+    "words": [
+      509,
+      511,
+      664
+    ],
+    "revisedWords": [
+      472,
+      443,
+      586
+    ]
+  }
+}

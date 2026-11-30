@@ -1,0 +1,27 @@
+Gesamtnote 8/10 — Verständlich 7, Humor 8, Unterhaltung 8
+  Figurenkonsistenz: 9
+  Plot-Kohärenz: 7
+  Sprachqualität: 8
+  Emotionale Tiefe: 9
+  Altersangemessenheit: 8
+  Ende: 9
+  Kanon-Treue: 9
+  Weitererzähl-Faktor: 8
+
+Kanon-Widersprüche:
+Logiklücken:
+  - „Jetzt fiel Gertruds Licht von vorn auf das Boot.“ → Jona steht mit dem Rücken zur Lichtquelle. Wo er das Boot hält, fehlt. Falls sein Körper im Strahl steht, prüft er zugleich die Richtung und die Abschattung. | Fix: Das Boot ausdrücklich seitlich neben seinem Körper in denselben Lichtstrahl halten. Bei beiden Ansichten bleiben Lichtquelle und Abstand gleich.
+  - „„Moment … ich weiß die Schwäche! Warmes Licht von hinten.““ → Der Versuch zeigt überraschend gut, dass der Winkel zählt. Erst nach der Diagnose erfahren Jona und die Kinder, warum gelbes Licht ausgerechnet zu diesen Figuren gehört. Der Satz klingt deshalb sicherer als Jonas Erkenntnis an dieser Stelle. | Fix: Auf dem Kistendeckel eine kleine Zeichnung der Bühne mit einer gelben Lampe hinter den Figuren zeigen. Jona verbindet sie mit seinem Bootsversuch. Sinas Wiedererkennen der Gans bleibt an seiner bisherigen Stelle.
+  - „Zwei kleine Lampen leuchteten weiter. Jetzt lag nur noch ein warmer Lichtfleck vor dem Fenster, wie eine Bühnenlampe.“ → Die Geschichte springt von zwei Lampen zu einem Fleck. Dazu kommt Jonas Warnung vor den großen Scheinwerfern, obwohl deren gelbes Licht unmittelbar davor nur einen Schatten übrig ließ. Worauf es beim Aufbau ankommt, bleibt unklar. | Fix: Sina hat Gertrud so am Fenster geparkt, dass nach dem Umschalten nur eine kleine gelbe Lampe durch die Scheibe bis zum Laken leuchtet. Jona bittet um Licht genau fürs Laken.
+  - „„Es fuhr ganz allein übers Meer.“ Der große Zackenschatten hing an der Wand über Mama. Er hielt still. Dann wurde er kleiner.“ → Die erste sichtbare Reaktion des Monsters folgt auf den Beginn der Geschichte. Da Jona vorher behauptet, die Figuren suchten ihre Geschichte, können Kinder die Erzählung oder das Publikum für einen zweiten Fangmechanismus halten. | Fix: Sobald Jona das rote Boot ins Licht hält, bewegt sich der große Schatten sichtbar auf den Lichtfleck zu und die Gans löst sich. Erst danach beginnt Jona zu erzählen. Die Vorstellung bleibt der freiwillige Grund mitzukommen.
+  - „Vom Zackenschatten war nichts mehr übrig.“ → Das Bild löst sich auf, die Figuren handeln einzeln weiter, und Jona meldet kurz danach den Schattenschreck im Singular. Kinder müssen selbst zusammenfügen, dass diese Figuren gemeinsam das Monster sind. | Fix: Beim letzten sichtbaren Wechsel Jona erkennen lassen, dass der Schattenschreck aus genau diesen Figuren bestand. Die nächste Bewegung der ganzen Gruppe kann das unmittelbar bestätigen.
+  - „„Die Kiste steht da seit Jahren“, rief Herr Petersen von der Tür. „Ich hab sie nie aufgemacht.““ → Der Deckel ist bereits offen. Petersen kann die Wahrheit sagen, doch die naheliegende Erklärung bleibt liegen. Ausgerechnet der Behälter für den Staffelhinweis wirkt damit kurz wie eine bequeme offene Requisite. | Fix: Petersen sagen lassen, dass der Deckel gestern noch zu war, oder Jona den Schatten vorher beim Öffnen sehen lassen. Einen der beiden Hinweise genügt.
+Muss geändert werden:
+  - „Jona hob das Boot hoch und drehte dem Fenster den Rücken zu“ → Das Boot seitlich ins Licht halten und die Vorder- und Rückseite am Boot benennen. Den zweiten Drehdurchgang streichen, sobald der erste eindeutig ist.
+  - „Warmes Licht von hinten“ → Vor Jonas Schluss zeigen, woher die Figuren das gelbe Licht kennen. Beim Aufbau sichtbar machen, wie Gertruds Standlicht genau das Laken erreicht.
+  - „Es fuhr ganz allein übers Meer“ → Die erste deutliche Reaktion des Schattenschrecks vor diese Zeile setzen. Das warme Licht von hinten macht ihn erkennbar, und die Geschichte gibt ihm einen Grund, freiwillig mitzukommen.
+  - „Vom Zackenschatten war nichts mehr übrig“ → Im selben Moment benennen, dass der Schattenschreck jetzt als seine einzelnen, unversehrten Figuren zu sehen ist.
+  - „Ich hab sie nie aufgemacht“ → Die bereits offene Kiste mit einer kurzen Beobachtung auf den Schattenschreck zurückführen. Das Klirren und den bewachten Stoff als Vorbereitung des Schlüsselfunds erhalten.
+Schulhof-Satz: Und die Zähne waren ein Zaun.
+
+gpt-6.2-sol (codex), high: 60129 Tokens, 254 s → docs/talea-originals/2026-12-11/sol/monster.final.json

@@ -1,0 +1,28 @@
+Gesamtnote 8/10 — Verständlich 8, Humor 8, Unterhaltung 8
+  Figurenkonsistenz: 8
+  Plot-Kohärenz: 7
+  Sprachqualität: 8
+  Emotionale Tiefe: 9
+  Altersangemessenheit: 8
+  Ende: 7
+  Kanon-Treue: 7
+  Weitererzähl-Faktor: 8
+
+Kanon-Widersprüche:
+  - „Er versteckt sich nicht mal mehr vor dem Namen“ → In Folge 7 reagierte Bruno auf den ausgesprochenen Namen. Seit Beginn des Zaubers hat den Namen hier noch niemand ausgesprochen. Mats kann die behauptete Reaktion daher nicht beobachtet haben.
+  - „Den hatte er bei Brandts gefangen, das wusste sie noch. Aber ein Fisch, der gähnt?“ → Die Unterscheidung zwischen dem gewöhnlichen Kartenfang und dem vergessenen Zaubervorgang ist grundsätzlich richtig. Der Absatz behandelt das Gähnen selbst als vergessene Magie, obwohl die Szene es als gewöhnliche Fischbewegung zeigen kann. Der magisch bedingte Teil, Brunos Ruhe direkt unter Kaisers Pfote, muss im Eintrag und in Grimmbachs Beobachtung klarer werden.
+Logiklücken:
+  - „„Und sag nicht Brunello.“ / „Diesmal zaub're ich wie Brunello.““ → Ella kennt die Reaktion aus Folge 7 und hat versprochen, Bruno in Ruhe zu lassen. Sie hört vor der Aufführung, dass Mats den Trick ausdrücklich mit Brunello verbindet. Warum sie glaubt, dass er den Namen vor Bruno weglässt, fehlt. | Fix: Mats lässt Ella vorab glauben, er meine nur die Art des Tricks. Eine kurze Antwort wie „Ich zeig ihm bloß die Karte“ genügt. So ist sein späterer Spruch ein erkennbarer Bruch.
+  - „Er versteckt sich nicht mal mehr vor dem Namen“ → Seit dem Auslösen hat keiner „Brunello“ laut gesagt. Die Notiz im Planer ist kein Test von Brunos Reaktion. | Fix: Mats die Vermutung aussprechen lassen, dass Bruno im Zauber vielleicht antworten würde. Ella kann die Frage ablehnen, bevor der Name noch einmal fällt.
+  - „„Der Fisch … gähnt meinen Kater an.“ / „Kaisers Pfote sank.““ → Grimmbach verfolgt ihren Kater bis ins Wohnzimmer und kommt näher. Der Text gibt ihr Zeit zum Reden, sagt aber nicht, warum sie an der Pfote dicht über dem Fisch nichts tut. | Fix: Die Bewegung schneller erzählen. Grimmbach bleibt zunächst im Türrahmen und ruft. Von dort sieht sie, wie der Fisch direkt unter der Pfote ruhig bleibt. Mats wirft sofort.
+  - „Den hatte er bei Brandts gefangen, das wusste sie noch. Aber ein Fisch, der gähnt?“ → Das Weiterbestehen der Karte und die Erinnerung an den Fang sind plausibel. Ein Gähnen für sich kann ebenso gut eine gewöhnliche Fischbewegung sein. Der Text muss zeigen, welchen Teil Grimmbach als magisch verändertes Verhalten erlebt, wenn sie genau diese Beobachtung verliert. | Fix: Oben ihren Blick auf Brunos reglose Nähe zur sinkenden Pfote lenken. Unten erinnert sie sich an die flatternde Karte und findet im Heft die unbegreifliche Beobachtung, dass der Fisch direkt unter Kaiser vorne blieb und ihn angähnte.
+  - „Dabei verschwand seine linke Hand hinter dem Hutrand. „Simsalabim.“ Heraus kam die Herz-Dame.“ → Die Hand hinter dem Rand erklärt noch nicht, wie die Karte in den Hut gelangt. Ella hat die Anleitung außerdem mitgehört. Ihr Staunen betrifft sinnvollerweise den Moment des Einschiebens. | Fix: Beim Blickkontakt die Karte in den Hut gleiten lassen und sie mit derselben Hand wieder herausziehen. Ella kann sagen „Ich hab gar nicht gesehen, wann du sie reingesteckt hast!“
+Muss geändert werden:
+  - „Er versteckt sich nicht mal mehr vor dem Namen“ → Mats darf nur vermuten, dass Bruno unter dem Zauber über Brunello sprechen würde. Einen beobachteten Effekt kann er erst nach einem ausgesprochenen Namen behaupten.
+  - „Der Fisch … gähnt meinen Kater an“ und „Aber ein Fisch, der gähnt?“ → Grimmbach muss die magisch bedingte Ruhe des Fisches direkt unter der Pfote sehen. Ihr Eintrag soll dieses Verhalten festhalten. Die Erinnerung an den Kartenfang kann bleiben.
+  - „Seit dem Hof“ bis zur sinkenden Pfote → Grimmbachs Auftritt kürzen und ihren Standort klären. Der Kater darf den Angriff nicht für eine Unterhaltung unterbrechen. Mats reagiert sofort auf die Pfote.
+  - „Und sag nicht Brunello“ gefolgt von „Diesmal zaub're ich wie Brunello“ → Kurz zeigen, warum Ella nach Mats' Ansage trotzdem glaubt, er lasse den Namen weg.
+  - „Dabei verschwand seine linke Hand hinter dem Hutrand“ → Den Kartenwechsel in einer kurzen, sichtbaren Handlung erzählen und die doppelte Anleitung streichen. Ellas Staunen soll sich darauf richten, dass sie das Einschieben verpasst hat.
+Schulhof-Satz: Das ist keine Burg. Das ist ein Stein.
+
+gpt-6.2-sol (codex), high: 66066 Tokens, 396 s → docs/talea-originals/2026-12-11/sol/bruno.final2.json

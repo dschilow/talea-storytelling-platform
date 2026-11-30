@@ -1,0 +1,28 @@
+Gesamtnote 8/10 — Verständlich 8, Humor 8, Unterhaltung 8
+  Figurenkonsistenz: 7
+  Plot-Kohärenz: 7
+  Sprachqualität: 8
+  Emotionale Tiefe: 9
+  Altersangemessenheit: 8
+  Ende: 8
+  Kanon-Treue: 7
+  Weitererzähl-Faktor: 9
+
+Kanon-Widersprüche:
+  - „„Okay.“ Ella schlug ihren Planer auf. „Plan B.“ → Der Reihenspruch ist wortgetreu als „Okay. Plan B.“ vorgegeben. Die Erzählerhandlung unterbricht ihn.
+Logiklücken:
+  - „„Und ich weiß nicht, ob Bruno das mag.““ → Ella war in Folge 7 bei Brunos Rückzug dabei. Mats ebenfalls. Die Warnung bleibt folgenlos, und Mats' Annahme „Der wird staunen“ erklärt nur seine Hoffnung beim Kartentrick. Der empfindliche Name und der Hut brauchen einen eigenen Grund. | Fix: Vor dem Auftritt zeigen, dass Mats den Namen als Kompliment meint und glaubt, Bruno werde sich über einen gut vorgeführten Trick freuen. Ella kann ihn ausdrücklich vor dem Namen warnen, den er dann im Eifer der Show doch benutzt.
+  - „„Plan B. Wir holen sein Gemecker zurück. Dann kann er sich auch entschuldigen.““ → Eine Rückkehr von Brunos gewohnter Empörung würde der wörtlichen Gleichgültigkeit widersprechen. Ella verspricht sie, obwohl sie die einzige Auflösung gerade selbst genannt hat. Auch eine herausgelockte Entschuldigung hätte für Mats wenig Wert. | Fix: Die feste Formel „Okay. Plan B.“ in einem Zug setzen. Ella soll Mats mit einem Versuch zeigen, was der Zauber Bruno nimmt, damit er versteht, warum Bruno sich erst nach der Wahrheit entschuldigen kann.
+  - „In der Wohnzimmertür stand Frau Grimmbach.“ → Die offene Wohnungstür erklärt, wie sie hereinkommt. Weshalb sie ausgerechnet jetzt ohne Klingeln bis ins Wohnzimmer folgt, muss der Leser selbst aus Kaisers Auftritt ableiten. | Fix: Bei Kaisers Glöckchen im Flur Grimmbachs Schritte auf der Treppe hören lassen oder ihren Eintritt mit einer knappen Bemerkung erklären, dass sie ihm hinterhergelaufen ist.
+  - „Sie trug ihn hinaus, Papa kam herauf und machte die Wohnungstür zu, und die Küchentür klappte auch.“ → Bruno spricht direkt danach wieder. Weil Papas Weg in die Küche nur durch die klappende Tür angedeutet wird, bleibt die Position des einzigen noch anwesenden Erwachsenen im entscheidenden Moment unscharf. | Fix: Papa ausdrücklich in die Küche gehen und die Tür hinter sich schließen lassen. Danach sagt Bruno wieder „Egal“.
+  - „Mats nahm den Hut mit der rechten Hand ab und zeigte ihn innen herum.“ → Die Blickablenkung erklärt, warum Ella in Mats' Gesicht schaut. Die Inszenierung verschweigt den zweiten entscheidenden Schritt, bei dem der Hutrand die Karte in der linken Hand verdeckt. Ein Kind kann den gelungenen Trick dadurch schlechter nachbauen als den misslungenen Ärmeltrick. | Fix: Den Hut zu Mats kippen lassen. Seine linke Hand verschwindet hinter dem Rand, während Ella ihm ins Gesicht schaut. Dann die Herz-Dame herausziehen.
+Muss geändert werden:
+  - „Okay.“ Ella schlug ihren Planer auf. „Plan B.“ verletzt die wortgetreue Vorgabe. „Okay. Plan B.“ als zusammenhängende Rede setzen und den Planer anschließend aufschlagen lassen.
+  - „Wir holen sein Gemecker zurück“ widerspricht Ellas Wissen über die Auflösung. Den Versuch ausdrücklich als Probe für Mats formulieren. Ella weiß, dass er zuerst die Wahrheit sagen muss.
+  - Das PLOPP steht erst am Ende von Kapitel 2. Die wiederholten „Egal“-Tests kürzen und Kaisers Angriff samt Geständnis in die erste Hälfte dieses Kapitels ziehen. So erhält Brunos freiwilliger Rückzug nach dem Zauber das vorgesehene Gewicht.
+  - „Der wird staunen“ erklärt noch nicht, warum Mats den Namen benutzt, bei dem Bruno sich in Folge 7 versteckt hat. In einem kurzen Gedanken zeigen, dass Mats ihn als Kompliment versteht und dabei Ellas Warnung unterschätzt.
+  - „Die Küchentür klappte auch“ reicht vor Brunos nächster gesprochener Zeile nicht. Explizit schreiben, dass Papa in die Küche geht und hinter sich schließt.
+  - „Zeigte ihn innen herum“ durch einen sichtbaren Ablauf ersetzen. Ella sieht in den leeren Hut, schaut zu Mats hoch und verpasst, wie die linke Hand hinter dem Hutrand verschwindet. Die Handfolge nur einmal vollständig erzählen.
+Schulhof-Satz: „Das ist keine Burg. Das ist ein Stein.“
+
+gpt-6.2-sol (codex), high: 66592 Tokens, 314 s → docs/talea-originals/2026-12-11/sol/bruno.final.json

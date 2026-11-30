@@ -1,0 +1,24 @@
+Gesamtnote 8/10 — Verständlich 8, Humor 8, Unterhaltung 8
+  Figurenkonsistenz: 9
+  Plot-Kohärenz: 7
+  Sprachqualität: 8
+  Emotionale Tiefe: 9
+  Altersangemessenheit: 8
+  Ende: 8
+  Kanon-Treue: 9
+  Weitererzähl-Faktor: 8
+
+Kanon-Widersprüche:
+Logiklücken:
+  - „Da zog Mats eine Dino-Socke aus, und Ella klemmte sie ihm hinten unter den Hutrand. Jetzt saß er.“ → Der Text führt die Socke am Hut ein und zeigt kurz darauf denselben Hut innen als leer. Beim Abnehmen ist unklar, ob die Socke am Kopf bleibt, im Hut steckt oder herausfällt. | Fix: Den Hut erst leer zeigen. Die Socke danach einsetzen oder sichtbar aus dem Hut entfernen, bevor Ella hineinschaut.
+  - „Wir probieren aus, was ihm noch wichtig ist. Dann siehst du, was du ihm weggezaubert hast.“ → Ella hat Flocken und Burg bereits vorgeführt. Der angekündigte Test wiederholt vor allem, was die Kinder wissen. Mats' Forderung nach einer Entschuldigung bleibt ausgerechnet in dieser Szene unbeantwortet, obwohl die Zauberwirkung die Entschuldigung gerade verhindert. | Fix: Ella einmal auf die liegen gelassenen Flocken zeigen und Mats fragen lassen, ob Bruno unter dem Zauber überhaupt um etwas leid tun kann. Anschließend Mats' Frage „Bin ich dir egal?“ stehen lassen.
+  - „Mitten in der Luft schnappte er den Herz-König und landete damit auf dem Teppich, direkt vor Frau Grimmbachs Hausschuhen an der Tür.“ → „Quer durchs Zimmer“ gibt der Karte kein Ziel. Die Landung genau vor Frau Grimmbach erleichtert die rasche Abholung, bleibt aber räumlich unvorbereitet. | Fix: Mats bewusst in Richtung Tür werfen lassen. Kaisers Sprung zu dem wippenden Gegenstand bleibt durch seinen Blick und seine bisherige Jagdlust vorbereitet.
+  - „Den hatte er bei Brandts aus der Luft gefangen, das wusste sie noch. Aber ein Fisch, der keine Angst vor Kaiser hat?“ → Die Regel wird eingehalten, doch der Übergang lässt einen jungen Leser kurz rätseln, ob Frau Grimmbach auch das Gähnen noch weiß oder es allein aus dem Heft kennt. | Fix: Sie auf die Karte schauen und danach ausdrücklich zur Zeile „GÄHNT“ zurückblicken lassen. So stehen die gewöhnliche Erinnerung und die gelesene Beobachtung sichtbar auseinander.
+Muss geändert werden:
+  - „unter den Hutrand“ → „Leer“: Die Dino-Socke beim Vorzeigen aus dem Hut halten oder ihren Verbleib sichtbar machen. Sonst widerspricht ein neu eingeführtes Requisit der entscheidenden Beobachtung des zweiten Tricks.
+  - „Wir probieren aus, was ihm noch wichtig ist“ → Das Liedexperiment streichen oder auf einen einzigen Ruf kürzen. Flocken und Burg haben den Zauber bereits bewiesen. Früher zu Mats' Frage und Kaisers Auftritt kommen, damit das PLOPP klar vor dem eigentlichen Beziehungshöhepunkt liegt.
+  - „Halt sie mit dem linken Daumen“ bis „zog er die Herz-Dame heraus“ → Den Trick nur einmal in ganzer Bewegung erzählen. Bruno nennt das Versteck und den Blickkontakt. Mats zeigt den leeren Hut, schaut Ella an und zieht die Karte heraus.
+  - „Den hatte er bei Brandts aus der Luft gefangen, das wusste sie noch“ → Im Schlussbild durch Grimmbachs Blickwechsel zeigen, dass sie sich an die Karte erinnert und vom Gähnen aus dem Heft erfährt. Damit ist die Gedächtnisregel auch beim ersten Vorlesen klar.
+Schulhof-Satz: Der Fisch … gähnt meinen Kater an.
+
+gpt-6.2-sol (codex), high: 64723 Tokens, 346 s → docs/talea-originals/2026-12-11/sol/bruno.final3.json
