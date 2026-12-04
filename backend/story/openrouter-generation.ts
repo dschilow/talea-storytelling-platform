@@ -82,6 +82,9 @@ const OPENROUTER_MODEL_PRICING: Record<string, OpenRouterPricing> = {
   "openai/gpt-6-sol-pro": { inputCostPer1M: 2.0, outputCostPer1M: 10.0 },
   "openai/gpt-6.1-sol": { inputCostPer1M: 2.0, outputCostPer1M: 10.0 },
   "openai/gpt-6.1-sol-pro": { inputCostPer1M: 2.0, outputCostPer1M: 10.0 },
+  // Writer of the Figurenwelt since 2026-12-04. Catalog 2026-12-04; no flex endpoint on OpenRouter yet.
+  "openai/gpt-6.2-sol": { inputCostPer1M: 2.0, outputCostPer1M: 10.0 },
+  "openai/gpt-6.2-sol-pro": { inputCostPer1M: 2.0, outputCostPer1M: 10.0 },
   "anthropic/claude-sonnet-5.5": { inputCostPer1M: 2.0, outputCostPer1M: 10.0 },
   "openai/gpt-6-luna-pro": { inputCostPer1M: 0.1, outputCostPer1M: 0.5 },
   "openai/gpt-5.6-terra": { inputCostPer1M: 2.5, outputCostPer1M: 15.0 },

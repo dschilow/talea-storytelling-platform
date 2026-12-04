@@ -19,8 +19,13 @@ const SERIES_GENRE_COLORING: Record<string, string> = {
   modern: 'Genre coloring — Everyday Life (Alltag): Ground the comedy and conflict in relatable everyday child situations, neighbourhood chaos and hands-on teamwork.',
 };
 
-/** Haiku handles text support and editorial review; Sol remains the writer. */
-export const SERIES_MODELS = { writer: 'openai/gpt-6.1-sol', support: 'anthropic/claude-haiku-5.5', critic: 'anthropic/claude-haiku-5.5' };
+/**
+ * Haiku handles text support and editorial review; Sol remains the writer. Sol 6.2 since 2026-12-04: in a blind writer
+ * benchmark (3 series × 2 runs, Logs/writer-bench-2026-12-04/BERICHT.md) no model wrote better; Sol 6.2 beat Sol 6.1
+ * in 17 of 24 pairwise readings and was on par with Sonnet and Opus 5.5 at a fifth to a sixth of their price. OpenRouter has no
+ * flex tier for 6.2: a flex request is answered on the default tier at full price (no error), see SERIES_POLICY v30.
+ */
+export const SERIES_MODELS = { writer: 'openai/gpt-6.2-sol', support: 'anthropic/claude-haiku-5.5', critic: 'anthropic/claude-haiku-5.5' };
 /** Luna follows the finished source more faithfully than the measured Haiku direction runs. */
 export const SERIES_PICTURE_DIRECTION_MODEL = 'openai/gpt-6-luna';
 /**
@@ -40,6 +45,11 @@ export const SERIES_IMAGE_REVIEW_EFFORT = 'medium';
  */
 export const SERIES_IMAGE_MODEL = process.env.TALEA_SERIES_IMAGE_MODEL || FLUX2_KLEIN_9B_KV_MODEL;
 /**
+ * Version 30 (2026-12-04): the writer is Sol 6.2, billed at the full price because OpenRouter offers it without flex.
+ * Its text costs about twice as much as Sol 6.1 on flex (18.11. on the production path: 3.4–6.1 ¢ instead of 2.0–2.8 ¢),
+ * and the picture side's LLM calls (direction, checks, rewrites) added 2.1–3.5 ¢ in the pilots of 2026-11-04. At the old
+ * stop (8 ¢ / 11 ¢) a story with a repair round would stop drawing and checking its pictures (pages without a picture),
+ * so the stop rises by the writer's extra share.
  * Version 29 (2026-11-06, stories 429dd9c9, 6fa2cd2e, db0d92d8, 7fac1369): a selectable style hands the painter an
  * abstract swatch instead of the wizard preview (its curly girl, her glasses, the monster and the toadstools came back in
  * the scenes: in the probe 7 of 20 preview pictures, 0 of 20 swatch pictures, Logs/image-bench/style-reference-probe;
@@ -113,7 +123,7 @@ export const SERIES_IMAGE_MODEL = process.env.TALEA_SERIES_IMAGE_MODEL || FLUX2_
  * took 211 s. Up to five repairs, spent on pictures with a hard fault or provider failure. The caps stop runaways; a normal episode
  * spends ≈ 3.5 ¢ on LLM calls and ≈ 2 ¢ on pictures.
  */
-export const SERIES_POLICY = { version: 29, maxVisualReferences: 3, picturesPerChapter: 2, imageRetries: 7, imageConcurrency: 7, maxImageCalls: 16, maxLlmCalls: 30, llmStopAfterUSD: 0.08, longLlmStopAfterUSD: 0.11, maxTextRepairs: 2 } as const;
+export const SERIES_POLICY = { version: 30, maxVisualReferences: 3, picturesPerChapter: 2, imageRetries: 7, imageConcurrency: 7, maxImageCalls: 16, maxLlmCalls: 30, llmStopAfterUSD: 0.11, longLlmStopAfterUSD: 0.15, maxTextRepairs: 2 } as const;
 
 export function seriesBudget(length: 'short' | 'medium' | 'long', band: AgeBand) {
   const base = episodeBudget(length, band);

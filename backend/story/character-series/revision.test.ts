@@ -101,7 +101,7 @@ describe('Figurenserien revision 2', () => {
       .rejects.toThrow('noch einen belegten Fehler');
   });
   test('Sol writes, Haiku reviews the text, Luna plans and reviews pictures with the bounded Gemini fallback', () => {
-    expect(SERIES_MODELS).toEqual({ writer: 'openai/gpt-6.1-sol', support: 'anthropic/claude-haiku-5.5', critic: 'anthropic/claude-haiku-5.5' });
+    expect(SERIES_MODELS).toEqual({ writer: 'openai/gpt-6.2-sol', support: 'anthropic/claude-haiku-5.5', critic: 'anthropic/claude-haiku-5.5' });
     expect(SERIES_PICTURE_DIRECTION_MODEL).toBe('openai/gpt-6-luna');
     expect(SERIES_IMAGE_REVIEW_MODEL).toBe('openai/gpt-6-luna');
     expect(SERIES_IMAGE_REVIEW_FALLBACK_MODEL).toBe('google/gemini-3.8-flash');
