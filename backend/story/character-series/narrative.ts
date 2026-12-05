@@ -8,6 +8,12 @@ export interface SeriesNarrative {
   world: string;
   rules: string[];
   ensemble: Array<Pick<SeriesEnsembleMember, 'id' | 'name' | 'species' | 'nature' | 'look'> & Partial<SeriesEnsembleMember>>;
+  /**
+   * Episode 1 of every series (repeated in its plan file's episode-1 blueprint). Story lab 2026-12-05: the old troubles
+   * were mechanisms (a plate pushed from inside, a toy-stamp print, a front behind a show panel) with the children holding
+   * the torch; Opus named the props first in every first episode. Now one obstacle a child sees, the lead's flaw keeps the
+   * simple way shut, and a child does the deciding deed.
+   */
   origin: { before: string; arrival: string; encounter: string; trouble: string; choice: string; after: string };
   arcs: Array<{ question: string; possibilities: string[]; earnedChange: string }>;
   episodes?: SeriesEpisodeBlueprint[];
@@ -27,11 +33,11 @@ export const SERIES_NARRATIVES: Record<string, SeriesNarrative> = {
     ],
     "origin": {
       "before": "Die Fee kennt ihre Suchgabe, aber nicht mehr ihren eigenen früheren Heimweg. Das Fundhaus ist verlassen; sie hat die Kinder noch nicht getroffen.",
-      "arrival": "Die Kinder sind mit ihrem Hund zum Picknick am Waldsee gekommen. Als er ins Schilf läuft, folgen sie seinen Lauten auf dem Uferweg und treffen auf einen scheinbar allein hüpfenden Stiefel.",
-      "encounter": "Der Stiefel wird von der kaum sichtbaren Fee getragen. Die Kinder sprechen sie an, stellen sich vor und erklären die Hundesuche; erst danach versuchen sie gemeinsam eine Spur zu lesen.",
-      "trouble": "Die Fee verspricht zu schnell einen Heimweg und folgt versehentlich einem Spielzeugstempel-Abdruck. Im Schilf winselt der echte Hund; sein letzter sicherer Ort muss geklärt werden.",
-      "choice": "Die Fee fragt statt weiter zu behaupten. Die Kinder nennen den umgefallenen Picknickkorb und zeigen einen echten Pfotenabdruck; ihre Suchgabe lässt den nächsten Abschnitt des Landwegs schimmern.",
-      "after": "Der Hund kommt zum Picknickplatz zurück. Beim Unterstellen entdecken sie die Wegwarte mit zwei verblassten Namen. Warum erinnert sich die Fee an dieses Haus?"
+      "arrival": "Die Kinder machen mit ihrem Hund Picknick am Waldsee. Ihre Gummistiefel stehen ausgezogen neben der Decke; der Hund schnappt sich einen davon und rennt damit ins Schilf. Kurz darauf hüpft ihnen der Stiefel allein auf dem Uferweg entgegen.",
+      "encounter": "Den Stiefel trägt die kaum sichtbare Fee; sie hat ihn im Schilf gefunden. Die Kinder sprechen sie an, stellen sich vor und erzählen von ihrem Hund, der einen Namen und eine Eigenart bekommt.",
+      "trouble": "Die Fee behauptet, jeden Heimweg zu kennen, und folgt stolz einer Spur aus Abdrücken im Matsch. Es sind Entenfüße: Sie landet mitten in einer empörten Entenfamilie. Aus dem Schilf winselt der Hund.",
+      "choice": "Die Fee hört auf zu behaupten und fragt. Die Kinder sagen ihr, wie ihr Hund heißt, was er am liebsten tut und wo sie ihn zuletzt gesehen haben: an der Picknickdecke. Da schimmert die richtige Spur bis ans Schilf, und ein Kind ruft den Hund mit seinem Lieblingswort heraus.",
+      "after": "Der Hund ist zurück am Picknickplatz, der Stiefel steht wieder neben seinem Partner an der Decke. Beim Unterstellen vor einem Regenschauer entdecken sie ein verlassenes Häuschen mit zwei verblassten Namen: die Wegwarte. Warum erinnert sich die Fee an dieses Haus?"
     },
     "arcs": [
       {
@@ -89,9 +95,9 @@ export const SERIES_NARRATIVES: Record<string, SeriesNarrative> = {
       "before": "Funkelflug lebt neben der stillgelegten Wegewarte und übt seinen angeblichen Flugauftritt. Seine Flügel tragen ihn nicht; niemand muss ihm eine künstliche Mutprüfung stellen.",
       "arrival": "Die Kinder kommen über den Wanderweg zur Bergwiese, um dort ihren Papierdrachen steigen zu lassen. Eine vollmundige Flugankündigung hinter einem Felsen macht sie neugierig.",
       "encounter": "Sie sehen Funkelflugs Bauchlandung und seinen Versuch, sie als Besichtigung auszugeben. Beim Einsammeln des Papierdrachens nennen alle ihre Namen, bevor sie ein Fiepen hören.",
-      "trouble": "Ein Igel steckt hinter einer leichten Holzplatte am niedrigen Felszugang. Funkelflug möchte vor den neuen Zuschauern noch als großer Flieger wirken; große Hände erreichen die Innenseite nicht.",
-      "choice": "Er kriecht durch die kleine offene Lücke, während die Kinder den freien Rand beleuchten. Er schiebt die leichte Platte von innen zur Seite und befreit das Tier.",
-      "after": "Der Igel läuft frei. Die sichtbare an der Platte liegende Glockenschnur bewegt sich: genau EIN Schlag. Der erste Dank gilt Funkelflugs wirklicher Stärke; warum wurde die Glocke festgelegt?"
+      "trouble": "Ein kleiner Igel ist in eine enge Felsröhre gekrochen und traut sich nicht mehr heraus. Kinderarme sind zu kurz; nur Funkelflug passt hinein, aber dann sähen seine neuen Zuschauer einen großen Flieger auf dem Bauch kriechen. Er versucht es mit immer lauteren Ansagen, und der Igel rollt sich nur fester ein.",
+      "choice": "Ein Kind merkt, dass der Lärm den Igel ängstigt, und bittet alle um Stille. Funkelflug lässt seine Ansagen und kriecht leise auf dem Bauch in die Röhre; sie hat nur EINEN Eingang. Ganz vorsichtig nimmt er die Stachelkugel zwischen die Vorderpfoten und kriecht rückwärts wieder heraus; draußen hält das andere Kind ein Apfelstück aus dem Picknick hin, und der Igel rollt sich auf.",
+      "after": "Der Igel läuft ins Gras. Als Funkelflug rückwärts aus der Röhre kriecht, verfängt sich sein Schwanz in einer alten Schnur: Von der seit Jahren stummen Glocke der Wegewarte kommt genau EIN Schlag. Die Kinder feiern ihn fürs Kriechen, nicht fürs Fliegen; wer hat die Glockenschnur unter den Felsen gelegt?"
     },
     "arcs": [
       {
@@ -149,9 +155,9 @@ export const SERIES_NARRATIVES: Record<string, SeriesNarrative> = {
       "before": "Der Graf lebt zurückgezogen mit strenger Hausordnung. Der Mittwochstisch ist geschlossen, die alte Runde zerstritten. Seine Regeln schützen vor Unordnung und verhindern zugleich den Besuch, den er gern hätte.",
       "arrival": "Die Kinder lassen auf der Dorfwiese ihren selbst gebauten Papierdrachen steigen. Als er im benachbarten Garten landet, gehen sie zum Tor des Grafen und klingeln, um ihn zurückzuholen.",
       "encounter": "Der Graf erscheint mit einer umständlichen Fluggeräte-Regel. Die Kinder nennen sich und erklären, dass der Drache ihnen gehört; er stellt sich als Besitzer des Gartens vor.",
-      "trouble": "Der Drache hängt am niedrigen Rosenbogen und beginnt zu reißen. Der Graf besteht auf seiner gerade erfundenen Erlaubnis, während der Wind seine eigenen Papiere verteilt.",
-      "choice": "Er gibt den Kindern Zugang und hält den erreichbaren Ast zurück. Sie lösen die Schnur und retten den Drachen; der Graf ersetzt sein Verbot durch eine einfache Bitte.",
-      "after": "Er lädt sie tatsächlich zum Kakao ein. Beim Holen eines Stuhls wird der leere dreizehnte Kinderplatz sichtbar. Das neue Treffen beginnt; der alte Streit ist noch nicht gelöst."
+      "trouble": "Der Drache hängt oben im Rosenbogen, und der Wind zerrt am Papier. Der Graf hat gerade verkündet, dass kein Kind seinen Rasen betritt. Dann erfindet er eine einzige Ausnahme: Betreten nur mit Erlaubnisschein. Den stellt nur er aus. Aber nur mittwochs. Heute ist Dienstag. Der Wind trägt sein Regelblatt davon.",
+      "choice": "Ein Kind fragt ihn einfach: „Helfen Sie uns bitte?“ Der Graf vergisst seine Ausnahmen und holt seine Gartenleiter. Sie steht im weichen Rosenbeet und wackelt; er, der Schwerste, hält sie mit beiden Händen fest, und ein Kind steigt hinauf und pflückt den Drachen heil vom Rosenbogen. Statt eines Verbots sagt der Graf eine einfache Bitte.",
+      "after": "Er lädt sie tatsächlich zum Kakao ein und stellt ihnen zum Abschied einen Erlaubnisschein aus – an einem Dienstag. Beim Holen eines Stuhls wird der leere dreizehnte Kinderplatz sichtbar. Das neue Treffen beginnt; der alte Streit ist noch nicht gelöst."
     },
     "arcs": [
       {
@@ -209,9 +215,9 @@ export const SERIES_NARRATIVES: Record<string, SeriesNarrative> = {
       "before": "Blubbert bereitet seine erste verantwortliche Fahrt als Kapitän vor. Pia ist als erfahrene Bootsbauerin dabei. Die Avatare, der Kompass und die gemeinsame Suchfrage sind noch nicht eingeführt.",
       "arrival": "Die Kinder kommen über den Hafensteg, weil sie das kleine Segelboot ansehen wollen. Ein bellender Hund und Blubberts empörte Ansprache machen sie auf einen Seehund auf dem Kapitänssitz aufmerksam.",
       "encounter": "Blubbert erklärt dem Tier seine Sitzordnung, Pia erklärt den Kindern die Lage. Erst stellen sich alle vor und vereinbaren die Mitfahrt; die Kinder sind keine schon eingespielte Mannschaft.",
-      "trouble": "Der Seehund flüchtete vom niedrigen Steg vor einem Hund aufs Boot und wagt sich nicht zurück. Pia lässt den Hund früh außer Sicht bringen; das erschrockene Tier bleibt dennoch auf dem Boot. Die Kinder hören die Mutter aus der nahen Bucht und schlagen diese Fahrt vor, bevor Blubbert seinen Vorführplan aufgibt.",
-      "choice": "Die Crew schafft Abstand zum Hund. Blubbert ändert sein Ziel zur bekannten ruhigen Bucht, Pia hilft beim Boot; die Kinder beobachten und halten Abstand zum Tier.",
-      "after": "Am niedrigen Strandsteg geht der Seehund selbst ins Wasser zu seiner Mutter. Bei der Kartensuche wird ein Muschelkompass mit einem alten Steintor-Plättchen gefunden. Pia kennt das Tor aus einem Bild; warum fehlt es heute auf der Karte?"
+      "trouble": "Ein junger Seehund ist vor einem bellenden Hund vom Steg aufs Boot geflüchtet und sitzt auf Blubberts Kapitänssitz. Der Hund ist längst weg, doch der Seehund bleibt zitternd sitzen. Im Hafen warten Zuschauer auf Blubberts große erste Abfahrt; seine feierliche Ansprache über Sitzordnungen beantwortet das Tier mit einem Nieser auf seine Mütze.",
+      "choice": "Ein Kind hört aus der nahen Bucht einen Ruf, und der Seehund antwortet: Seine Mutter ruft ihn. Die Kinder schlagen vor, ihn hinzubringen. Blubbert gibt seine große Vorführung auf und steuert im Stehen die kurze Fahrt zur ruhigen Bucht, den Seehund auf seinem Sitz; Pia hilft beim Boot. Niemand fasst das Tier an.",
+      "after": "In der Bucht gleitet der Seehund ins Wasser zu seiner Mutter; Blubbert setzt sich endlich auf seinen Sitz, und der ist nass. Zurück im Hafen finden sie beim Suchen einer alten Karte einen Muschelkompass mit einem Steintor-Plättchen. Pia kennt das Tor aus einem alten Bild; warum fehlt es heute auf der Karte?"
     },
     "arcs": [
       {
@@ -269,8 +275,8 @@ export const SERIES_NARRATIVES: Record<string, SeriesNarrative> = {
       "before": "Tilda tüftelt allein hinter dem geschlossenen Fenster. Sie möchte mit einer Aufräummaschine beeindrucken und hat noch keine gemeinsame Ideenwerkstatt. Ihre einfache Lieblingsklammer ist nur ein nützliches Werkzeug.",
       "arrival": "Die Kinder gehen vom Dorfplatz zu Tildas Werkstatt, weil die Naht ihres geliebten Teddys locker ist. Sie wollen ihn reparieren lassen und treffen Tilda beim Ausprobieren der Maschine.",
       "encounter": "Tilda begrüßt die unbekannten Kinder, stellt sich und ihr Gerät vor. Die Kinder nennen ihre Namen und den Reparaturwunsch, bevor Tilda zu ihrer Vorführung ansetzt.",
-      "trouble": "Ein pedalbewegter Besen schiebt aus Versehen den Teddy in die Sammelkiste. Tildas rückwärtiger Versuch wirbelt Tücher umher, statt den Teddy aus der Ecke hinter der Schauseite zu holen.",
-      "choice": "Tilda erkennt die abnehmbare Front schon beim ersten Rettungsversuch, wehrt sich zunächst aus Stolz gegen den sichtbaren Abbau und entscheidet sich schließlich dafür. Die Kinder entdecken das Band und bergen den Teddy. Danach reparieren sie gemeinsam die ursprüngliche lockere Naht, mit der Klammer als Stoffhalter.",
+      "trouble": "Der breite Besen der Aufräummaschine schiebt den Teddy in die Sammelkiste. An ihn heran kommt man nur, wenn man die stolz bemalte Vorderwand abschraubt, und das will Tilda nicht: Ihre Maschine soll den Teddy selbst zurückgeben. Sie tritt das Pedal rückwärts, und der Besen wirbelt Socken und Tücher wie Konfetti durch die Werkstatt.",
+      "choice": "Das Kind sagt leise: „Ich will nur meinen Teddy.“ Tilda hört auf zu treten, schraubt ihre schöne Vorderwand ab, und das Kind holt den Teddy selbst heraus. Danach nähen sie gemeinsam die lockere Naht; Tildas Lieblingsklammer hält dabei den Stoff.",
       "after": "Das Kind hat den Teddy heil zurück. Tilda öffnet das Ideenfenster für wirkliche Wünsche. Beim Wegräumen sehen sie Arturs staubigen Bühnenkasten und fragen, wofür er gedacht war."
     },
     "arcs": [

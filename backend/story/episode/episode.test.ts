@@ -538,6 +538,37 @@ describe("Talea-Folge names", () => {
     expect(planUserPrompt(b)).not.toMatch(/TAKEN NAMES:[^\n]*Ella/);
     expect(oneShotUserPrompt(b)).not.toMatch(/TAKEN NAMES:[^\n]*Ella/);
   });
+
+  // Story lab 2026-12-04: „Jonas“ matched the series name „Jona“ as its genitive, and the hero became „Pimpels“ 23 times.
+  test("a hero called Jonas is no genitive of the series name Jona: never renamed, never flagged", () => {
+    const b = buildBrief({
+      config: { avatarIds: ["hero-j"], genre: "scifi", ageGroup: "6-8", length: "medium", language: "de" } as any,
+      band: "6-8", budget: episodeBudget("medium", "6-8"),
+      heroes: [{ id: "hero-j", name: "Jonas", age: 9 }], candidates: [], artifacts: [], seed: "jonas",
+    });
+    expect(takenNames(b)).toContain("Jona");
+    const { plan } = normalizePlan(rawPlan(), b);
+    const chapters = readStory(story(560, "Jonas lachte. Jonas Schraubenzieher klapperte.")).chapters;
+    expect(storyChecks(chapters, plan, b).hard.filter((issue) => issue.includes("Jona"))).toEqual([]);
+    const result = renameTakenNames(chapters, plan, b);
+    expect(result.renamed).toEqual([]);
+    expect(result.chapters.map((chapter) => chapter.text).join("\n")).toContain("Jonas lachte.");
+  });
+
+  test("a new figure called Jona is still renamed, its genitive with it, while the hero Jonas stays", () => {
+    const b = buildBrief({
+      config: { avatarIds: ["hero-j"], genre: "scifi", ageGroup: "6-8", length: "medium", language: "de" } as any,
+      band: "6-8", budget: episodeBudget("medium", "6-8"),
+      heroes: [{ id: "hero-j", name: "Jonas", age: 9 }], candidates: [], artifacts: [], seed: "jonas",
+    });
+    const { plan } = normalizePlan(rawPlan(), b);
+    const chapters = readStory(story(560, "Jona bellte. Jonas lachte.")).chapters;
+    const result = renameTakenNames(chapters, plan, b);
+    expect(result.renamed.map((entry) => entry.from)).toEqual(["Jona"]);
+    const text = result.chapters.map((chapter) => chapter.text).join("\n");
+    expect(text).toContain("Jonas lachte.");
+    expect(text).not.toMatch(/(^|[^\p{L}])Jona(?=$|[^\p{L}])/u);
+  });
 });
 
 // "Der Riese hinterm Teig" (2026-10-26)
@@ -593,5 +624,54 @@ describe("local repairs", () => {
     expect(chapters[1].title).toBe("Noch mehr Beine");
     expect(() => applyStoryEdits(chapters, [{ chapter: 2, before: "KAPITEL 2: Ein anderer Titel", after: "KAPITEL 2: Neu" }])).toThrow("exact passage");
     expect(() => applyStoryEdits(chapters, [])).toThrow();
+  });
+});
+
+describe("Talea-Folge continuity read", () => {
+  test("a contradiction only the ledger read finds is repaired as a minor finding and read again", async () => {
+    const calls: LlmRequest[] = [];
+    const llm = async (request: LlmRequest) => {
+      calls.push(request);
+      if (request.stage === "episode-editorial-review") return answer(request, JSON.stringify({ issues: [], verdict: "ready" }));
+      if (request.stage === "episode-continuity-read") return answer(request, JSON.stringify({ issues: [{ quote: "Kuno gähnte.", problem: "Kuno schläft eben noch.", change: "Er wacht auf." }, { quote: "Das steht nirgends.", problem: "erfunden", change: "x" }] }));
+      if (request.stage === "episode-local-repair") return answer(request, JSON.stringify({ edits: [{ chapter: 1, before: "Kuno gähnte.", after: "Kuno wachte auf und gähnte." }] }));
+      if (request.stage === "episode-editorial-recheck") return answer(request, JSON.stringify({ issues: [], verdict: "ready" }));
+      return answer(request, oneShotText());
+    };
+    const result = await runEpisodeTextEngine({ llm, brief: brief(), models: MODELS, ledger: new CostLedger(), options: { mode: "one-shot", editorialReview: true, continuityRead: true } });
+    expect(calls.map((call) => call.stage)).toEqual(["episode-oneshot", "episode-continuity-read", "episode-editorial-review", "episode-local-repair", "episode-editorial-recheck"]);
+    expect(calls[1].role).toBe("critic");
+    expect(calls[1].model).toBe(MODELS.critic);
+    expect(calls[3].user).toContain("Kuno schläft eben noch.");
+    expect(calls[3].user).not.toContain("erfunden");
+    expect(calls[4].user).toContain("RECHECK FOCUS");
+    expect(calls[4].user).toContain("Kuno schläft eben noch.");
+    expect(result.pages[0].content).toContain("Kuno wachte auf und gähnte.");
+    expect(result.textQuality?.status).toBe("passed");
+    expect(result.episode.revised).toBe(true);
+  });
+
+  test("a failed continuity read leaves the editorial review as it was, and a remaining contradiction never fails the story", async () => {
+    for (const continuity of ["throws", "remains"] as const) {
+      const calls: string[] = [];
+      const finding = { quote: "Kuno gähnte.", problem: "Kuno schläft eben noch.", change: "Er wacht auf." };
+      const llm = async (request: LlmRequest) => {
+        calls.push(request.stage);
+        if (request.stage === "episode-continuity-read") {
+          if (continuity === "throws") throw new Error("provider unavailable");
+          return answer(request, JSON.stringify({ issues: [finding] }));
+        }
+        if (request.stage === "episode-local-repair") return answer(request, JSON.stringify({ edits: [{ chapter: 1, before: "Kuno gähnte.", after: "Kuno gähnte laut." }] }));
+        if (request.stage === "episode-editorial-recheck") return answer(request, JSON.stringify({ issues: [{ severity: "minor", ...finding, quote: "Kuno gähnte laut." }] }));
+        if (request.role === "critic") return answer(request, JSON.stringify({ issues: [], verdict: "ready" }));
+        return answer(request, oneShotText());
+      };
+      const result = await runEpisodeTextEngine({ llm, brief: brief(), models: MODELS, ledger: new CostLedger(), options: { mode: "one-shot", editorialReview: true, continuityRead: true } });
+      expect(calls).toEqual(continuity === "throws"
+        ? ["episode-oneshot", "episode-continuity-read", "episode-editorial-review"]
+        : ["episode-oneshot", "episode-continuity-read", "episode-editorial-review", "episode-local-repair", "episode-editorial-recheck"]);
+      expect(result.textQuality?.status).toBe("passed");
+      expect(result.pages[0].content).not.toContain("Kuno gähnte laut.");
+    }
   });
 });

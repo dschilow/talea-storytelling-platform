@@ -48,6 +48,7 @@ import { CHARACTER_SERIES_ENGINE } from "./character-series/core";
 import { SERIES_MODELS, SERIES_POLICY, SERIES_IMAGE_MODEL, SERIES_IMAGE_REVIEW_MODEL, SERIES_IMAGE_REVIEW_FALLBACK_MODEL, SERIES_PICTURE_DIRECTION_MODEL, seriesBudget } from "./character-series/authoring";
 import { SERIES_NARRATIVES } from "./character-series/narrative";
 import { runCharacterSeriesTextEngine, seriesLlmBudget } from "./character-series/engine";
+import { continuityReadEnabled } from "./character-series/continuity";
 import { StorybookSafetyBlock } from "./storybook/llm-guards";
 import { directSeriesPictures, generateSeriesImages, SERIES_ART_DIRECTION } from "./character-series/pictures";
 import { seriesAvatarAppearance, seriesAvatarReferenceContext, seriesLeadCandidate, seriesLeadReference, seriesReferenceAppearance } from "./character-series/identity";
@@ -300,7 +301,10 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
     observe: (stage, payload) => logStage(input.storyId, stage, payload, pipelineId),
     // Sol plans silently and writes in one call. The separate Terra plan and editorial review (two-step, 987896c)
     // cost 1.4 ¢ more per story for the same writer (0ee9af53: 15.3 ¢); TALEA_EPISODE_MODE=two-step brings them back.
-    ...(episodeMode && !seriesMode ? { options: { mode: resolveEpisodeMode(), editorialReview: true, serviceTier: resolveEpisodeServiceTier() } } : {}),
+    // A second Haiku read keeps a ledger of places, objects and owners (character-series/continuity.ts, ≈ 0.3 ¢);
+    // TALEA_CONTINUITY_READ=off switches it off.
+    ...(episodeMode && !seriesMode ? { options: { mode: resolveEpisodeMode(), editorialReview: true, serviceTier: resolveEpisodeServiceTier(), continuityRead: continuityReadEnabled() } }
+      : seriesMode ? { options: { continuityRead: continuityReadEnabled() } } : {}),
   });
   if (seriesMode && (!text.finalChecks.ok || text.textQuality?.status === "failed")) {
     throw new Error("Die Folge konnte die erzählerischen Mindestprüfungen nicht bestehen. Der Serienstand bleibt unverändert.");

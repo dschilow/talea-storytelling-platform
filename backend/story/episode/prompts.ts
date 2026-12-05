@@ -15,7 +15,7 @@ import { episodeCastFocus, episodePoolLead } from "./cast-focus";
 import { seriesPrompt } from "../character-series/core";
 
 function bandNote(band: StoryBrief["band"]): string {
-  if (band === "3-5") return "The listeners are three to five: ONE simple, very visible wonder, a problem a small child knows, lots of repetition, a gentle thrill and a big laugh. The rule has no conditions; the attempts are three tries of the same kind, each funnier.";
+  if (band === "3-5") return "The listeners are three to five: ONE simple, very visible wonder, a problem a small child knows, lots of repetition, a gentle thrill and a big laugh. The rule has no conditions; the attempts are three tries of the same kind, each funnier. ONE thread only: the wonder and the hero's wish. The running gag IS the wonder repeating; every other figure helps with that thread and has at most one short trait — no gag, errand or trouble of its own (nobody's paw gets stuck, nobody builds something on the side). Besides the wonder at most TWO objects in the whole story, and nobody takes clothes or shoes on and off.";
   if (band === "9-12") return "The listeners are nine to twelve: they love pace, wit, wordplay and real (never cruel) danger. The child situation may be subtler (pride, loyalty, being taken seriously).";
   return "The listeners are six to eight: they follow every twist as long as each step follows from the previous one, and they laugh out loud at slapstick, literal misunderstandings and figures who are ridiculously sure of themselves.";
 }
@@ -144,7 +144,7 @@ function storyBriefLines(brief: StoryBrief, sizeHint: string): string[] {
   for (const [index, hero] of brief.heroes.entries()) lines.push(heroSheetEn({ ...hero, id: heroIdOf(hero, index) }, brief.heroMemories[hero.id] || []));
   lines.push("");
   if (brief.candidates.length > 0) {
-    lines.push(`CHARACTER POOL — the family meets these figures again and again. Cast 1 to ${budget.maxCast} of them with a real role (companion, troublemaker or grown-up) right into the finale, in their own nature and home world: choose the idea so that the figure belongs there naturally (a robber in a forest, a fox in its library), never as a costume in a place where it makes no sense. Keep their quirk and give them the voice they have:`);
+    lines.push(`CHARACTER POOL — the family meets these figures again and again, yet every story stands alone: introduce a pool figure as if the listener meets it for the first time — what it is, why it is here today and who it is to the heroes, in half a sentence of action. Cast 1 to ${budget.maxCast} of them with a real role (companion, troublemaker or grown-up) right into the finale, in their own nature and home world: choose the idea so that the figure belongs there naturally (a robber in a forest, a fox in its library), never as a costume in a place where it makes no sense. Give them the voice they have; use a quirk or habit from their sheet only when this story needs it, and then show it plainly before a joke or the plot relies on it — never a habit, ritual or thing of theirs that nobody explains (a bear carrying a doll's house around, an unexplained „dream round“):`);
     for (const candidate of brief.candidates) lines.push(castSheetEn(candidate));
     lines.push("");
   }
@@ -186,6 +186,10 @@ export function oneShotSystemPrompt(brief: StoryBrief): string {
     "OUTPUT, plain text without markdown — these markers stay German, everything else is in the story language:",
     "IDEE: <the chosen idea in one line>",
     "REGEL: <the wonder's one rule, one sentence a child can repeat>",
+    // Story lab 2026-12-05 (r6/r7): suspense was Opus' widest gap to the Originals (5.2 vs 6.3, „der Igel ist nie wirklich in
+    // Gefahr“), and props kept multiplying; two planning lines make Sol fix both before it writes (the parser skips them).
+    "EINSATZ: <what the hero fears to lose if it goes wrong, and by when — shown in chapter 1, closest at the end of the middle chapter>",
+    "DINGE: <besides the wonder, the at most three objects that do something in the whole story>",
     "FIGUR: <name> | pool | <pool id> | <companion|troublemaker|grownup|wonder>   (one line per pool figure in the story)",
     "FIGUR: <name> | neu | <companion|troublemaker|grownup|wonder> | <human|animal|creature|thing> | <concrete English look for the illustrator: body, face, clothes and colours only, never an object it carries or uses (a troll's „rolled purple carpet“ was painted as purple trousers); a look of its own that no famous film, TV, game or book character has (a green troll in a red vest and brown trousers was painted as a well-known film ogre)>   (one line per new named figure; never the heroes — the app knows them)",
     "FUNDSTÜCK: <artifact id, or keins>",
@@ -209,7 +213,9 @@ export function oneShotUserPrompt(brief: StoryBrief, revision?: { raw: string; n
   lines.push("TASK: Invent, plan and write one complete Talea story with these heroes — one a child wants to hear again and again and retells the next morning.");
   lines.push(brief.characterSeries
     ? "Plan silently first, faithfully using the supplied series bible and personal continuity. Invent an engaging self-contained episode that belongs to this world. Work out distinct voices, causes and consequences, jokes with payoffs, the leading figure's own choices and the avatars' indispensable contributions. Then write the header lines and the whole story as living scenes."
-    : "Plan silently first: three completely different ideas (each: a child situation + a wonder that takes it literally), take the one a child would most want to retell („Stell dir vor, …!“), then work out its bible with the method — rule, voices, two running gags, the easy-way attempts, the near-discovery, the quiet moment, the courage, the payoffs and the final laugh. Then write the header lines and the whole story as living scenes.");
+    : "Plan silently first: three completely different ideas (each: a child situation + a wonder that takes it literally), take the one a child would most want to retell („Stell dir vor, …!“), then work out its bible with the method — rule, voices, one running gag with three beats, the easy-way attempts, the near-discovery, the quiet moment, the courage, the payoffs and the final laugh. Then write the header lines and the whole story as living scenes.");
+  // Story lab 2026-12-04: the system prompt's paragraph rule alone moved one-sentence paragraphs only from 65 % to 45 %.
+  lines.push("Write it like a printed children's book read aloud: flowing paragraphs of two to five sentences; a one-sentence paragraph only for a bang or a punchline.");
   lines.push(...choiceLines(brief), "");
   lines.push(...storyBriefLines(brief, "every chapter carries several full scenes"));
   const names = [...brief.heroes.map((hero) => hero.name), ...brief.candidates.map((candidate) => candidate.name)];
