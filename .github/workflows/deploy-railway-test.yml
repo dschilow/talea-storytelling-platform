@@ -76,6 +76,10 @@ jobs:
         run: bun run --cwd frontend build -- --outDir=../backend/frontend/dist
 
       - name: Install Encore CLI
+        env:
+          # The installer takes the newest release by default, and since 2026-12-09 that is Encore 2, while Talea is
+          # built on 1.x: the daemon step failed. 1.58.10 is the version of the last green build (2026-12-04).
+          ENCORE_INSTALL_VERSION: "1.58.10"
         run: |
           # Install Encore CLI using official script with retry logic
           set -euo pipefail
