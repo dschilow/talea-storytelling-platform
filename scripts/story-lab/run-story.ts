@@ -9,6 +9,8 @@
  *
  *   bun --env-file=.env.local run scripts/story-lab/run-story.ts --scenario folge-maerchen-noraben --out Logs/story-lab/r0/folge-maerchen-noraben
  *   [--writer openai/gpt-6.2-sol]  another writer for a trial
+ *   [--blueprints scripts/story-lab/blueprints]  the writer gets a finished story plan (<scenario>.md) instead of
+ *                                  inventing one; everything else stays production's
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -41,7 +43,24 @@ const heroes = FAMILIES[scenario.family];
 const band = normalizeAgeBand(scenario.ageGroup);
 const seed = `lab-${scenario.id}`;
 const pool = JSON.parse(await readFile('exports/character-pool/2026-10-26/talea-characters-2026-10-26-optimiert.json', 'utf8'));
-const llm = createLabLlm(out);
+const labLlm = createLabLlm(out);
+const blueprintFile = opt('--blueprints') ? join(opt('--blueprints'), `${scenario.id}.md`) : '';
+const blueprint = blueprintFile ? await readFile(blueprintFile, 'utf8') : '';
+/** Everything the task says about inventing an idea (first line up to FRAME) makes room for the finished plan. */
+const withBlueprint = (user: string) => {
+  const frame = user.indexOf('\nFRAME:');
+  if (!/^TASK: Invent/.test(user) || frame < 0) throw new Error('The one-shot task has changed; adapt withBlueprint.');
+  const taken = /^TAKEN NAMES:.*$/m.exec(user)?.[0] || '';
+  return `TASK: Write one complete Talea story from the finished BLUEPRINT below — one a child wants to hear again and again and retells the next morning.
+The idea is chosen and worked out; do not invent another one. Keep its rule, its big pictures, its running gag, its quiet moment, its brave sentence and its last laugh. You turn it into living scenes: what the figures want from each other, what they say, how they look at it. Leave out a detail rather than rush through it; add no second rule, no extra tool and no technical step. The heroes' nature colours how they talk and act. Give pool figures the blueprint's side roles where they truly fit; the others stay nameless.
+Write it like a printed children's book read aloud: flowing paragraphs of two to five sentences; a one-sentence paragraph only for a bang or a punchline.
+${taken}
+
+BLUEPRINT:
+${blueprint.trim()}
+${user.slice(frame)}`;
+};
+const llm: typeof labLlm = Object.assign((request: Parameters<typeof labLlm>[0]) => labLlm(blueprint && request.stage === 'episode-oneshot' ? { ...request, user: withBlueprint(request.user) } : request), { calls: () => labLlm.calls() });
 const ledger = new CostLedger();
 const stages: Record<string, unknown> = {};
 const observe = async (stage: string, payload: Record<string, unknown>) => {

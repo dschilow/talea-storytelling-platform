@@ -14,7 +14,8 @@ export interface BenchCall { system: string; user: string; model: string; effort
 export interface BenchResult { text: string; modelUsed: string; usage: { prompt: number; completion: number; total: number; costUSD: number }; durationMs: number; finishReason?: string }
 
 export const CODEX_BIN = process.env.CODEX_BIN || 'C:/Program Files/WindowsApps/OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0/app/resources/codex.exe';
-export const CLAUDE_BIN = process.env.CLAUDE_BIN || 'C:/Users/DimitriSc/.vscode/extensions/anthropic.claude-code-2.1.335-win32-x64/resources/native-binary/claude.exe';
+/** The extension updates itself and deletes old versions: a fixed path made every Haiku and Opus call fail silently (2026-12-27). */
+export const CLAUDE_BIN = process.env.CLAUDE_BIN || process.env.CLAUDE_CODE_EXECPATH || 'claude';
 /**
  * Codex otherwise lists every installed skill (kids-book-writer, llm-writing …) and Sol read four SKILL.md files before
  * writing (first trial 2026-12-04, discarded). Skills, shell, plugins, apps and MCP stay off; what remains is Codex's
