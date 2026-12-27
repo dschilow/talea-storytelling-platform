@@ -80,6 +80,26 @@ Was die Prompts in vier Runden gelernt haben:
 
 Beste Beispiele: `Logs/episode/r4-magic` („Da knurrt ein Nebelkissen!“), `p-fairy-sol` („Revanche auf vier Heuhufen“), `r2-fairy` („Der Frosch passt nicht“), `v-learn` (Lernmodus Reibung).
 
+## Bildregie wie bei den Originals und Prompt-Cache (2026-12-27)
+
+Gemessen mit `scripts/story-lab/pictures.ts` an fertigen Labor-Geschichten (r13), Bilder über OpenRouter, weil der Runware-Schlüssel in `.env.local` ungültig war (401).
+
+- **Neue Bildregie** (`SCENE_FORMAT`, `SCENE_CAMERA`, `COVER_ART` in [character-series/pictures.ts](../backend/story/character-series/pictures.ts)): Jede Szene nennt Licht und Ort, je Figur Körper, Gesicht und Blickziel, dazu einen wechselnden Kamerablick. Das Titelbild ist ein Poster mit dem größten Zaubermoment. Vorbild sind die Szenentexte der Originals.
+- **Sie gilt nur für FLUX 3 Klein** (`paintsRichScenes`). FLUX.2 behält die kurzen Beschreibungen: FLUX.2 klein 4B erfand aus den reichen Szenen Zusatzfiguren und Hände (4 von 12 Erstversuchen bestanden). Das Produktionsmodell FLUX.2 klein 9B KV war an dem Tag nicht messbar.
+- **Umschalten**: Railway-Variable `TALEA_SERIES_IMAGE_MODEL=bfl:flux@3-image-klein`. Vorher mit gültigem Runware-Schlüssel eine Geschichte samt Bounding Boxes nachmessen: `bun --env-file=.env.local run scripts/story-lab/pictures.ts --story <r13-Ordner> --name flux3 --image-model bfl:flux@3-image-klein [--steps 10]`.
+
+| FLUX 3 Klein, neue Regie | Erstversuche bestanden | gedruckt | Bildaufrufe |
+|---|---|---|---|
+| Der Stiefel läuft allein (Serie) | 4/7 | 7/7 | 10 |
+| Psst, du Riesenschnecke! (Folge) | 6/7 | 7/7 | 8 |
+| Die Aufräummaschine hat Hunger (Serie) | 4/7 | 6/7 | 12 |
+| Zum Vergleich: neun Piloten mit FLUX.2 9B KV (04.11.) | 28/63 | 47/63 | ≈ 14 |
+
+- **Kosten je Geschichte** (Folge): heute 8,7 ¢ (Text 3,6 · Regie 0,7 · Prüfung 2,1 · Bilder 2,3). Mit FLUX 3 8,7 ¢ bei 0,25 ¢ je Bild und 11,7 ¢ bei 0,5 ¢; Runware rechnet nach Rechenzeit ab und lag im Oktober/November zwischen 0,25 und 0,6 ¢. Weniger Schritte senken den Preis, sind aber noch nicht geprüft.
+- **Prompt-Cache** ([storybook/prompt-cache.ts](../backend/story/storybook/prompt-cache.ts)): Der Regelteil des Schreibers (6.780 Tokens, je Altersband gleich) endet jetzt mit einem Cache-Punkt. Live gemessen: Input 0,98 → 0,17 ¢ (Sol 6.1 Flex) und 1,97 → 0,34 ¢ (Sol 6.2). Der Treffer gelingt, wenn in den letzten 30 Minuten eine Geschichte desselben Altersbands entstand. `TALEA_PROMPT_CACHE_TTL=12h` lohnt ab drei Geschichten je Altersband in 12 Stunden, `TALEA_PROMPT_CACHE=off` schaltet zurück. Nachmessen: `scripts/story-lab/prompt-cache-probe.ts`.
+- **Verworfen**: Luna im Flex-Tarif (2 × 429, einmal über 100 s), Bildregie mit niedriger Denkstufe (halber Preis = 0,26 ¢, vergaß aber eine Figur in der Besetzung), weichere Stilzeile (5 von 7 statt 7 von 7).
+- Porträts neuer Figuren haben jetzt ein ruhiges Gesicht mit geschlossenem Mund: Ein grinsendes Porträt grinste in allen sieben Bildern, auch im Ärger.
+
 ## Schalter
 
 - Wizard (für alle): erste Seite „Was möchtet ihr erleben?“, Karte „Eigene Geschichte“ → `storybookMode: true`, `storybookEngine: "talea-folge-v1"` (Admins können darunter eine Test-Pipeline wählen).
@@ -94,3 +114,20 @@ Beste Beispiele: `Logs/episode/r4-magic` („Da knurrt ein Nebelkissen!“), `p-
 - Kosten: „Der Riese hinterm Teig“ zahlte 5,9 ¢ statt 2,7 ¢ für den Text, weil der Flex-Aufruf nach 1,9 s abgelehnt wurde. Der Port versucht Flex jetzt nach 4 s noch einmal (nur bei 429/5xx ohne Abrechnung), erst dann Standard; jede abgelehnte Anfrage steht als Stufe `llm-attempt-failed` mit Grund im Story-Log.
 - 3–5 Jahre ist schwächer (≈ 5,5–6): Die Methode ist für Kleine zu viel Maschinerie.
 - Gegen Sols Tics hilft keine Regel vollständig (Sitzkissen, „Erst …, dann …“).
+
+## Baupläne statt Ideenlotterie (Versuch, 2026-12-27, noch nicht in der Produktion)
+
+Frage: Bringt ein vorab ausgearbeiteter Bauplan den Text näher an ein echtes Kinderbuch? Aufbau: Schreiber, Systemprompt, Lektorat und Reparatur wie in der Produktion; im One-Shot-Auftrag ersetzt ein von Hand geschriebener Bauplan (≈ 500 Wörter) den Teil „erfinde drei Ideen“ (`scripts/story-lab/run-story.ts --blueprints <dir>`). Fünf Szenarien (6–8 Jahre, mittel), blind bewertet.
+
+| Runde | Opus-Note (Ø) | Sol-Note (Ø) | Duelle gegen heute |
+|---|---|---|---|
+| heute (r10–r13, 20 Geschichten; Sol: r13) | 6,0–6,1 | 7,4 | – |
+| b2: erste Baupläne, viele Einfälle | 6,1 | 7,6 | 13:7 |
+| b3: vereinfachte Baupläne (`blueprints-v2`) | 7,0 | 8,0 | 19:1 |
+| b4: dieselben, zweiter Lauf | 6,8 | 7,6 | – |
+| Originals (Eichung, 8 Folgen) | 6,5 | 7,4 | – |
+
+- Der Gewinn kommt nicht vom Bauplan an sich, sondern vom **einfachen** Bauplan: eine Regel, ein Schauplatz, drei Steigerungen derselben Art, eine geschlossene Figurenliste („Mehr gibt es nicht“), wer und wo in den ersten drei Sätzen, und jede Wendung mit einem Grund, den ein Kind sofort versteht. Die überladenen Fassungen (b2) hatten mehr Witz und Herz als heute, verloren aber bei Klarheit und Logik.
+- Kosten: Sol schreibt 3.300–3.700 statt 4.100 Output-Tokens je Geschichte, also kostenneutral bis leicht günstiger.
+- Grenzen: nur fünf Ideen, alle von Claude und auf die Testfamilien zugeschnitten (Rollen von Nora und Ben usw.); rollenneutrale Baupläne, andere Altersstufen und das Figurenabenteuer sind nicht gemessen. Sol sieht die Logik weiterhin schwächer (1:9). Sprachfehler rutschen durch („der Hinterteil“).
+- b1 lief versehentlich ohne Lektorat: `CLAUDE_BIN` zeigte auf eine gelöschte Programmversion, und Haiku fiel lautlos aus. Seitdem nimmt `bench-llm.ts` das laufende Programm (`CLAUDE_CODE_EXECPATH`). Bei Laborläufen auf `stage-…-failed.json` achten.

@@ -634,6 +634,25 @@ describe('series artwork preserves action and lead within a fixed budget', () =>
     // Each picture prints right after the paragraph it shows: segment paragraph 3 is chapter paragraph 3 or 11.
     expect(direction.placed.map(p => p.afterParagraph)).toEqual([2, 10, 2, 10, 2, 10]);
   });
+  test('only FLUX 3 Klein gets the rich captions; the FLUX.2 models keep the short ones', async () => {
+    const figures = entities.map(e => e.id === 'lead' ? { ...e, id: bible.characterId } : e);
+    const systemFor = async (imageModel?: string) => {
+      let system = '';
+      await directSeriesPictures({ brief: brief(), model: 'test', title: 'Glocke', pages: segmentChapters, entities: figures, imageModel, llm: async r => {
+        system = r.system;
+        return response(JSON.stringify(segmentPlan(bible.characterId)));
+      } });
+      return system;
+    };
+    const flux2 = await systemFor('runware:400@6');
+    expect(flux2).toContain('concise English scene caption of 35–65 words');
+    expect(flux2).not.toContain('SCENE FORMAT');
+    const flux3 = await systemFor('bfl:flux@3-image-klein');
+    expect(flux3).toContain('SCENE FORMAT');
+    expect(flux3).toContain('CAMERA AND DEPTH');
+    expect(flux3).toContain('COVER = the poster');
+    expect(flux3).not.toContain('35–65 words');
+  });
   test('the first plan brings the family onto the cover and an acting guest into a picture; after one repair these are wishes', async () => {
     const b = brief();
     const lead = bible.characterId;

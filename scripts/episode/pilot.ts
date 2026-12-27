@@ -11,6 +11,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { buildBrief } from "../../backend/story/storybook/context";
 import { CostLedger, type LlmCallResult, type LlmRequest, type StorybookLlm } from "../../backend/story/storybook/llm";
+import { withPromptCache } from "../../backend/story/storybook/prompt-cache";
 import { extractStorybookChoiceContent, isTruncatedFinishReason, resolveStorybookReasoning } from "../../backend/story/storybook/llm-guards";
 import { shortlistCastCandidates } from "../../backend/story/storybook/cast-selection";
 import { castAppearance, speciesFromProfile, type VisualEntity } from "../../backend/story/storybook/illustration-stage";
@@ -68,8 +69,8 @@ const once = async (request: LlmRequest, tier: "flex" | undefined): Promise<LlmC
   const started = Date.now();
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, signal: AbortSignal.timeout(tier === "flex" ? Math.min(900_000, (request.timeoutMs || 180_000) * 2) : request.timeoutMs || 180_000),
-    body: JSON.stringify({ model: request.model, max_tokens: request.maxTokens, ...(tier ? { service_tier: tier } : {}), reasoning: resolveStorybookReasoning(request.model, request.effort, request.role), usage: { include: true }, ...(request.json ? { response_format: { type: "json_object" } } : {}),
-      messages: [{ role: "system", content: request.json && !/json/i.test(`${request.system}${request.user}`) ? `${request.system}\nAnswer with one JSON object.` : request.system }, { role: "user", content: imageInputs?.length ? [{ type: "text", text: request.user }, ...imageInputs.map((url) => ({ type: "image_url", image_url: { url } }))] : request.user }] }),
+    body: JSON.stringify(withPromptCache({ model: request.model, max_tokens: request.maxTokens, ...(tier ? { service_tier: tier } : {}), reasoning: resolveStorybookReasoning(request.model, request.effort, request.role), usage: { include: true }, ...(request.json ? { response_format: { type: "json_object" } } : {}),
+      messages: [{ role: "system", content: request.json && !/json/i.test(`${request.system}${request.user}`) ? `${request.system}\nAnswer with one JSON object.` : request.system }, { role: "user", content: imageInputs?.length ? [{ type: "text", text: request.user }, ...imageInputs.map((url) => ({ type: "image_url", image_url: { url } }))] : request.user }] }, request.stage)),
   });
   const data: any = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status} ${data?.error?.message || ""}`.slice(0, 300)), { status: response.status });

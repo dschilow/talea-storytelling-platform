@@ -175,6 +175,7 @@ export async function directFolgePictures(input: {
   plan: StoryPlan;
   entities: VisualEntity[];
   observe?: (stage: string, payload: Record<string, unknown>) => void | Promise<void>;
+  imageModel?: string;
 }): Promise<EpisodeDirection> {
   const wonderId = input.plan.cast.find((member) => /wonder/i.test(member.role))?.id;
   return directSourcePictures(input, (pageCount, chapters) => {

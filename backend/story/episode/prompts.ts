@@ -197,7 +197,7 @@ export function oneShotSystemPrompt(brief: StoryBrief): string {
     "LACHER: <chapter number> | <the funniest moment of that chapter a child could see in a picture>   (one line per chapter)",
     ...(learningGoal(brief.config) ? ["WISSEN: <the knowledge core in one or two sentences, true in the real world, as the child should say it afterwards>"] : []),
     ...(brief.characterSeries ? ["SERIENLOG: <one-line JSON object with events, relationships, openThreads arrays; each item is {\"fact\":\"short factual statement\",\"quote\":\"exact consecutive passage from the finished story, 12–180 characters\"}. At most 3 events, 2 relationships, 2 still-open threads. Only record what actually happens in THIS version; resolved problems are not open threads. Empty arrays are allowed.>"] : []),
-    `TITEL: <2–6 words like a real children's book: a thing, creature, exclamation or impossible situation from THIS story; it keeps what it promises (a number or creature in the title really happens); never „${brief.heroes.map((hero) => hero.name).join(" und ")} und …“, never the ending>`,
+    `TITEL: <2–6 words like a real children's book: a thing, creature, exclamation or impossible situation from THIS story; it keeps what it promises (a number or creature in the title really happens); never the heroes' names in a row („A und B und …“), never the ending>`,
     "BESCHREIBUNG: <two sentences for the story card: the situation and the funny problem, never the ending>",
     "",
     "KAPITEL 1: <chapter title>",

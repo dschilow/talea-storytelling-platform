@@ -357,6 +357,9 @@ export function figurePortraitRequest(entity: VisualEntity, seed: string, style 
     logStage: "storybook-image-portrait",
     prompt: [
       body,
+      // The painter copies the portrait's face into every scene: a book drawn with a wide grin grinned through its own
+      // distress in seven of seven pictures ("Das Buch mit Entenbacken", 2026-12-27).
+      "A calm, neutral face with the mouth closed.",
       "Plain white background. Nothing else in the picture: no other figure, no scenery, no frame, no lettering.",
       style,
     ].join(" "),

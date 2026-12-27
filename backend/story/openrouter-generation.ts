@@ -1,4 +1,5 @@
 import { secret } from "encore.dev/config";
+import { withPromptCache } from "./storybook/prompt-cache";
 
 const openRouterApiKey = secret("OpenRouterAPIKey");
 
@@ -244,6 +245,8 @@ export async function callOpenRouterChatCompletion(input: {
    * Sol, Luna and Gemini 3.8 Flash all served on flex). Billing follows the tier that served.
    */
   serviceTier?: "flex";
+  /** The pipeline stage, which decides what of the prompt is cached (./storybook/prompt-cache.ts). */
+  cacheStage?: string;
 }): Promise<OpenRouterChatCompletionResult> {
   const apiKey = resolveOpenRouterApiKey();
   if (!apiKey) {
@@ -338,7 +341,7 @@ export async function callOpenRouterChatCompletion(input: {
   };
 
   try {
-    return { data: await send(payload), request: payload, model };
+    return { data: await send(input.cacheStage ? withPromptCache(payload, input.cacheStage) : payload), request: payload, model };
   } catch (err) {
     // Some models (notably the gpt-5 reasoning family) reject an explicit
     // `temperature`. The blanket omission above only covers one hardcoded
