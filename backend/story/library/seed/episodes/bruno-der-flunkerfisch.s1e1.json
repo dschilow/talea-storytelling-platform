@@ -90,7 +90,76 @@
             960
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e1/ch1.webp",
+          "afterParagraph": 14,
+          "sceneEn": "Sunny flea market on a small-town square, a cluttered stall with old top hats, playing cards and an empty bird cage. Behind the table [fischhut-mann] leans far forward and holds out a round fish tank with [bruno] inside to [mats], looking at the boy with a secretive smile. [mats] reaches for the tank with both hands and beams at the fish. [ella] stands beside her brother and frowns thoughtfully at the strange old man. Inside the tank, [bruno] eyes the boy grumpily",
+          "characterIds": [
+            "fischhut-mann",
+            "mats",
+            "ella",
+            "bruno"
+          ],
+          "boxes": {
+            "fischhut-mann": [
+              100,
+              0,
+              1000,
+              360
+            ],
+            "bruno": [
+              330,
+              300,
+              650,
+              530
+            ],
+            "mats": [
+              330,
+              480,
+              1000,
+              720
+            ],
+            "ella": [
+              250,
+              700,
+              1000,
+              960
+            ]
+          }
+        },
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e1/ch1-2.webp",
+          "afterParagraph": 22,
+          "characterIds": [
+            "ella",
+            "mats",
+            "bruno"
+          ],
+          "boxes": {
+            "mats": [
+              330,
+              20,
+              1000,
+              290
+            ],
+            "ella": [
+              180,
+              270,
+              1000,
+              540
+            ],
+            "bruno": [
+              260,
+              620,
+              620,
+              930
+            ]
+          },
+          "sceneEn": "Small apartment living room at dusk, warm lamplight, a low shelf by the window with one round fish tank on it, a wicker laundry basket below. Inside the tank [bruno] swims an offended lap around a tiny stone castle, mouth open in the middle of a grumpy complaint, one fin on his hip. [mats] and [ella] stand pressed close together in side view in front of the shelf, noses almost touching the glass: Mats' mouth hangs wide open, Ella holds on to her red glasses with one hand, eyes round with surprise. Both look at the talking fish"
+        }
+      ]
     },
     {
       "title": "Hugo",
@@ -124,7 +193,69 @@
             900
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e1/ch2.webp",
+          "afterParagraph": 8,
+          "sceneEn": "Narrow apartment hallway with a coat rack and a floor lamp: [mats] sits on the back of the huge shaggy pony-sized dog [hugo] and laughs out loud; the dog's wagging tail knocks the floor lamp over; [ella] lunges past the dog to catch the falling lamp",
+          "characterIds": [
+            "mats",
+            "ella",
+            "hugo"
+          ],
+          "boxes": {
+            "hugo": [
+              250,
+              120,
+              1000,
+              720
+            ],
+            "mats": [
+              80,
+              280,
+              700,
+              560
+            ],
+            "ella": [
+              200,
+              600,
+              1000,
+              900
+            ]
+          }
+        },
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e1/ch2-2.webp",
+          "afterParagraph": 23,
+          "characterIds": [
+            "hugo",
+            "mats",
+            "ella"
+          ],
+          "boxes": {
+            "hugo": [
+              100,
+              20,
+              800,
+              560
+            ],
+            "mats": [
+              280,
+              580,
+              1000,
+              780
+            ],
+            "ella": [
+              180,
+              780,
+              1000,
+              990
+            ]
+          },
+          "sceneEn": "Living room seen from low down on the rug. A miniature toy-sized puppy, shaggy and brown with floppy ears, stands right beside Mats' blue sock, shorter than the sock itself, one tiny speck on the big rug, and barks bravely up at the sofa. On top of the little sofa [hugo], the huge shaggy dog as big as a pony, cowers in panic: mouth tightly closed, ears pressed flat, eyes wide with fear and fixed on the puppy, all paws pulled up under his body, his snout pushed behind one small cushion that hides only his nose. Beside the sofa [mats] grabs his own hair with both hands and stares down at the tiny puppy; [ella] next to him pushes up her glasses and lets out a deep sigh"
+        }
+      ]
     },
     {
       "title": "Die Wahrheit, laut",
@@ -165,7 +296,69 @@
             990
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e1/ch3.webp",
+          "afterParagraph": 23,
+          "sceneEn": "Living room with one wooden shelf by the window. [kater-kaiser] tumbles head first into a wicker laundry basket full of socks on the floor, a sock on one ear, only his fluffy back and tail sticking up, a little cloud of sparkly dust drifting in the air above him. [mats] and [ella] stand beside the basket in side view, bent forward, and stare down at the cat with open mouths. On the shelf, [bruno] swims out from behind the tiny castle in his round fish tank and smirks down at the cat",
+          "characterIds": [
+            "kater-kaiser",
+            "mats",
+            "ella",
+            "bruno"
+          ],
+          "boxes": {
+            "kater-kaiser": [
+              480,
+              30,
+              1000,
+              420
+            ],
+            "mats": [
+              180,
+              380,
+              1000,
+              600
+            ],
+            "ella": [
+              180,
+              570,
+              1000,
+              790
+            ],
+            "bruno": [
+              40,
+              760,
+              460,
+              990
+            ]
+          }
+        },
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e1/ch3-2.webp",
+          "afterParagraph": 30,
+          "characterIds": [
+            "mats",
+            "bruno"
+          ],
+          "boxes": {
+            "mats": [
+              120,
+              30,
+              1000,
+              480
+            ],
+            "bruno": [
+              260,
+              500,
+              720,
+              880
+            ]
+          },
+          "sceneEn": "Very close view of the shelf by the window in warm evening light. [mats] in profile on the left presses his nose flat against the outside of the round fish tank, eyes half closed, smiling happily. Inside the water [bruno] presses his fish mouth against exactly the same spot of the glass, his brows still grumpy, his eyes soft. A few last sparkles of glitter dust float in the lamplight of the cozy blurred living room behind them"
+        }
+      ]
     }
   ],
   "collectible": {

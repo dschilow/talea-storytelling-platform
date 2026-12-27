@@ -68,7 +68,69 @@
             990
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e2/ch1.webp",
+          "afterParagraph": 18,
+          "sceneEn": "Living room in afternoon light. In the middle of the carpet stands an open school bag with an open notebook on top; on its blank pages a single yellow pencil stands upright on its tip and writes by itself, with little motion lines. [ella] kneels on the left of the bag in side view and stares down at the pencil, mouth open; [mats] bends forward on the right and stares down at it with huge eyes. On a shelf in the background [bruno] raises one fin in his round tank",
+          "characterIds": [
+            "ella",
+            "mats",
+            "bruno"
+          ],
+          "boxes": {
+            "ella": [
+              330,
+              120,
+              1000,
+              400
+            ],
+            "mats": [
+              250,
+              600,
+              1000,
+              800
+            ],
+            "bruno": [
+              40,
+              780,
+              330,
+              990
+            ]
+          }
+        },
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e2/ch1-2.webp",
+          "afterParagraph": 29,
+          "characterIds": [
+            "ella",
+            "mats",
+            "mama-brandt"
+          ],
+          "boxes": {
+            "mats": [
+              350,
+              20,
+              1000,
+              300
+            ],
+            "ella": [
+              250,
+              330,
+              1000,
+              620
+            ],
+            "mama-brandt": [
+              120,
+              660,
+              1000,
+              980
+            ]
+          },
+          "sceneEn": "Small old ice-cream parlour on an autumn afternoon, golden light through the big window, plain bare cream-coloured walls, a round marble table. [ella] sits in the middle behind a glass bowl with three scoops of ice cream, one of them bright blue, sticks out her bright blue tongue and squints down at its tip, delighted. [mats] beside her points at the blue tongue and doubles over with laughter, a dab of ice cream on his nose. [mama-brandt] across the table lowers her cup and laughs along, looking at Ella"
+        }
+      ]
     },
     {
       "title": "Gemacht ist gemacht",
@@ -109,7 +171,72 @@
             990
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e2/ch2.webp",
+          "afterParagraph": 19,
+          "sceneEn": "Living room in the evening, lamplight. [papa-brandt] leans in through the half-open door on the left, a dish towel over his shoulder, eyebrows raised, looking at the children. In the middle [ella] sits stiffly on a lumpy blanket on the carpet that bulges with hidden pencils, one pencil tip peeking out. Beside her [mats] scratches his head with one hand and his knee with the other and looks up at his father. On a dresser [bruno] watches from his round tank",
+          "characterIds": [
+            "papa-brandt",
+            "ella",
+            "mats",
+            "bruno"
+          ],
+          "boxes": {
+            "papa-brandt": [
+              80,
+              0,
+              1000,
+              260
+            ],
+            "ella": [
+              420,
+              330,
+              1000,
+              600
+            ],
+            "mats": [
+              300,
+              560,
+              1000,
+              760
+            ],
+            "bruno": [
+              60,
+              780,
+              360,
+              990
+            ]
+          }
+        },
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e2/ch2-2.webp",
+          "afterParagraph": 29,
+          "characterIds": [
+            "ella",
+            "bruno"
+          ],
+          "outfits": {
+            "ella": "light striped pajamas, barefoot, with her red glasses"
+          },
+          "boxes": {
+            "ella": [
+              180,
+              60,
+              1000,
+              470
+            ],
+            "bruno": [
+              240,
+              560,
+              620,
+              860
+            ]
+          },
+          "sceneEn": "Dark living room at night, cool blue moonlight falls through the window onto a shelf with one round fish tank. Inside the tank [bruno] sleeps, floating slightly tilted beside a tiny stone castle, eyes open but empty, a few small bubbles rising from his mumbling mouth. [ella] has crept up on tiptoe, one hand on the shelf, bends her ear close to the glass and listens, eyebrows raised. On the floor under the shelf stands a closed shoe box with one thick book lying on top"
+        }
+      ]
     },
     {
       "title": "Plan W",
@@ -143,7 +270,76 @@
             940
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e2/ch3.webp",
+          "afterParagraph": 10,
+          "sceneEn": "Living room in morning light. In the corner [kater-kaiser] sits stuck in a wicker wastepaper basket, tangled in woollen threads with little bells, only his grumpy face and front paws peeking over the rim. Colored pencils lie scattered on the carpet; one red pencil stands on its tip and writes by itself in an open notebook with blank pages. In the doorway [frau-grimmbach] stares at the red pencil in astonishment, her small black notebook held sideways. On a shelf [bruno] smirks in his round tank",
+          "characterIds": [
+            "kater-kaiser",
+            "frau-grimmbach",
+            "bruno"
+          ],
+          "boxes": {
+            "frau-grimmbach": [
+              80,
+              0,
+              1000,
+              260
+            ],
+            "kater-kaiser": [
+              500,
+              640,
+              900,
+              920
+            ],
+            "bruno": [
+              40,
+              680,
+              340,
+              940
+            ]
+          }
+        },
+        {
+          "url": "/library/series/bruno-der-flunkerfisch/s1e2/ch3-2.webp",
+          "afterParagraph": 21,
+          "characterIds": [
+            "frau-grimmbach",
+            "kater-kaiser",
+            "mats",
+            "ella"
+          ],
+          "boxes": {
+            "mats": [
+              330,
+              20,
+              1000,
+              240
+            ],
+            "ella": [
+              230,
+              240,
+              1000,
+              450
+            ],
+            "frau-grimmbach": [
+              40,
+              500,
+              1000,
+              780
+            ],
+            "kater-kaiser": [
+              330,
+              700,
+              780,
+              980
+            ]
+          },
+          "sceneEn": "Bright apartment hallway in the morning. [frau-grimmbach] marches towards the open front door on the right in side view, back very straight, chin up, and carries [kater-kaiser] in her arms. The fat tomcat scowls straight ahead with narrowed eyes and the corners of his mouth pulled down, deeply offended, his head held high; his long tail hangs down and a wooden clothespin with one small golden bell pinches its tip. On the left [mats] and [ella] watch them leave from the living room doorway: Mats presses both hands over his mouth to hold back his laughter, Ella peeks out beside him, relieved"
+        }
+      ]
     }
   ],
   "collectible": {

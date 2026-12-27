@@ -9,6 +9,8 @@
  *   --force                      redraw even if the file exists
  *   --seed 7                     fixed seed (default: random)
  *   --dry                        print prompts, call nothing
+ *   --via openrouter             the same model on OpenRouter (0.9 ¢ a picture, no bounding boxes), for when no Runware
+ *                                key is at hand; pictures land as 1216x832 webp like the others
  *
  * Output lands in frontend/public (served as /library/…); prompts, seeds and
  * costs in Logs/library/seed-images.json. Every picture still needs a look by a human.
@@ -16,6 +18,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import sharp from "sharp";
 import {
   buildScenePrompt,
   createRunwareCaller,
@@ -44,14 +47,31 @@ const force = args.includes("--force");
 const dry = args.includes("--dry");
 const fixedSeed = option("--seed") ? Number(option("--seed")) : undefined;
 
+const viaOpenRouter = option("--via") === "openrouter";
 const apiKey = process.env.RUNWARE_API_KEY || "";
-if (!apiKey && !dry) throw new Error("RUNWARE_API_KEY is not set (bun --env-file=.env.local …).");
+if (!apiKey && !dry && !viaOpenRouter) throw new Error("RUNWARE_API_KEY is not set (bun --env-file=.env.local …).");
 const call: RunwareCaller = dry
   ? async (task) => {
       console.log(`\n--- ${task.width}x${task.height}, refs ${task.inputs?.referenceImages.length ?? 0}\n${task.positivePrompt}`);
       return { imageURL: "", cost: 0, seed: task.seed };
     }
-  : createRunwareCaller(apiKey);
+  : viaOpenRouter
+    ? async (task) => {
+        const response = await fetch("https://openrouter.ai/api/v1/images", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "black-forest-labs/flux-3-image-klein", prompt: task.positivePrompt, aspect_ratio: task.width === task.height ? "1:1" : "3:2", resolution: "1K", output_format: "png", seed: task.seed,
+            ...(task.inputs?.referenceImages.length ? { input_references: task.inputs.referenceImages.map((url) => ({ type: "image_url", image_url: { url } })) } : {}) }),
+          signal: AbortSignal.timeout(180_000),
+        });
+        const data: any = await response.json().catch(() => ({}));
+        if (!response.ok || !data.data?.[0]?.b64_json) throw new Error(`OpenRouter images ${response.status}: ${JSON.stringify(data.error || data).slice(0, 300)}`);
+        const webp = await sharp(Buffer.from(data.data[0].b64_json, "base64")).resize(task.width, task.height, { fit: "cover" }).webp({ quality: 88 }).toBuffer();
+        return { imageURL: `data:image/webp;base64,${webp.toString("base64")}`, cost: Number(data.usage?.cost) || 0, seed: task.seed };
+      }
+    : createRunwareCaller(apiKey);
+/** OpenRouter takes no boxes; without them the prompt must use names instead of box tokens. */
+const drawable = (slot: ImageSlot): ImageSlot => (viaOpenRouter ? { ...slot, boxes: undefined } : slot);
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
 const series = readdirSync(join(SEED, "series"))
@@ -126,7 +146,7 @@ if (!only || only === "scenes") {
   for (const { series: info, bible } of series) {
     const cover = SERIES_COVERS[info.id];
     if (cover?.url && wanted(`${info.id}-cover`, cover.url)) {
-      jobs.push(drawScene(cover, { style: bible.imageStyleEn, characters: bible.characters, guests: [], load: loadReference, call, seed: fixedSeed })
+      jobs.push(drawScene(drawable(cover), { style: bible.imageStyleEn, characters: bible.characters, guests: [], load: loadReference, call, seed: fixedSeed })
         .then((drawn) => save(`${info.id}-cover`, cover.url!, drawn)));
     }
   }
@@ -139,7 +159,7 @@ if (!only || only === "scenes") {
       const fullKey = `${episode.seriesId}-${key}`;
       if (!slot.url || !(ids.size ? ids.has(key) || ids.has(fullKey) : true) || (!force && existsSync(fileFor(slot.url)))) continue;
       if (dry) console.log(buildScenePrompt(slot.sceneEn, bible.imageStyleEn, figuresFor(slot.characterIds, bible.characters, episode.guests)));
-      jobs.push(drawScene(slot, { style: bible.imageStyleEn, characters: bible.characters, guests: episode.guests, load: loadReference, call, seed: fixedSeed })
+      jobs.push(drawScene(drawable(slot), { style: bible.imageStyleEn, characters: bible.characters, guests: episode.guests, load: loadReference, call, seed: fixedSeed })
         .then((drawn) => save(fullKey, slot.url!, drawn)));
     }
   }

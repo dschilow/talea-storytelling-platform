@@ -51,6 +51,13 @@
       "role": "Monster dieser Folge, entstanden aus den vergessenen Gute-Nacht-Liedern einer kaputten Spieluhr",
       "visualProfileEn": "soft night-blue monster the size of a fat sofa cushion, made of crumpled baby-blanket fabric, a crooked pale-yellow knitted nightcap, heavy half-closed sleepy eyes, short soft stubby arms, a big round mouth with a tiny glowing yellow crescent moon deep inside, tiny pale yellow stars floating around it",
       "referenceUrl": "/library/series/die-monster-muellabfuhr/s1e2/gaehnmonster.webp"
+    },
+    {
+      "id": "socken-schnueffler",
+      "name": "Socken-Schnüffler",
+      "role": "Bekannter Sockenpaar-Sortierer aus Folge 1, Gast in der Pension",
+      "visualProfileEn": "friendly dog-sized creature made entirely of mismatched single socks, long striped sock-tip snout, two black button eyes, floppy soft sock body",
+      "referenceUrl": "/library/series/die-monster-muellabfuhr/s1e1/socken-schnueffler.webp"
     }
   ],
   "chapters": [
@@ -89,7 +96,75 @@
             840
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/die-monster-muellabfuhr/s1e2/ch1.webp",
+          "afterParagraph": 13,
+          "sceneEn": "Narrow stairwell of an old apartment house at night, lit by a weak ceiling lamp. On the floor in the corner of the landing sits [flusi] in profile, nose to nose with a small shapeless tangle of grey dust and fluff lying on the floor, a plain dust clump with no face at all, as if greeting a long-lost cousin. [oma-hilde] stands further back with a round monster bin, its lid flung open, grinning; [jona] stands beside her, holds his breath and stares at Flusi. Only these three figures",
+          "characterIds": [
+            "flusi",
+            "oma-hilde",
+            "jona"
+          ],
+          "outfits": {
+            "jona": "orange high-visibility vest with reflective stripes over striped blue pajamas, yellow rubber boots"
+          },
+          "boxes": {
+            "oma-hilde": [
+              100,
+              40,
+              1000,
+              360
+            ],
+            "jona": [
+              300,
+              380,
+              1000,
+              580
+            ],
+            "flusi": [
+              700,
+              660,
+              950,
+              840
+            ]
+          }
+        },
+        {
+          "url": "/library/series/die-monster-muellabfuhr/s1e2/ch1-2.webp",
+          "afterParagraph": 19,
+          "characterIds": [
+            "jona",
+            "oma-hilde",
+            "flusi"
+          ],
+          "outfits": {
+            "jona": "his orange safety vest down to his knees over striped pajamas, yellow rubber boots"
+          },
+          "boxes": {
+            "oma-hilde": [
+              80,
+              30,
+              1000,
+              300
+            ],
+            "jona": [
+              330,
+              330,
+              1000,
+              560
+            ],
+            "flusi": [
+              700,
+              210,
+              960,
+              370
+            ]
+          },
+          "sceneEn": "Fourth floor landing of an old apartment house at night, warm light falls out of an open apartment door on the right. In the doorway a tired father in a bathrobe leans on the frame and yawns with his mouth wide open, his glasses slipping to the tip of his nose. In front of him [jona] is caught by the yawn and yawns just as widely, one hand on its way to his mouth, eyes surprised at himself. [oma-hilde] behind him, a round metal bin under one arm, presses her lips tightly together and puffs up her cheeks so as not to yawn too. [flusi] sits at Jona's boots and rubs one eye"
+        }
+      ]
     },
     {
       "title": "Hundert Schafe",
@@ -133,7 +208,82 @@
             230
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/die-monster-muellabfuhr/s1e2/ch2.webp",
+          "afterParagraph": 13,
+          "sceneEn": "Child's bedroom at night, moonlight through the window. On top of the wardrobe [gaehnmonster] sits wide awake and looks down, disappointed. In front of the wardrobe [jona] stands in side view, faces the wardrobe and looks up at the monster, counting on his fingers with a calm, serious face. On the rug [flusi] lies on his back, snoring. [oma-hilde] leans drowsily against the door frame, eyes half closed",
+          "characterIds": [
+            "gaehnmonster",
+            "jona",
+            "flusi",
+            "oma-hilde"
+          ],
+          "outfits": {
+            "jona": "orange high-visibility vest with reflective stripes over striped blue pajamas, yellow rubber boots"
+          },
+          "boxes": {
+            "gaehnmonster": [
+              40,
+              600,
+              320,
+              880
+            ],
+            "jona": [
+              320,
+              430,
+              1000,
+              640
+            ],
+            "flusi": [
+              760,
+              180,
+              960,
+              380
+            ],
+            "oma-hilde": [
+              120,
+              0,
+              1000,
+              230
+            ]
+          }
+        },
+        {
+          "url": "/library/series/die-monster-muellabfuhr/s1e2/ch2-2.webp",
+          "afterParagraph": 19,
+          "characterIds": [
+            "jona",
+            "gaehnmonster",
+            "oma-hilde"
+          ],
+          "outfits": {
+            "jona": "his orange safety vest down to his knees over striped pajamas, yellow rubber boots"
+          },
+          "boxes": {
+            "gaehnmonster": [
+              20,
+              480,
+              400,
+              860
+            ],
+            "jona": [
+              450,
+              300,
+              1000,
+              580
+            ],
+            "oma-hilde": [
+              330,
+              20,
+              1000,
+              290
+            ]
+          },
+          "sceneEn": "Dark child's bedroom at night seen from low on the floor, a flashlight lying on the rug throws warm light upwards. High up under the ceiling, on the flat top of a tall wardrobe, [gaehnmonster] lies like a big soft cushion and hangs its head over the edge to listen, heavy eyes just falling shut, nightcap dangling down. Below, in front of the closed wardrobe doors, [jona] kneels on the rug in side view and turns the little key of an old wooden music box with one small yellow moon on top. [oma-hilde] crouches behind Jona, one hand on his shoulder, and looks up at the drowsy monster, amazed"
+        }
+      ]
     },
     {
       "title": "Das schiefste Lied der Welt",
@@ -177,7 +327,89 @@
             980
           ]
         }
-      }
+      },
+      "images": [
+        {
+          "url": "/library/series/die-monster-muellabfuhr/s1e2/ch3.webp",
+          "afterParagraph": 15,
+          "sceneEn": "Child's bedroom at night in soft moonlight. [jona] stands with his eyes closed and sings, holding [oma-hilde]'s hand on one side and [flusi]'s stubby paw on the other. [oma-hilde] kneels beside him and listens with a soft smile. In front of them [gaehnmonster] sinks sleepily onto the rug and curls up like a cat, the little stars around it fading",
+          "characterIds": [
+            "jona",
+            "oma-hilde",
+            "flusi",
+            "gaehnmonster"
+          ],
+          "outfits": {
+            "jona": "orange high-visibility vest with reflective stripes over striped blue pajamas, yellow rubber boots"
+          },
+          "boxes": {
+            "oma-hilde": [
+              250,
+              40,
+              1000,
+              330
+            ],
+            "jona": [
+              300,
+              330,
+              1000,
+              540
+            ],
+            "flusi": [
+              700,
+              540,
+              950,
+              700
+            ],
+            "gaehnmonster": [
+              620,
+              700,
+              940,
+              980
+            ]
+          }
+        },
+        {
+          "url": "/library/series/die-monster-muellabfuhr/s1e2/ch3-2.webp",
+          "afterParagraph": 22,
+          "characterIds": [
+            "gaehnmonster",
+            "socken-schnueffler",
+            "jona",
+            "oma-hilde"
+          ],
+          "outfits": {
+            "jona": "his orange safety vest down to his knees over striped pajamas, yellow rubber boots"
+          },
+          "boxes": {
+            "gaehnmonster": [
+              120,
+              60,
+              620,
+              380
+            ],
+            "socken-schnueffler": [
+              380,
+              330,
+              920,
+              680
+            ],
+            "jona": [
+              400,
+              740,
+              900,
+              860
+            ],
+            "oma-hilde": [
+              250,
+              850,
+              900,
+              990
+            ]
+          },
+          "sceneEn": "Cozy vaulted guest room for monsters at night, one warm lamp, a wooden tub with soap foam on the side. [socken-schnueffler] lies exhausted on a big mountain of colorful socks, button eyes half closed. [gaehnmonster] floats right beside it and gently pulls a soft blanket up to its long striped sock snout, looking at it tenderly. In the doorway far at the back [jona] and [oma-hilde] lean against each other and watch the two monsters, smiling"
+        }
+      ]
     }
   ],
   "collectible": {
