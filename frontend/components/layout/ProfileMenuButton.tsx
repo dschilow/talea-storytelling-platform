@@ -222,7 +222,7 @@ const ProfileMenuButton: React.FC = () => {
             items[next]?.focus();
           }}
         >
-          <div className="px-2.5 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--talea-text-tertiary)]">
+          <div className="px-2.5 pb-1 pt-2 text-[14px] font-semibold text-[var(--talea-text-tertiary)]">
             Kinderprofile · {profiles.length}/{profileLimit}
           </div>
 

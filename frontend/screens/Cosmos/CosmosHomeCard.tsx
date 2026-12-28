@@ -8,7 +8,7 @@
 
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles, ArrowRight, Telescope } from 'lucide-react';
 import type { CosmosState } from './CosmosTypes';
 import { resolveCosmosDomains } from './CosmosAssetsRegistry';
@@ -27,32 +27,36 @@ const PlanetDot: React.FC<{
   x: number;
   y: number;
   delay: number;
-}> = ({ color, size, x, y, delay }) => (
-  <motion.div
-    className="absolute rounded-full"
-    style={{
-      width: size,
-      height: size,
-      left: `${x}%`,
-      top: `${y}%`,
-      background: `radial-gradient(circle at 35% 35%, ${color}, ${color}88)`,
-      boxShadow: `0 0 ${size}px ${color}44`,
-    }}
-    animate={{
-      y: [0, -3, 0, 3, 0],
-      opacity: [0.7, 1, 0.7],
-    }}
-    transition={{
-      duration: 4 + delay,
-      repeat: Infinity,
-      ease: 'easeInOut',
-      delay,
-    }}
-  />
-);
+}> = ({ color, size, x, y, delay }) => {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      className="absolute rounded-full"
+      style={{
+        width: size,
+        height: size,
+        left: `${x}%`,
+        top: `${y}%`,
+        background: `radial-gradient(circle at 35% 35%, ${color}, ${color}88)`,
+        boxShadow: `0 0 ${size}px ${color}44`,
+      }}
+      animate={reduceMotion ? undefined : {
+        y: [0, -3, 0, 3, 0],
+        opacity: [0.7, 1, 0.7],
+      }}
+      transition={{
+        duration: 4 + delay,
+        repeat: Infinity,
+        ease: 'easeInOut',
+        delay,
+      }}
+    />
+  );
+};
 
 const CosmosHomeCard: React.FC<Props> = ({ isDark, cosmosState }) => {
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
 
   const activeDomains = useMemo(
     () => cosmosState.domains.filter((d) => computePlanetEvolution(d).stage > 0).length,
@@ -144,8 +148,8 @@ const CosmosHomeCard: React.FC<Props> = ({ isDark, cosmosState }) => {
       {grownWorlds > 0 && (
         <motion.span
           initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: [1, 1.08, 1], opacity: 1 }}
-          transition={{ scale: { duration: 1.6, repeat: Infinity }, opacity: { duration: 0.3 } }}
+          animate={{ scale: reduceMotion ? 1 : [1, 1.08, 1], opacity: 1 }}
+          transition={{ scale: { duration: 1.6, repeat: reduceMotion ? 0 : Infinity }, opacity: { duration: 0.3 } }}
           className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full bg-[#f3d58f] px-2.5 py-1 text-[11px] font-bold text-[#3e281f] shadow-[0_6px_16px_-6px_rgba(243,213,143,0.7)]"
         >
           <Sparkles className="h-3 w-3" />

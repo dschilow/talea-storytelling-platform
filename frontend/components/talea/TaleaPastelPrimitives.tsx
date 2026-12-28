@@ -4,6 +4,7 @@ import { Check, ChevronRight, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { NavIcon, type NavIconName } from "@/components/navigation/NavIcon";
+import { AREA_CLOTH, type AppArea } from "@/components/book/bookCloth";
 
 export const taleaDisplayFont = 'var(--talea-font-display)';
 export const taleaBodyFont = 'var(--talea-font-ui)';
@@ -33,7 +34,7 @@ export const taleaInputClass =
 
 // Section label ("eyebrow"): plain text like an iOS section header, not a pill.
 export const taleaChipClass =
-  "inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--talea-text-tertiary)]";
+  "inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--talea-text-tertiary)]";
 
 /**
  * One visual language for "this option is picked".
@@ -166,14 +167,14 @@ export const TaleaActionButton: React.FC<TaleaActionButtonProps> = ({
 
   const variantClassName =
     variant === "primary"
-      ? "border-transparent [background:var(--talea-gradient-brand)] text-[var(--primary-foreground)] hover:brightness-[1.04] active:brightness-95"
+      ? "talea-key border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] hover:brightness-[1.06]"
       : variant === "secondary"
         ? "border-transparent bg-[var(--talea-surface-inset)] text-[var(--primary)] hover:brightness-[0.97] dark:hover:brightness-110"
         : "border-transparent bg-transparent text-[var(--primary)] shadow-none hover:bg-[var(--talea-surface-inset)]";
 
   return (
     <motion.button
-      whileTap={reduceMotion || props.disabled ? undefined : { scale: 0.98 }}
+      whileTap={reduceMotion || props.disabled || variant === "primary" ? undefined : { scale: 0.98 }}
       type={type}
       className={cn(
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-[15px] font-semibold transition-[filter,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--talea-surface-primary)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
@@ -202,10 +203,12 @@ export const TaleaSectionHeading: React.FC<{
     {eyebrow ? <span className={taleaChipClass}>{eyebrow}</span> : null}
     <div className="mt-0.5 flex items-center justify-between gap-4">
       <h2
-        className="flex min-w-0 items-center gap-2 text-[1.375rem] font-bold leading-tight text-[var(--talea-text-primary)] md:text-[1.625rem]"
+        className="flex min-w-0 items-center gap-2 text-[1.6rem] leading-[1.1] tracking-[-0.015em] text-[var(--talea-text-primary)] md:text-[2.1rem]"
         style={{ fontFamily: taleaDisplayFont }}
       >
-        {icon ? <NavIcon name={icon} active className="h-[1.2em] w-[1.2em] text-[var(--primary)]" /> : null}
+        {icon && icon in AREA_CLOTH ? (
+          <span className="talea-patch mr-1.5 text-[0.86em]" data-cloth={AREA_CLOTH[icon as AppArea]}><NavIcon name={icon} active className="h-[1em] w-[1em]" /></span>
+        ) : icon ? <NavIcon name={icon} active className="h-[1.2em] w-[1.2em] text-[var(--primary)]" /> : null}
         <span className="min-w-0">{title}</span>
       </h2>
       {actionLabel && onAction ? (
@@ -226,64 +229,21 @@ export const TaleaSectionHeading: React.FC<{
   </div>
 );
 
-export const TaleaLoadingState: React.FC<{
-  title?: string;
-  subtitle?: string;
-  icon?: React.ReactNode;
-}> = ({
-  title = "Talea ordnet gerade alles neu",
-  subtitle = "Einen Moment, die Geschichten und Welten werden vorbereitet.",
-  icon,
-}) => {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4 py-12">
-      <motion.div
-        {...fadeUp(reduceMotion, 0)}
-        className="w-full max-w-md text-center"
-      >
-        <div className="mx-auto flex w-fit flex-col items-center gap-5">
-          <motion.div
-            animate={
-              reduceMotion
-                ? undefined
-                : { y: [0, -4, 0], scale: [1, 1.02, 1] }
-            }
-            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--primary)]/10"
-          >
-            <div className="text-[var(--primary)]">
-              {icon ?? <Sparkles className="h-7 w-7" />}
-            </div>
-          </motion.div>
-
-          {/* Loading dots */}
-          <div className="flex items-center gap-1.5" aria-hidden>
-            {[0, 1, 2].map((index) => (
-              <motion.span
-                key={index}
-                animate={reduceMotion ? undefined : { opacity: [0.3, 1, 0.3] }}
-                transition={{ duration: 1, repeat: Infinity, delay: index * 0.15, ease: "easeInOut" }}
-                className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]"
-              />
-            ))}
-          </div>
-        </div>
-
-        <h1
-          className="mt-6 text-2xl font-semibold text-[var(--talea-text-primary)]"
-          style={{ fontFamily: taleaDisplayFont }}
-        >
-          {title}
-        </h1>
-        <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--talea-text-secondary)]">
-          {subtitle}
-        </p>
-      </motion.div>
+/** A small book leafing through itself; `aria-busy` text below says what is being fetched. */
+export const TaleaLoadingState: React.FC<{ title?: string; subtitle?: string }> = ({
+  title = "Einen Moment",
+  subtitle = "Talea holt die Bücher aus dem Regal.",
+}) => (
+  <div className="flex min-h-[60vh] items-center justify-center px-4 py-12" role="status">
+    <div className="talea-fade-late w-full max-w-md text-center">
+      <span className="leafing" aria-hidden><i /><i /><i /></span>
+      <p className="mt-8 text-[clamp(1.7rem,1.3rem+1.4vw,2.4rem)] leading-[1.06] tracking-[-0.02em] text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>
+        {title}
+      </p>
+      <p className="mt-2 text-[15.5px] leading-relaxed text-[var(--talea-text-secondary)]">{subtitle}</p>
     </div>
-  );
-};
+  </div>
+);
 
 export const TaleaMetricPill: React.FC<{
   label: string;
@@ -296,7 +256,7 @@ export const TaleaMetricPill: React.FC<{
       className
     )}
   >
-    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--talea-text-tertiary)]">
+    <p className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">
       {label}
     </p>
     <p className="mt-1.5 text-sm font-semibold text-[var(--talea-text-primary)]">{value}</p>

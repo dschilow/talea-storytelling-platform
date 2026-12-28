@@ -120,7 +120,7 @@ const StatTile: React.FC<{ icon: React.ReactNode; label: string; value: number; 
         {value}
       </span>
     </div>
-    <p className="mt-1 text-[11px] uppercase tracking-[0.1em]" style={{ color: isDark ? '#8fa4c1' : '#7286a0' }}>
+    <p className="mt-1 text-[14px]" style={{ color: isDark ? '#8fa4c1' : '#7286a0' }}>
       {label}
     </p>
   </div>

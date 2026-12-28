@@ -89,7 +89,7 @@ export const FactsComponent: React.FC<FactsComponentProps> = ({ section, variant
             >
               <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0" style={{ color: colors.icon }} />
               <div className="min-w-0">
-                {item.title && <p className="text-[11px] font-bold uppercase tracking-[0.11em]" style={{ color: colors.icon }}>{item.title}</p>}
+                {item.title && <p className="text-[14px] font-bold" style={{ color: colors.icon }}>{item.title}</p>}
                 <p className="text-base leading-relaxed" style={{ color: colors.title }}>{item.fact}</p>
                 {item.whyItMatters && (
                   <p className="mt-1 text-sm leading-relaxed" style={{ color: colors.body }}>

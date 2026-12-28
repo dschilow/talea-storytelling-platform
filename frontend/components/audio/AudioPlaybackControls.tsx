@@ -315,7 +315,7 @@ export const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
 
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <span
-                className="rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
+                className="rounded-full px-3 py-1 text-[14px] font-semibold"
                 style={{
                   color: waitingForConversion ? 'var(--talea-warning)' : 'var(--primary)',
                   background: waitingForConversion

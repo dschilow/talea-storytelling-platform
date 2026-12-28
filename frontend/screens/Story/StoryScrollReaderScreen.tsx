@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@clerk/clerk-react';
 
 import { useBackend } from '../../hooks/useBackend';
-import { useTheme } from '../../contexts/ThemeContext';
 import { useOptionalChildProfiles } from '../../contexts/ChildProfilesContext';
 import { TracingBeam } from '../../components/ui/tracing-beam';
 import { TextGradientScroll } from '../../components/ui/text-gradient-scroll';
@@ -28,8 +27,6 @@ const StoryScrollReaderScreen: React.FC = () => {
   const location = useLocation();
   const backend = useBackend();
   const { getToken } = useAuth();
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
   const childProfileContext = useOptionalChildProfiles();
   const activeProfileId = childProfileContext?.activeProfileId;
   const offlineScope = useOfflineScope();
@@ -399,7 +396,7 @@ const StoryScrollReaderScreen: React.FC = () => {
                           ? 'Fortschritt wird gespeichert ...'
                           : completionError
                             ? 'Speichern erneut versuchen'
-                            : 'Geschichte abschliessen'}
+                            : 'Geschichte abschließen'}
                     </motion.button>
                     {completionError && !storyCompleted && (
                       <p role="alert" className="mt-4 max-w-xl text-center text-sm font-medium text-red-600 dark:text-red-300">
@@ -415,7 +412,7 @@ const StoryScrollReaderScreen: React.FC = () => {
                         Deine Avatare haben sich weiterentwickelt! ✨
                       </motion.p>
                     )}
-                    {isRepeatRead && <StoryAlreadyReadNote isDark={isDark} />}
+                    {isRepeatRead && <StoryAlreadyReadNote />}
                   </div>
                 </div>
               </TracingBeam>
@@ -428,7 +425,6 @@ const StoryScrollReaderScreen: React.FC = () => {
       <StoryFinaleSheet
         result={completionResult}
         storyTitle={story.title}
-        isDark={isDark}
         onClose={() => setCompletionResult(null)}
         onOpenTreasury={(avatarId) => {
           setCompletionResult(null);

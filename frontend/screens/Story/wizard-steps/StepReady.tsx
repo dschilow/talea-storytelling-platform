@@ -163,7 +163,7 @@ export default function StepReady({
 
   const rowClass =
     'flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-[var(--talea-surface-inset)]/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]';
-  const captionClass = 'block text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--talea-text-tertiary)]';
+  const captionClass = 'block text-[14px] font-medium text-[var(--talea-text-tertiary)]';
   const valueClass = 'block truncate text-[16px] font-semibold text-[var(--talea-text-primary)]';
   const chevron = <ChevronRight className="h-5 w-5 shrink-0 text-[var(--talea-text-tertiary)]" aria-hidden />;
   const ageMissing = state.ageGroup === null;

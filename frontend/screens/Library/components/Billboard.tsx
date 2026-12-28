@@ -1,25 +1,26 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { BookOpen, Info, Play } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { taleaDisplayFont } from "@/components/talea/TaleaPastelPrimitives";
+import { BookOpen, Library } from "lucide-react";
+import { clothFor } from "@/components/book/bookCloth";
+import { clothButtonClass } from "@/components/book/AreaHeader";
 import { formatRelease, ORIGINALS_NAME, type LibrarySeriesCard } from "../libraryShared";
 
 const ROTATE_MS = 9000;
 
 /**
- * The top of Talea Originals: one series at a time as a full-bleed picture,
- * like the billboard of a streaming service. The picture carries the mood; the
- * scrim only keeps the words readable.
+ * The top of Talea Originals: one series at a time lies open, its words on its
+ * own cloth and the whole picture beside them. The other series wait as small
+ * pictures, so a child picks by what it sees.
  */
 export const Billboard: React.FC<{
   series: LibrarySeriesCard[];
-  onRead: (series: LibrarySeriesCard) => void;
+  onRead: (series: LibrarySeriesCard, source: HTMLElement | null) => void;
   onOpenSeries: (series: LibrarySeriesCard) => void;
 }> = ({ series, onRead, onOpenSeries }) => {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const pictureRef = useRef<HTMLDivElement>(null);
   const current = series[index % Math.max(1, series.length)];
 
   const go = useCallback((next: number) => setIndex((next + series.length) % series.length), [series.length]);
@@ -31,106 +32,76 @@ export const Billboard: React.FC<{
   }, [index, paused, reduceMotion, series.length, go]);
 
   if (!current) return null;
-  const meta = [`${current.ageBand.replace("-", "–")} Jahre`, current.genre.split(",")[0], current.releaseLabel].filter(Boolean);
+  const meta = [`${current.ageBand.replace("-", "–")} Jahre`, current.genre.split(",")[0], current.nextRelease ? null : current.releaseLabel].filter(Boolean);
+  const open = () => (current.readNext ? onRead(current, pictureRef.current) : onOpenSeries(current));
 
   return (
     <section
       aria-roledescription="Karussell"
       aria-label={`${ORIGINALS_NAME}: Reihen`}
-      className="relative isolate overflow-hidden rounded-[26px] bg-[#1d140f] shadow-[0_24px_60px_-28px_rgba(40,20,10,0.6)]"
+      className="og-board"
+      data-cloth={clothFor(current.slug)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="relative aspect-[4/5] w-full sm:aspect-[16/10] lg:aspect-[21/9]">
-        <AnimatePresence initial={false} mode="sync">
+      <div ref={pictureRef} className="og-board-picture">
+        <AnimatePresence initial={false}>
+          <motion.button
+            key={current.id}
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="og-board-print"
+            onClick={open}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 90, rotate: 5 }}
+            animate={{ opacity: 1, x: 0, rotate: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -50, rotate: -4 }}
+            transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.22, 0.9, 0.24, 1] }}
+          >
+            {current.coverImageUrl ? <img src={current.coverImageUrl} alt="" draggable={false} /> : null}
+          </motion.button>
+        </AnimatePresence>
+      </div>
+
+      <div className="og-board-copy">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current.id}
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.9, ease: "easeOut" }}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
+            transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.2, 0.65, 0.3, 0.9] }}
           >
-            {current.coverImageUrl ? (
-              <motion.img
-                src={current.coverImageUrl}
-                alt=""
-                className="h-full w-full object-cover object-[50%_35%]"
-                initial={{ scale: reduceMotion ? 1 : 1.0 }}
-                animate={{ scale: reduceMotion ? 1 : 1.07 }}
-                transition={{ duration: ROTATE_MS / 1000 + 1, ease: "linear" }}
-              />
-            ) : null}
+            <h2 className="og-board-title">{current.title}</h2>
+            <p className="mt-4 line-clamp-3 max-w-xl sm:line-clamp-4 text-[16px] leading-relaxed sm:text-[17px]">{current.logline}</p>
+            <p className="mt-3 text-[14px] opacity-85">{meta.join(" · ")}</p>
+            {current.nextRelease ? <p className="mt-1 text-[14px] opacity-85">Nächste Folge: {formatRelease(current.nextRelease)}</p> : null}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {current.readNext ? (
+                <button type="button" onClick={open} className={clothButtonClass}>
+                  <BookOpen className="h-5 w-5" aria-hidden="true" />
+                  {current.readNext.label}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => onOpenSeries(current)}
+                className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[color-mix(in_srgb,var(--cloth-deep)_45%,transparent)] px-5 text-[15px] font-semibold transition-colors hover:bg-[color-mix(in_srgb,var(--cloth-deep)_72%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--on-cloth)]"
+              >
+                <Library className="h-5 w-5" aria-hidden="true" />
+                Alle Folgen
+              </button>
+            </div>
           </motion.div>
         </AnimatePresence>
-        {/* Scrim: dark only where the words are. */}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(20,12,8,0.92)_0%,rgba(20,12,8,0.55)_38%,rgba(20,12,8,0)_68%)] lg:bg-[linear-gradient(to_right,rgba(20,12,8,0.88)_0%,rgba(20,12,8,0.5)_42%,rgba(20,12,8,0)_70%)]" />
-
-        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 pb-6 text-white sm:p-8 lg:inset-y-0 lg:right-auto lg:w-[52%] lg:justify-center lg:p-12">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, y: reduceMotion ? 0 : 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
-              transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.2, 0.65, 0.3, 0.9] }}
-              className="flex flex-col gap-3"
-            >
-              <span className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#ffd9c4]">{ORIGINALS_NAME} · Reihe</span>
-              <h2 className="text-[2.2rem] font-bold leading-[1.02] [text-wrap:balance] sm:text-[2.8rem] lg:text-[3.4rem]" style={{ fontFamily: taleaDisplayFont }}>
-                {current.title}
-              </h2>
-              <p className="line-clamp-3 max-w-xl text-[15px] leading-relaxed text-white/88 sm:text-[16px]">{current.logline}</p>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-white/75">
-                {meta.map((part, partIndex) => (
-                  <React.Fragment key={part}>
-                    {partIndex > 0 ? <span aria-hidden="true">·</span> : null}
-                    <span>{part}</span>
-                  </React.Fragment>
-                ))}
-              </p>
-              {current.nextRelease ? (
-                <p className="text-[13px] font-semibold text-[#ffd9c4]">Nächste Folge: {formatRelease(current.nextRelease)}</p>
-              ) : null}
-              <div className="mt-2 flex flex-wrap gap-2.5">
-                {current.readNext ? (
-                  <button
-                    type="button"
-                    onClick={() => onRead(current)}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-[#24160e] shadow-sm transition hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    {current.readNext.label.startsWith("Weiter") ? <BookOpen className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5 fill-current" aria-hidden="true" />}
-                    {current.readNext.label}
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => onOpenSeries(current)}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white/18 px-5 text-[15px] font-semibold text-white backdrop-blur-md transition hover:bg-white/26 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <Info className="h-5 w-5" aria-hidden="true" />
-                  Zur Reihe
-                </button>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
 
         {series.length > 1 ? (
-          <div className="absolute right-4 top-4 flex gap-1.5 sm:right-6 sm:top-6" role="tablist" aria-label="Reihe wählen">
+          <div className="og-board-pick mt-7" role="tablist" aria-label="Reihe wählen">
             {series.map((entry, entryIndex) => (
-              <button
-                key={entry.id}
-                type="button"
-                role="tab"
-                aria-selected={entryIndex === index}
-                aria-label={entry.title}
-                onClick={() => go(entryIndex)}
-                className="group flex h-8 items-center px-1 focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <span className={cn("block h-1.5 rounded-full bg-white/45 transition-all duration-300 group-hover:bg-white/80", entryIndex === index ? "w-7 bg-white" : "w-3")} />
+              <button key={entry.id} type="button" role="tab" aria-selected={entryIndex === index} aria-label={entry.title} onClick={() => go(entryIndex)}>
+                {entry.coverImageUrl ? <img src={entry.coverImageUrl} alt="" draggable={false} /> : null}
               </button>
             ))}
           </div>

@@ -216,7 +216,7 @@ export function WizardStepBar({
                   aria-hidden
                   className={cn(
                     'absolute right-1/2 top-5 h-[3px] w-full -translate-y-1/2 rounded-full transition-colors duration-300',
-                    index <= activeIndex ? 'bg-[var(--primary)]' : 'bg-[var(--talea-progress-track)]'
+                    index <= activeIndex ? 'bg-[var(--on-cloth)]' : 'bg-[color-mix(in_srgb,var(--on-cloth)_26%,transparent)]'
                   )}
                 />
               ) : null}
@@ -226,27 +226,27 @@ export function WizardStepBar({
                 onClick={() => canJump && onSelect?.(index)}
                 aria-current={status === 'active' ? 'step' : undefined}
                 aria-label={status === 'done' ? `${step.label} (fertig, zurück zu diesem Schritt)` : step.label}
-                className="relative z-10 flex min-w-0 max-w-full flex-col items-center gap-1 rounded-xl px-0.5 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                className="relative z-10 flex min-w-0 max-w-full flex-col items-center gap-1 rounded-xl px-0.5 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--on-cloth)]"
               >
                 <span
                   className={cn(
                     'relative flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors duration-300',
-                    status === 'active' && 'border-[var(--primary)] bg-[var(--talea-accent-terracotta-soft)] text-[var(--primary)]',
-                    status === 'done' && 'border-[var(--primary)] bg-[var(--talea-surface-primary)] text-[var(--primary)]',
-                    status === 'todo' && 'border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] text-[var(--talea-text-tertiary)]'
+                    status === 'active' && 'scale-110 border-[#fffaf0] bg-[#fffaf0] text-[var(--cloth)]',
+                    status === 'done' && 'border-[var(--on-cloth)] bg-[var(--cloth)] text-[var(--on-cloth)]',
+                    status === 'todo' && 'border-[color-mix(in_srgb,var(--on-cloth)_40%,var(--cloth))] bg-[var(--cloth)] text-[color-mix(in_srgb,var(--on-cloth)_78%,var(--cloth))]'
                   )}
                 >
                   <StoryWizardIcon name={step.icon} className="h-6 w-6" strokeWidth={3} tint={status === 'active' ? 0.35 : 0.18} />
                   {status === 'done' ? (
-                    <span className="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] ring-2 ring-[var(--talea-page-solid)]">
+                    <span className="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#fffaf0] text-[var(--cloth-deep)]">
                       <Check className="h-2.5 w-2.5" strokeWidth={4} aria-hidden />
                     </span>
                   ) : null}
                 </span>
                 <span
                   className={cn(
-                    'max-w-full truncate text-[12px] leading-tight',
-                    status === 'active' ? 'font-semibold text-[var(--talea-text-primary)]' : 'text-[var(--talea-text-secondary)]'
+                    'max-w-full truncate pt-0.5 text-[12.5px] leading-tight sm:text-[13.5px]',
+                    status === 'active' ? 'font-bold' : 'opacity-85'
                   )}
                 >
                   {step.label}

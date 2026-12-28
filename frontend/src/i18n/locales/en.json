@@ -1431,6 +1431,21 @@
   },
   "homeScreen": {
     "imagesSkipped": "Images skipped",
+    "book": {
+      "bookmarkHere": "Your bookmark is here",
+      "freshlyPrinted": "Fresh off the press",
+      "fromYourShelf": "From your shelf",
+      "progress": "{{percent}}% read",
+      "continue": "Keep reading",
+      "read": "Read",
+      "blankTitle": "This page is still empty.",
+      "blankText": "What should happen next? You decide who joins in.",
+      "belongsTo": "This book belongs to",
+      "pullHint": "Pull the ribbon!",
+      "region": "Your storybook",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
     "loadingTitle": "Loading your story world",
     "loadingSubtitle": "Your stories, characters and discoveries will be ready in a moment.",
     "greeting": {

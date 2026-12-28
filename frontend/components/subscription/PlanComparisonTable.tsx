@@ -40,7 +40,7 @@ export default function PlanComparisonTable({ currentPlan, plans, renderAction }
     <div className="talea-plan-comparison space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--talea-text-secondary)]">Mehr Raum für Fantasie</p>
+          <p className="text-[14px] font-semibold text-[var(--talea-text-secondary)]">Mehr Raum für Fantasie</p>
           <h3 className="mt-2 text-3xl font-semibold text-[var(--talea-text-primary)]" style={{ fontFamily: 'var(--talea-font-display)' }}>Welcher Plan passt zu euch?</h3>
           <p className="mt-2 text-sm text-[var(--talea-text-secondary)]">Alle Kontingente auf einen Blick. Deinen Plan wählst du direkt hier.</p>
         </div>

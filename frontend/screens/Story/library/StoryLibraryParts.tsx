@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, BookOpen, Check, ImageOff, Plus, Sparkles } from "lucide-react";
+import { BookOpen, Check, ImageOff, Plus, Sparkles } from "lucide-react";
 
 import type { Avatar, Story } from "../../../types/story";
 import type { CharacterSeriesChoice } from "../wizard-steps/StepCharacterSeries";
@@ -10,6 +10,11 @@ import ProgressiveImage from "@/components/common/ProgressiveImage";
 import { TaleaCardMenu, type TaleaCardMenuAction } from "@/components/talea/TaleaCardMenu";
 import { taleaDisplayFont } from "@/components/talea/TaleaPastelPrimitives";
 import { cn } from "@/lib/utils";
+import { StoryBook } from "@/components/book/StoryBook";
+import { HeroStage } from "@/components/book/HeroStage";
+import { clothFor } from "@/components/book/bookCloth";
+import RevealImage from "@/components/common/RevealImage";
+import { genreLabel } from "../../../utils/genreLabel";
 import { Rail } from "../../Library/components/Rail";
 import {
   episodeWord,
@@ -17,6 +22,7 @@ import {
   isStoryRead,
   joinNames,
   seriesEpisodeOf,
+  seriesIdOf,
   type SeriesShelf,
 } from "./storyShelves";
 
@@ -112,13 +118,7 @@ export const BookChip: React.FC<{ story: Story; compact?: boolean }> = ({ story,
 };
 
 const NewBadge: React.FC = () => (
-  <span className="rounded-full bg-[var(--primary)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">Neu</span>
-);
-
-const ReadBadge: React.FC = () => (
-  <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-    <Check className="h-3.5 w-3.5" aria-hidden="true" /> Gelesen
-  </span>
+  <span className="rounded-md bg-[var(--primary)] px-2 py-0.5 text-[12px] font-bold text-[var(--primary-foreground)]">Neu</span>
 );
 
 /** The children's avatars as small overlapping faces; the names are read out, not shown. */
@@ -157,15 +157,15 @@ export const SeriesPortrait: React.FC<{ src?: string; size?: "sm" | "md" | "lg";
   </span>
 );
 
-/** Section header of the library: eyebrow, title, one line of why, optional action on the right. */
-export const LibrarySectionHeading: React.FC<{ id: string; eyebrow: string; title: string; subtitle?: string; action?: React.ReactNode }> = ({ id, eyebrow, title, subtitle, action }) => (
+/** Section header of the library: a line that places it, title, one line of why, optional action on the right. */
+export const LibrarySectionHeading: React.FC<{ id: string; eyebrow?: string; title: string; subtitle?: string; action?: React.ReactNode }> = ({ id, eyebrow, title, subtitle, action }) => (
   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 px-1">
     <div className="min-w-0">
-      <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--primary)]">{eyebrow}</p>
-      <h2 id={id} className="mt-1 text-[1.6rem] font-bold leading-tight text-[var(--talea-text-primary)] [text-wrap:balance] md:text-[1.85rem]" style={{ fontFamily: taleaDisplayFont }}>
+      {eyebrow ? <p className="text-[14px] font-semibold text-[var(--primary)]">{eyebrow}</p> : null}
+      <h2 id={id} className="mt-0.5 text-[1.9rem] leading-[1.06] tracking-[-0.02em] text-[var(--talea-text-primary)] [text-wrap:balance] md:text-[2.5rem]" style={{ fontFamily: taleaDisplayFont }}>
         {title}
       </h2>
-      {subtitle ? <p className="mt-1 max-w-2xl text-[15px] leading-snug text-[var(--talea-text-secondary)]">{subtitle}</p> : null}
+      {subtitle ? <p className="mt-1.5 max-w-2xl text-[15px] leading-snug text-[var(--talea-text-secondary)]">{subtitle}</p> : null}
     </div>
     {action}
   </div>
@@ -174,12 +174,21 @@ export const LibrarySectionHeading: React.FC<{ id: string; eyebrow: string; titl
 export interface LibraryHeroAction {
   label: string;
   icon?: React.ReactNode;
-  onClick: () => void;
+  /** Gets the book or print that was tapped, so it can open from its own place. */
+  onClick: (source?: HTMLElement | null) => void;
 }
 
-/** The billboard on top of "Meine Geschichten": one story, the picture carries the mood, the scrim keeps words readable. */
+/**
+ * The recommended title, set up at the front of the shelf. A story stands there as a book, a doku as a print; in both
+ * cases the picture keeps its own format, nothing is cropped and no text runs over it.
+ */
 export const LibraryHero: React.FC<{
   ariaLabel?: string;
+  /** Binds the picture as a book with this id's cloth; without it the picture is shown as a print. */
+  bookId?: string;
+  bookTitle?: string;
+  bookImprint?: string | null;
+  inProgress?: boolean;
   imageUrl?: string;
   eyebrow: string;
   title: string;
@@ -188,37 +197,33 @@ export const LibraryHero: React.FC<{
   portraitUrl?: string;
   primary: LibraryHeroAction;
   secondary?: LibraryHeroAction;
-}> = ({ ariaLabel = "Weiterlesen", imageUrl, eyebrow, title, text, meta, portraitUrl, primary, secondary }) => {
-  const reduceMotion = useReducedMotion();
+}> = ({ ariaLabel = "Weiterlesen", bookId, bookTitle, bookImprint, inProgress, imageUrl, eyebrow, title, text, meta, portraitUrl, primary, secondary }) => {
+  const mediaRef = React.useRef<HTMLButtonElement>(null);
   return (
-    <section aria-label={ariaLabel} className="relative isolate overflow-hidden rounded-[26px] bg-[#251a16] shadow-[0_24px_60px_-28px_rgba(40,20,10,0.6)]">
-      <div className="relative min-h-[25rem] sm:min-h-[24rem] lg:min-h-[23rem]">
-        {imageUrl ? (
-          <motion.img
-            src={imageUrl}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-center sm:object-[50%_35%]"
-            initial={{ scale: reduceMotion ? 1 : 1.05, opacity: reduceMotion ? 1 : 0.6 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: reduceMotion ? 0 : 1.2, ease: "easeOut" }}
-          />
-        ) : null}
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,12,8,0.94),rgba(20,12,8,0.25)_90%)] lg:bg-[linear-gradient(to_right,rgba(20,12,8,0.93),rgba(20,12,8,0.25)_85%)]" />
-        <div className="relative flex min-h-[25rem] max-w-2xl flex-col justify-end gap-3 p-6 text-white sm:min-h-[24rem] sm:p-8 lg:min-h-[23rem] lg:justify-center lg:p-12">
+    <section aria-label={ariaLabel} className="lib-hero" data-cloth={bookId ? clothFor(bookId) : undefined}>
+      <div className="lib-hero-row">
+        <button ref={mediaRef} type="button" tabIndex={-1} aria-hidden onClick={() => primary.onClick(mediaRef.current)} className={bookId ? "lib-hero-book tb-hit" : "lib-hero-print"}>
+          {bookId ? (
+            <StoryBook id={bookId} title={bookTitle ?? title} coverUrl={imageUrl} imprint={bookImprint} inProgress={inProgress} loading="eager" />
+          ) : imageUrl ? (
+            <span data-open-from className="block"><RevealImage src={imageUrl} alt="" loading="eager" draggable={false} /></span>
+          ) : null}
+        </button>
+        <div className="lib-hero-copy">
           <div className="flex items-center gap-2.5">
-            {portraitUrl ? <SeriesPortrait src={portraitUrl} size="sm" className="ring-white/70" /> : null}
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#ffd9c4]">{eyebrow}</span>
+            {portraitUrl ? <SeriesPortrait src={portraitUrl} size="sm" /> : null}
+            <span className="text-[14.5px] font-semibold text-[var(--primary)]">{eyebrow}</span>
           </div>
-          <h2 className="line-clamp-3 text-[2.1rem] font-bold leading-[1.05] [text-wrap:balance] sm:text-[2.8rem]" style={{ fontFamily: taleaDisplayFont }}>{title}</h2>
-          {text ? <p className="line-clamp-3 max-w-lg text-[15px] leading-relaxed text-white/90">{text}</p> : null}
-          {meta ? <p className="text-sm text-white/75">{meta}</p> : null}
-          <div className="mt-2 flex flex-wrap gap-2.5">
-            <button type="button" onClick={primary.onClick} className="inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-[#24160e] transition hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <h2 className="mt-2.5 line-clamp-4 text-[clamp(2rem,1.2rem+2.9vw,3.9rem)] leading-[1] tracking-[-0.028em] text-[var(--talea-text-primary)] [text-wrap:balance]" style={{ fontFamily: taleaDisplayFont }}>{title}</h2>
+          {text ? <p className="mt-4 line-clamp-4 max-w-[34rem] text-[16px] leading-relaxed text-[var(--talea-text-secondary)] sm:text-[17px]">{text}</p> : null}
+          {meta ? <p className="mt-2.5 text-[14px] text-[var(--talea-text-tertiary)]">{meta}</p> : null}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" onClick={() => primary.onClick(mediaRef.current)} className="talea-key inline-flex min-h-13 w-fit items-center gap-2 rounded-2xl bg-[var(--primary)] px-6 text-[16px] font-bold text-[var(--primary-foreground)] hover:brightness-[1.06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]">
               {primary.icon}
               {primary.label}
             </button>
             {secondary ? (
-              <button type="button" onClick={secondary.onClick} className="inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-white/18 px-5 text-[15px] font-semibold text-white backdrop-blur-md transition hover:bg-white/26 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <button type="button" onClick={() => secondary.onClick(null)} className="inline-flex min-h-13 w-fit items-center gap-2 rounded-2xl bg-[var(--talea-surface-inset)] px-5 text-[15px] font-semibold text-[var(--primary)] transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">
                 {secondary.icon}
                 {secondary.label}
               </button>
@@ -226,20 +231,23 @@ export const LibraryHero: React.FC<{
           </div>
         </div>
       </div>
+      {bookId ? <div aria-hidden className="talea-board lib-hero-board" /> : null}
     </section>
   );
 };
 
-const tileWidth = "w-[64vw] max-w-[17.5rem] shrink-0 snap-start sm:w-[17.5rem]";
+const tileWidth = "w-[9.2rem] shrink-0 snap-start sm:w-[10.8rem]";
 
-/** One episode of a series as a landscape tile, like an episode of a Talea Original. */
+/** One episode of a series: every volume is bound in the series' cloth, the imprint counts. */
 export const SeriesEpisodeTile: React.FC<{
   story: Story;
+  seriesId: string;
   episode: number | null;
   menu: TaleaCardMenuAction[];
-  onOpen: () => void;
+  onOpen: (source: HTMLElement) => void;
   now?: number;
-}> = ({ story, episode, menu, onOpen, now }) => {
+  index?: number;
+}> = ({ story, seriesId, episode, menu, onOpen, now, index = 0 }) => {
   const label = episode ? `Folge ${episode}` : null;
   const read = isStoryRead(story);
   const fresh = isNewStory(story, now);
@@ -247,63 +255,47 @@ export const SeriesEpisodeTile: React.FC<{
   const failed = story.status === "error";
   // While it is written the story only has the server's placeholder title.
   const title = writing ? "Neue Folge entsteht" : story.title;
-  const meta = writing ? "Dauert nur ein paar Minuten" : failed ? "Nicht fertig geworden · neu starten" : read ? "Gelesen" : formatStoryDate(story.createdAt);
   return (
-    <div className={cn("group relative", tileWidth)}>
+    <div className={cn("group tb-shelve relative", tileWidth)} style={{ "--i": Math.min(index, 8) } as React.CSSProperties}>
       <button
         type="button"
-        onClick={onOpen}
-        className="block w-full text-left focus-visible:outline-none"
+        onClick={(event) => onOpen(event.currentTarget)}
+        className="tb-hit block w-full text-left"
         aria-label={`${label ? `${label}: ` : ""}${title}${read ? " (gelesen)" : fresh ? " (neu)" : failed ? " (fehlgeschlagen)" : ""}`}
       >
-        <div className="relative aspect-[3/2] overflow-hidden rounded-[16px] bg-[var(--talea-media-skeleton)] ring-1 ring-black/5 transition-transform duration-300 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[var(--primary)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
-          {writing ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 [background:var(--talea-gradient-warm)] text-[var(--primary)]">
-              <Sparkles className="h-8 w-8 motion-safe:animate-pulse" aria-hidden="true" />
-              <span className="text-[13px] font-semibold text-[var(--talea-text-secondary)]">Talea schreibt …</span>
-            </div>
-          ) : (
-            <StoryCoverMedia src={story.coverImageUrl} alt="" rounded="rounded-none" fallbackIconClassName="h-10 w-10" />
-          )}
-          {failed ? <div className="absolute inset-0 bg-black/35" aria-hidden="true" /> : null}
-          <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5 pr-14">
-            {label ? <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">{label}</span> : null}
-            {fresh ? <NewBadge /> : null}
-          </div>
-          {failed ? (
-            <span className="absolute inset-x-2.5 bottom-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-semibold text-white">
-              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Fehlgeschlagen
-            </span>
-          ) : read ? (
-            <span className="absolute bottom-2.5 left-2.5"><ReadBadge /></span>
-          ) : null}
-        </div>
-        <div className="mt-2 px-0.5">
-          <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-[var(--talea-text-primary)]">{title}</p>
-          <p className="mt-0.5 text-[13px] text-[var(--talea-text-secondary)]">{meta}</p>
-        </div>
+        <StoryBook
+          id={story.id}
+          cloth={clothFor(seriesId)}
+          title={title}
+          coverUrl={story.coverImageUrl}
+          status={story.status}
+          isNew={fresh}
+          inProgress={story.profileState?.completionState === "in_progress"}
+          imprint={[label, writing ? "wird geschrieben" : failed ? "nicht fertig" : read ? "gelesen" : null].filter(Boolean).join(" · ") || null}
+        />
       </button>
-      <TaleaCardMenu actions={menu} label={`Aktionen für ${title}`} className="!absolute right-2 top-2" />
+      <TaleaCardMenu actions={menu} label={`Aktionen für ${title}`} className="!absolute right-1.5 top-1.5 z-10" />
     </div>
   );
 };
 
-/** The last tile of a series row: the next episode is one tap away, so the row never ends in nothing. */
+/** The last place in a series row: the next volume is still blank and one tap away. */
 export const SeriesNextTile: React.FC<{ episode: number; avatarNames: string[]; onCreate: () => void }> = ({ episode, avatarNames, onCreate }) => {
   const names = joinNames(avatarNames);
   return (
-    <button type="button" onClick={onCreate} className={cn("group text-left focus-visible:outline-none", tileWidth)} aria-label={`Folge ${episode} erstellen${names ? ` mit ${names}` : ""}`}>
-      <div className="flex aspect-[3/2] flex-col items-center justify-center gap-2 rounded-[16px] border-2 border-dashed border-[var(--talea-border-accent)] bg-[color-mix(in_srgb,var(--primary)_7%,transparent)] transition-colors duration-200 group-hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--primary)] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--talea-page-solid)]">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[0_8px_20px_color-mix(in_srgb,var(--primary)_35%,transparent)] transition-transform duration-200 group-hover:scale-105 motion-reduce:group-hover:scale-100">
-          <Plus className="h-6 w-6" aria-hidden="true" />
+    <div className={tileWidth}>
+      <button type="button" onClick={onCreate} className="tb-hit tb-blank block w-full text-left" aria-label={`Folge ${episode} erstellen${names ? ` mit ${names}` : ""}`}>
+        <span className="tb">
+          <span className="tb-body">
+            <span className="tb-blank-cover">
+              <Plus className="h-9 w-9" strokeWidth={1.6} aria-hidden="true" />
+              <span className="text-[1.45rem] leading-none" style={{ fontFamily: taleaDisplayFont }}>Folge {episode}</span>
+              <span className="text-[13px] leading-snug text-[var(--talea-text-secondary)]">{names ? `Mit ${names} weitererzählen` : "Wie geht es weiter?"}</span>
+            </span>
+          </span>
         </span>
-        <span className="text-[1.3rem] font-bold leading-none text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>Folge {episode}</span>
-      </div>
-      <div className="mt-2 px-0.5">
-        <p className="text-[15px] font-semibold leading-snug text-[var(--talea-text-primary)]">Wie geht es weiter?</p>
-        <p className="mt-0.5 line-clamp-1 text-[13px] text-[var(--talea-text-secondary)]">{names ? `Mit ${names} weitererzählen` : "Die nächste Folge erzählen"}</p>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 };
 
@@ -311,7 +303,7 @@ export const SeriesNextTile: React.FC<{ episode: number; avatarNames: string[]; 
 export const SeriesRow: React.FC<{
   shelf: SeriesShelf;
   menuFor: (story: Story) => TaleaCardMenuAction[];
-  onOpenEpisode: (story: Story) => void;
+  onOpenEpisode: (story: Story, source: HTMLElement) => void;
   onOpenSeries: () => void;
   onCreateNext: () => void;
   now?: number;
@@ -332,14 +324,17 @@ export const SeriesRow: React.FC<{
       actionLabel="Alle Folgen"
       onAction={onOpenSeries}
       startIndex={startIndex}
+      board
     >
-      {shelf.episodes.map((story) => (
+      {shelf.episodes.map((story, index) => (
         <SeriesEpisodeTile
           key={story.id}
           story={story}
+          seriesId={shelf.id}
+          index={index}
           episode={seriesEpisodeOf(story) ?? (story.status === "generating" ? shelf.nextEpisode : null)}
           menu={menuFor(story)}
-          onOpen={() => onOpenEpisode(story)}
+          onOpen={(source) => onOpenEpisode(story, source)}
           now={now}
         />
       ))}
@@ -363,11 +358,11 @@ export const SeriesDiscover: React.FC<{
   // Inside the sentence an article is lower case: "Trefft Kapitän Blubbert, die Nebelfee …".
   const names = series.map((entry) => (entry.characterName || entry.title).replace(/^(Der|Die|Das) /, (article) => article.toLowerCase()));
   return (
-    <div className={cn("rounded-[22px] bg-[var(--talea-surface-inset)]", prominent ? "p-5 sm:p-7" : "p-4 sm:p-5")}>
+    <div className={prominent ? undefined : "pt-2"}>
       {prominent ? (
         <div className="max-w-2xl">
-          <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--primary)]">Neu: Figurenabenteuer</p>
-          <h3 className="mt-1 text-[1.45rem] font-bold leading-tight text-[var(--talea-text-primary)] [text-wrap:balance]" style={{ fontFamily: taleaDisplayFont }}>
+          <p className="text-[14px] font-semibold text-[var(--primary)]">Neu: Figurenabenteuer</p>
+          <h3 className="mt-1 text-[1.8rem] leading-[1.06] tracking-[-0.02em] text-[var(--talea-text-primary)] [text-wrap:balance] sm:text-[2.3rem]" style={{ fontFamily: taleaDisplayFont }}>
             Serien, in denen eure Avatare mitspielen
           </h3>
           <p className="mt-1.5 text-[15px] leading-snug text-[var(--talea-text-secondary)]">
@@ -376,24 +371,20 @@ export const SeriesDiscover: React.FC<{
         </div>
       ) : (
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="text-[1.05rem] font-bold text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>Neue Figuren kennenlernen</h3>
+          <h3 className="text-[1.35rem] leading-tight text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>Neue Figuren kennenlernen</h3>
           <p className="text-[13px] text-[var(--talea-text-secondary)]">Jede Figur bringt ihre eigene Serie mit.</p>
         </div>
       )}
-      <ul className="-mx-1 mt-4 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:gap-2 [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-4 mt-5 flex snap-x scroll-px-4 gap-3.5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:px-1 [&::-webkit-scrollbar]:hidden">
         {series.map((entry) => (
-          <li key={entry.id} className="shrink-0">
-            <button
-              type="button"
-              onClick={() => onStart(entry)}
-              className="group flex w-[6.5rem] flex-col items-center gap-2 rounded-2xl p-2 text-center transition-colors hover:bg-[var(--talea-surface-primary)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-              aria-label={`${entry.title}: erste Folge erstellen`}
-            >
-              <SeriesPortrait src={entry.imageUrl || undefined} size="lg" className="transition-transform duration-200 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100 sm:h-20 sm:w-20" />
-              <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-[var(--talea-text-primary)]">{entry.characterName || entry.title}</span>
-              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--primary)]">
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Folge 1
-              </span>
+          <li key={entry.id} className="w-[8.6rem] shrink-0 snap-start">
+            <button type="button" onClick={() => onStart(entry)} className="hero-hit block w-full text-left" aria-label={`${entry.title}: erste Folge erstellen`}>
+              <HeroStage
+                id={entry.id}
+                name={entry.characterName || entry.title}
+                imageUrl={entry.imageUrl}
+                note={<span className="inline-flex items-center gap-1 font-semibold text-[var(--primary)]"><Plus className="h-3.5 w-3.5" aria-hidden="true" /> Folge 1</span>}
+              />
             </button>
           </li>
         ))}
@@ -402,58 +393,43 @@ export const SeriesDiscover: React.FC<{
   );
 };
 
-/** A free story in the cover grid: the picture first, then what it is, its title and who played along. */
+/** A free story as a book on the board; who plays along and when it was written stands on the shelf label below. */
 export const LibraryStoryCard: React.FC<{
   story: Story;
   index: number;
   eyebrow?: string | null;
   menu: TaleaCardMenuAction[];
-  onOpen: () => void;
+  onOpen: (source: HTMLElement) => void;
   now?: number;
 }> = ({ story, index, eyebrow, menu, onOpen, now }) => {
-  const reduceMotion = useReducedMotion();
   const read = isStoryRead(story);
-  const fresh = isNewStory(story, now);
   const imagesSkipped = wereStoryImagesSkipped(story);
+  const people = story.config?.avatars ?? [];
   return (
-    <motion.article
-      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-      className="group relative min-w-0"
-    >
-      <button type="button" onClick={onOpen} className="flex w-full flex-col text-left focus-visible:outline-none" aria-label={`${story.title} öffnen`}>
-        <div className="relative aspect-square overflow-hidden rounded-[18px] bg-[var(--talea-media-skeleton)] ring-1 ring-black/5 transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[var(--talea-shadow-medium)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--primary)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
-          <StoryCoverMedia
-            src={story.coverImageUrl}
-            alt=""
-            rounded="rounded-none"
-            loading={index < 4 ? "eager" : "lazy"}
-            revealDelayMs={Math.min(index, 8) * 35}
-            fallbackIconClassName="h-12 w-12"
+    <article className="shelf-cell group">
+      <div className="tb-shelve relative px-[9%] sm:px-[10%]" style={{ "--i": Math.min(index, 12) } as React.CSSProperties}>
+        <button type="button" onClick={(event) => onOpen(event.currentTarget)} className="tb-hit block w-full text-left" aria-label={`${story.title} öffnen`}>
+          <StoryBook
+            id={seriesIdOf(story) ?? story.id}
+            title={story.title}
+            coverUrl={story.coverImageUrl}
+            imprint={eyebrow ?? genreLabel(story.config?.genre)}
+            status={story.status}
+            isNew={isNewStory(story, now)}
+            inProgress={story.profileState?.completionState === "in_progress"}
+            loading={index < 5 ? "eager" : "lazy"}
           />
-          {fresh ? <span className="absolute left-2.5 top-2.5"><NewBadge /></span> : null}
-          {/* States sit at the bottom edge: the top right belongs to the "…" menu. */}
-          <div className="absolute inset-x-2.5 bottom-2.5 flex flex-wrap items-end gap-1.5">
-            {story.status !== "complete" ? <StoryStatusChip status={story.status} /> : null}
-            {imagesSkipped ? <StoryImageSkipChip /> : null}
-            <BookChip story={story} compact />
-            {read ? <ReadBadge /> : null}
-          </div>
-        </div>
-        <div className="mt-2.5 px-0.5">
-          {eyebrow ? <p className="truncate text-[11.5px] font-bold uppercase tracking-[0.08em] text-[var(--talea-text-tertiary)]">{eyebrow}</p> : null}
-          <h3 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-[var(--talea-text-primary)] sm:text-[16px]" style={{ fontFamily: taleaDisplayFont }}>
-            {story.title}
-          </h3>
-          <span className="mt-1.5 flex items-center gap-2">
-            <AvatarFaces people={story.config?.avatars ?? []} />
-            <span className="text-[12.5px] text-[var(--talea-text-tertiary)]">{formatStoryDate(story.createdAt)}</span>
-          </span>
-        </div>
-      </button>
-      <TaleaCardMenu actions={menu} label={`Aktionen für ${story.title}`} className="!absolute right-2 top-2" />
-    </motion.article>
+        </button>
+        <TaleaCardMenu actions={menu} label={`Aktionen für ${story.title}`} className="!absolute right-[calc(10%+0.35rem)] top-1.5 z-10" />
+      </div>
+      <div aria-hidden className="talea-board shelf-board" />
+      <div className="mt-3 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1.5 px-[10%] text-[12.5px] text-[var(--talea-text-secondary)]">
+        {story.status !== "complete" ? <StoryStatusChip status={story.status} /> : <AvatarFaces people={people} />}
+        {read ? <span className="inline-flex items-center gap-1 font-semibold text-[var(--primary)]"><Check className="h-3.5 w-3.5" aria-hidden="true" /> Gelesen</span> : <span>{formatStoryDate(story.createdAt)}</span>}
+        {imagesSkipped ? <StoryImageSkipChip /> : null}
+        <BookChip story={story} compact />
+      </div>
+    </article>
   );
 };
 
@@ -463,7 +439,7 @@ export const ListStoryRow: React.FC<{
   index: number;
   eyebrow?: string | null;
   menu: TaleaCardMenuAction[];
-  onOpen: () => void;
+  onOpen: (source: HTMLElement) => void;
   now?: number;
 }> = ({ story, index, eyebrow, menu, onOpen, now }) => {
   const reduceMotion = useReducedMotion();
@@ -477,12 +453,12 @@ export const ListStoryRow: React.FC<{
       transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className="group relative flex items-start gap-2 rounded-[1.375rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] p-2.5 pr-3 shadow-[var(--talea-shadow-soft)] transition-shadow hover:shadow-[var(--talea-shadow-medium)]"
     >
-      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-[var(--primary)] sm:gap-4" aria-label={`${story.title} öffnen`}>
+      <button type="button" onClick={(event) => onOpen(event.currentTarget)} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-[var(--primary)] sm:gap-4" aria-label={`${story.title} öffnen`}>
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--talea-media-skeleton)] sm:h-24 sm:w-24">
           <StoryCoverMedia src={story.coverImageUrl} alt="" revealDelayMs={index * 30} fallbackIconClassName="h-8 w-8" />
         </div>
         <div className="min-w-0 flex-1">
-          {eyebrow ? <p className="truncate text-[11.5px] font-bold uppercase tracking-[0.08em] text-[var(--talea-text-tertiary)]">{eyebrow}</p> : null}
+          {eyebrow ? <p className="truncate text-[11.5px] font-bold text-[var(--talea-text-tertiary)]">{eyebrow}</p> : null}
           <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>
             {story.title}
           </h3>

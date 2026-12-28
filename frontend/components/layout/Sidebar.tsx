@@ -8,6 +8,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { TaleaLogo } from "@/components/brand/TaleaLogo";
 import { NavIcon, type NavIconName } from "@/components/navigation/NavIcon";
+import { AREA_CLOTH, type AppArea } from "@/components/book/bookCloth";
 import { useOptionalUserAccess } from "@/contexts/UserAccessContext";
 import { useNotifications } from "@/contexts/NotificationsContext";
 
@@ -120,13 +121,15 @@ const Sidebar: React.FC = () => {
     const active = isActive(item.path, item.aliases);
     const unread = item.path === "/mitteilungen" ? unreadCount : 0;
     const Icon = item.icon;
+    // The five areas are bound in their own cloth; tools and settings use the house colour.
+    const cloth = typeof Icon === "string" && Icon in AREA_CLOTH ? AREA_CLOTH[Icon as AppArea] : "brick";
 
     const className = cn(
-      "group relative flex h-11 w-full items-center rounded-[14px] px-2.5 text-left transition-colors duration-150",
+      "group relative flex h-12 w-full items-center rounded-[14px] px-2.5 text-left transition-colors duration-150",
       focusClass,
       canExpand ? "gap-3" : "justify-center",
       active
-        ? "text-[var(--primary)]"
+        ? "text-[var(--on-cloth)]"
         : "text-[var(--talea-text-secondary)] hover:bg-[var(--talea-surface-inset)] hover:text-[var(--talea-text-primary)]"
     );
     const content = (
@@ -135,11 +138,11 @@ const Sidebar: React.FC = () => {
           <motion.span
             aria-hidden="true"
             layoutId="talea-sidebar-active"
-            className="absolute inset-0 rounded-[14px] bg-[color-mix(in_srgb,var(--primary)_11%,transparent)]"
+            className="talea-nav-spine"
             transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
           />
         )}
-        <span className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center">
+        <span className={cn("relative flex h-8 w-8 flex-shrink-0 items-center justify-center", active && "ni-live")}>
           {typeof Icon === "string" ? (
             <NavIcon name={Icon} active={active} className="h-[23px] w-[23px]" />
           ) : (
@@ -159,6 +162,7 @@ const Sidebar: React.FC = () => {
     );
     const shared = {
       className,
+      "data-cloth": cloth,
       "aria-label": unread ? `${labelOf(item)}, ${unread} ungelesen` : labelOf(item),
       whileTap: reduceMotion ? undefined : { scale: 0.98 },
     };
@@ -175,7 +179,7 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="fixed left-0 top-0 z-40 hidden h-dvh md:block" aria-label="Hauptnavigation">
+    <aside className="talea-house fixed left-0 top-0 z-40 hidden h-dvh md:block" aria-label="Hauptnavigation">
       <motion.div
         initial={false}
         animate={{ width: canExpand ? SIDEBAR_WIDE : SIDEBAR_RAIL }}
@@ -205,15 +209,11 @@ const Sidebar: React.FC = () => {
             type="button"
             onClick={() => navigate("/story")}
             className={cn(
-              "mb-5 flex h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] text-[15px] font-semibold text-[var(--primary-foreground)] transition-[filter] hover:brightness-[1.06]",
+              "mb-5 flex h-12 items-center justify-center gap-2 rounded-2xl talea-key bg-[var(--primary)] text-[15px] font-semibold text-[var(--primary-foreground)] hover:brightness-[1.06]",
               focusClass,
               canExpand ? "px-4" : "px-0"
             )}
             aria-label="Neue Geschichte"
-            whileHover={reduceMotion ? undefined : { y: -1 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            style={{ boxShadow: "0 6px 18px color-mix(in srgb, var(--talea-accent-terracotta) 20%, transparent)" }}
           >
             <NavIcon name="newStory" active className="h-[19px] w-[19px]" />
             {canExpand ? <span className="whitespace-nowrap">Neue Geschichte</span> : null}
@@ -238,7 +238,7 @@ const Sidebar: React.FC = () => {
                     initial={false}
                     animate={{ opacity: canExpand ? 1 : 0, width: canExpand ? "auto" : 0 }}
                     transition={labelTransition}
-                    className="overflow-hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]"
+                    className="overflow-hidden whitespace-nowrap text-[14px] font-semibold text-[var(--talea-text-muted)]"
                   >
                     Admin
                   </motion.span>

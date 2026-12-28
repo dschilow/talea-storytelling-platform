@@ -25,6 +25,8 @@ import CharacterOriginsScreen from "../CharacterPool/CharacterOriginsScreen";
 import type { TaleaCardMenuAction } from "@/components/talea/TaleaCardMenu";
 import { IconTabs, iconTabId, type IconTabItem } from "@/components/navigation/IconTabs";
 import { NavIcon } from "@/components/navigation/NavIcon";
+import { AreaHeader, clothButtonClass, clothIconButtonClass } from "@/components/book/AreaHeader";
+import { useOpenBook } from "@/components/book/bookOpening";
 import {
   TaleaActionButton,
   TaleaHeadingSkeleton,
@@ -158,12 +160,11 @@ const LoadingState: React.FC = () => {
     <div role="status" aria-live="polite">
       <span className="sr-only">{t("storiesScreen.loadingTitle")}</span>
       <TaleaHeadingSkeleton />
-      <div aria-hidden className="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
-        {Array.from({ length: 8 }, (_, index) => (
-          <div key={index} style={{ opacity: 1 - Math.floor(index / 4) * 0.35 }}>
-            <TaleaSkeletonBlock className="aspect-square rounded-[18px]" />
-            <TaleaSkeletonBlock className="mt-3 h-3 w-1/3" />
-            <TaleaSkeletonBlock className="mt-2 h-4 w-4/5" />
+      <div aria-hidden className="shelf-grid mt-8">
+        {Array.from({ length: 10 }, (_, index) => (
+          <div key={index} className="shelf-cell" style={{ opacity: 1 - Math.floor(index / 5) * 0.35 }}>
+            <div className="px-[10%]"><TaleaSkeletonBlock className="aspect-[100/137] rounded-md" /></div>
+            <div className="talea-board shelf-board" />
           </div>
         ))}
       </div>
@@ -211,7 +212,7 @@ const StoryCollection: React.FC<{
   viewMode: ViewMode;
   eyebrowFor: (story: Story) => string | null;
   menuFor: (story: Story) => TaleaCardMenuAction[];
-  onOpen: (story: Story) => void;
+  onOpen: (story: Story, source?: HTMLElement | null) => void;
   now: number;
 }> = ({ stories, viewMode, eyebrowFor, menuFor, onOpen, now }) => {
   const [limit, setLimit] = useState(COLLECTION_PAGE);
@@ -220,15 +221,15 @@ const StoryCollection: React.FC<{
   return (
     <>
       {viewMode === "grid" ? (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
+        <div className="shelf-grid">
           {visible.map((story, index) => (
-            <LibraryStoryCard key={story.id} story={story} index={index % COLLECTION_PAGE} eyebrow={eyebrowFor(story)} menu={menuFor(story)} onOpen={() => onOpen(story)} now={now} />
+            <LibraryStoryCard key={story.id} story={story} index={index % COLLECTION_PAGE} eyebrow={eyebrowFor(story)} menu={menuFor(story)} onOpen={(source) => onOpen(story, source)} now={now} />
           ))}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
           {visible.map((story, index) => (
-            <ListStoryRow key={story.id} story={story} index={index % COLLECTION_PAGE} eyebrow={eyebrowFor(story)} menu={menuFor(story)} onOpen={() => onOpen(story)} now={now} />
+            <ListStoryRow key={story.id} story={story} index={index % COLLECTION_PAGE} eyebrow={eyebrowFor(story)} menu={menuFor(story)} onOpen={(source) => onOpen(story, source)} now={now} />
           ))}
         </div>
       )}
@@ -330,7 +331,7 @@ type StoriesSignedInContentProps = {
   hasActiveFilters: boolean;
   menuFor: (story: Story) => TaleaCardMenuAction[];
   eyebrowFor: (story: Story) => string | null;
-  onOpenStory: (story: Story) => void;
+  onOpenStory: (story: Story, source?: HTMLElement | null) => void;
   onOpenSeries: (shelf: SeriesShelf) => void;
   onCreateNext: (shelf: SeriesShelf) => void;
   onStartSeries: (series: CharacterSeriesChoice) => void;
@@ -405,9 +406,10 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
   const hero = useMemo(() => {
     if (!featuredStory) return null;
     const read = isStoryRead(featuredStory);
+    const inProgress = featuredStory.profileState?.completionState === "in_progress";
     const names = joinNames((featuredStory.config?.avatars ?? []).map((avatar) => avatar.name), 2);
     const dateAndCast = [formatStoryDate(featuredStory.createdAt), names ? `mit ${names}` : null].filter(Boolean).join(" · ");
-    const readIt: LibraryHeroAction = { label: read ? "Nochmal lesen" : "Geschichte lesen", icon: <BookOpen className="h-5 w-5" aria-hidden="true" />, onClick: () => onOpenStory(featuredStory) };
+    const readIt: LibraryHeroAction = { label: read ? "Nochmal lesen" : inProgress ? "Weiterlesen" : "Geschichte lesen", icon: <BookOpen className="h-5 w-5" aria-hidden="true" />, onClick: (source) => onOpenStory(featuredStory, source) };
     const seriesId = seriesIdOf(featuredStory);
     const shelf = seriesId ? shelves.find((entry) => entry.id === seriesId) : undefined;
     if (shelf) {
@@ -418,6 +420,9 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
       if (read && shelf.unreadCount === 0 && shelf.nextEpisode && !shelf.generating) {
         const nextNames = joinNames(shelf.avatars.filter((avatar) => shelf.lastAvatarIds.includes(avatar.id)).map((avatar) => avatar.name), 2);
         return {
+          bookId: shelf.id,
+          bookTitle: featuredStory.title,
+          bookImprint: episode ? `Folge ${episode}` : null,
           imageUrl: featuredStory.coverImageUrl || shelf.coverImageUrl,
           portraitUrl: shelf.portraitUrl,
           eyebrow: `Figurenabenteuer · ${figure}`,
@@ -429,6 +434,9 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
         };
       }
       return {
+        bookId: shelf.id,
+        bookImprint: episode ? `Folge ${episode}` : null,
+        inProgress,
         imageUrl: featuredStory.coverImageUrl,
         portraitUrl: shelf.portraitUrl,
         eyebrow: episode ? `${figure} · Folge ${episode}` : figure,
@@ -441,8 +449,11 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
     }
     const genre = getStoryGenreKey(featuredStory);
     return {
+      bookId: featuredStory.id,
+      bookImprint: genre ? formatGenreLabel(genre, t) : null,
+      inProgress,
       imageUrl: featuredStory.coverImageUrl,
-      eyebrow: [read ? "Aus eurer Sammlung" : "Neu für euch", genre ? formatGenreLabel(genre, t) : null].filter(Boolean).join(" · "),
+      eyebrow: [read ? "Aus eurer Sammlung" : inProgress ? "Hier geht es weiter" : "Neu für euch", genre ? formatGenreLabel(genre, t) : null].filter(Boolean).join(" · "),
       title: featuredStory.title,
       text: storyPreviewText(featuredStory),
       meta: dateAndCast,
@@ -458,7 +469,7 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
         title="Eure Serien"
         subtitle="Eure Avatare spielen mit, und jede Folge erzählt die Geschichte weiter."
       />
-      <div className="space-y-9">
+      <div className="space-y-12">
         {shelves.map((shelf) => (
           <SeriesRow
             key={shelf.id}
@@ -476,7 +487,7 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
   ) : null;
 
   const freeSection = freeStories.length ? (
-    <section aria-labelledby={freeHeadingId} className={cn("min-w-0", shelves.length > 0 && "border-t border-[var(--talea-border-light)] pt-10")}>
+    <section aria-labelledby={freeHeadingId} className="min-w-0">
       <LibrarySectionHeading
         id={freeHeadingId}
         eyebrow="Frei erfunden"
@@ -492,59 +503,43 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
   const seriesTeaser = !shelves.length && discoverSeries.length ? <SeriesDiscover prominent series={discoverSeries} onStart={onStartSeries} /> : null;
 
   return (
-    <div className={cn(taleaPageShellClass, "flex flex-col gap-4 pb-6 pt-2 sm:gap-6 sm:pb-8 sm:pt-6")}>
-      <header className="px-1">
-        <div className="flex items-end justify-between gap-4">
-          <h1
-            className="min-w-0 text-[2rem] font-bold leading-tight text-[var(--talea-text-primary)] md:text-[2.5rem]"
-            style={{ fontFamily: headingFont }}
-          >
-            {t("story.myStories")}
-          </h1>
-          <div className="flex shrink-0 items-center gap-2 pb-1">
-            <button
-              type="button"
-              onClick={onRefresh}
-              aria-label={t("common.refresh")}
-              className="group/refresh inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--talea-surface-inset)] text-[var(--primary)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-            >
-              <RefreshCw className="h-4 w-4 transition-transform duration-500 motion-safe:group-hover/refresh:rotate-180" />
+    <>
+      <AreaHeader
+        area="stories"
+        title={t("story.myStories")}
+        meta={contentTab === "originals" ? (
+          "Talea Originals: Reihen für alle Kinder, jeden Freitag eine neue Folge"
+        ) : (
+          <>
+            {/* No "0 Geschichten" while the first page is still on its way. */}
+            {loading && total === 0 ? "\u00a0" : <>{total} {total === 1 ? "Geschichte" : "Geschichten"}</>}
+            {remainingStoryLabel !== null ? <> · {remainingStoryLabel} übrig in diesem Monat</> : null}
+          </>
+        )}
+        actions={
+          <>
+            <button type="button" onClick={() => goTo("/story")} className={clothButtonClass}>
+              <NavIcon name="newStory" active className="h-[18px] w-[18px]" />
+              {t("homeScreen.newStory")}
             </button>
-            {/* Phone: round "+" like an iOS nav-bar button; wider screens show the label with the
-                same "Neue Geschichte" glyph as the sidebar. */}
-            <TaleaActionButton
-              icon={<><Plus className="h-5 w-5 sm:hidden" /><NavIcon name="newStory" active className="hidden h-[18px] w-[18px] sm:block" /></>}
-              onClick={() => goTo("/story")}
-              aria-label={t("homeScreen.newStory")}
-              className="h-11 min-h-11 w-11 rounded-full px-0 sm:w-auto sm:px-4"
-            >
-              <span className="hidden sm:inline">{t("homeScreen.newStory")}</span>
-            </TaleaActionButton>
-          </div>
-        </div>
-        <p className="mt-1 text-[15px] text-[var(--talea-text-secondary)]">
-          {contentTab === "originals" ? (
-            "Talea Originals: Reihen für alle Kinder, jeden Freitag eine neue Folge"
-          ) : (
-            <>
-              {/* No "0 Geschichten" while the first page is still on its way. */}
-              {loading && total === 0 ? <TaleaSkeletonBlock className="inline-block h-3.5 w-28 align-middle" /> : <>{total} {total === 1 ? "Geschichte" : "Geschichten"}</>}
-              {remainingStoryLabel !== null ? <> · {remainingStoryLabel} übrig in diesem Monat</> : null}
-            </>
-          )}
-        </p>
-
-        <IconTabs
-          items={contentTabs}
-          value={contentTab}
-          onChange={setContentTab}
-          label="Bibliotheksbereiche"
-          idBase={tabGroupId}
-          panelId={() => `${tabGroupId}-panel`}
-          className="mt-4 sm:inline-grid sm:min-w-[22rem]"
-        />
-      </header>
-
+            <button type="button" onClick={onRefresh} aria-label={t("common.refresh")} className={cn(clothIconButtonClass, "group/refresh")}>
+              <RefreshCw className="h-[18px] w-[18px] transition-transform duration-500 motion-safe:group-hover/refresh:rotate-180" />
+            </button>
+          </>
+        }
+        tabs={
+          <IconTabs
+            variant="index"
+            items={contentTabs}
+            value={contentTab}
+            onChange={setContentTab}
+            label="Bibliotheksbereiche"
+            idBase={tabGroupId}
+            panelId={() => `${tabGroupId}-panel`}
+          />
+        }
+      />
+    <div className={cn(taleaPageShellClass, "flex flex-col gap-4 pb-6 pt-7 sm:gap-6 sm:pb-8 sm:pt-10")}>
       <div
         id={`${tabGroupId}-panel`}
         role="tabpanel"
@@ -557,7 +552,7 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
       ) : contentTab === "originals" ? (
         <OriginalsHome />
       ) : (
-        <div className="space-y-6 sm:space-y-8">
+        <div className="space-y-9 sm:space-y-12">
           {hero && !hasActiveFilters && !loading && !loadError ? <LibraryHero {...hero} /> : null}
           <div className="min-w-0">
             {/* Search and filters only once there is something to search: an empty library starts with the invitation. */}
@@ -676,7 +671,7 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
                   <StoryCollection key={collectionKey} stories={filteredStories} viewMode={viewMode} eyebrowFor={eyebrowFor} menuFor={menuFor} onOpen={onOpenStory} now={now} />
                 </section>
               ) : (
-                <div className="space-y-12 sm:space-y-14">
+                <div className="space-y-16 sm:space-y-24">
                   {seriesSection}
                   {freeSection}
                   {seriesTeaser}
@@ -688,6 +683,7 @@ const StoriesSignedInContent: React.FC<StoriesSignedInContentProps> = ({
       )}
       </div>
     </div>
+    </>
   );
 };
 
@@ -790,7 +786,13 @@ const TaleaStoriesScreen: React.FC = () => {
     if (!seriesId) return "/story";
     return seriesStoryPath({ seriesId, avatarIds: (story.config?.avatars ?? []).map((avatar) => avatar.id), genre: story.config?.genre });
   }, []);
-  const openStory = useCallback((story: Story) => navigate(story.status === "error" ? restartPath(story) : `/story-reader/${story.id}`), [navigate, restartPath]);
+  const openBook = useOpenBook();
+  const openStory = useCallback((story: Story, source?: HTMLElement | null) => {
+    if (story.status === "error") navigate(restartPath(story));
+    // Only a finished book opens; one that is still being written goes straight to its progress page.
+    else if (story.status === "generating") navigate(`/story-reader/${story.id}`);
+    else openBook(`/story-reader/${story.id}`, source);
+  }, [navigate, openBook, restartPath]);
   const menuFor = useCallback((story: Story) => storyMenu(story, () => navigate(restartPath(story))), [storyMenu, navigate, restartPath]);
   const openSeries = useCallback((shelf: SeriesShelf) => navigate(seriesPagePath(shelf.id)), [navigate]);
   const createNext = useCallback((shelf: SeriesShelf) => navigate(seriesStoryPath({ seriesId: shelf.id, avatarIds: shelf.lastAvatarIds, genre: shelf.genre })), [navigate]);
@@ -808,7 +810,7 @@ const TaleaStoriesScreen: React.FC = () => {
   }, [shelvesById, t]);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden pb-24 sm:pb-28" style={{ fontFamily: bodyFont }}>
+    <div className="relative min-h-screen overflow-x-clip pb-24 sm:pb-28" style={{ fontFamily: bodyFont }}>
       <KidsAppBackground isDark={isDark} />
 
       <SignedOut>

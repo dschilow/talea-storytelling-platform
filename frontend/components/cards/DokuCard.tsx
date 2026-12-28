@@ -19,7 +19,7 @@ import { useAudioPlayer } from '../../contexts/AudioPlayerContext';
 
 interface DokuCardProps {
   doku: Doku;
-  onRead: (doku: Doku) => void;
+  onRead: (doku: Doku, source?: HTMLElement) => void;
   onDelete?: (dokuId: string, dokuTitle: string) => void;
   onTogglePublic?: (dokuId: string, currentIsPublic: boolean) => void;
   imageLoading?: 'lazy' | 'eager';
@@ -167,7 +167,7 @@ export const DokuCard: React.FC<DokuCardProps> = ({ doku, onRead, onDelete, onTo
       loading={imageLoading}
       viewMode={viewMode}
       actions={menuActions}
-      onOpen={() => onRead(doku)}
+      onOpen={(source) => onRead(doku, source)}
     />
   );
 };

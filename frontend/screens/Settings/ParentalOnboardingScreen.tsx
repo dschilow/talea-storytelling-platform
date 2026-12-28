@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Shield, KeyRound, Sparkles, Ban, Target } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { TaleaActionButton, TaleaLoadingState, taleaDisplayFont, taleaInputClass } from '@/components/talea/TaleaPastelPrimitives';
+import { cn } from '@/lib/utils';
 import { useBackend } from '../../hooks/useBackend';
 import { useOptionalUserAccess } from '../../contexts/UserAccessContext';
 
@@ -60,9 +61,9 @@ export default function ParentalOnboardingScreen() {
         const routeMissing = message.includes('no route for method') || message.includes('404');
         if (routeMissing) {
           setApiAvailable(false);
-          toast.error('Eltern-Dashboard wird nach Backend-Deploy verfügbar.');
+          toast.error('Die Einrichtung ist gerade nicht erreichbar.');
         } else {
-          toast.error('Onboarding konnte nicht geladen werden.');
+          toast.error('Die Einrichtung konnte nicht geladen werden.');
         }
       } finally {
         setLoading(false);
@@ -109,14 +110,14 @@ export default function ParentalOnboardingScreen() {
       } as any);
       window.localStorage.removeItem('talea.parentalOnboardingDeferredUntil');
       await refresh();
-      toast.success('Eltern-Dashboard aktiviert.');
+      toast.success('Gespeichert. Viel Spaß mit Talea!');
       navigate('/', { replace: true });
     } catch (error) {
       console.error('Failed to complete parental onboarding:', error);
       const message = error instanceof Error ? error.message.toLowerCase() : '';
       if (message.includes('no route for method') || message.includes('404')) {
         setApiAvailable(false);
-        toast.error('Backend ist noch nicht aktualisiert. Bitte später erneut versuchen.');
+        toast.error('Das hat gerade nicht geklappt. Bitte später noch einmal versuchen.');
       } else {
         toast.error(error instanceof Error ? error.message : 'Onboarding fehlgeschlagen.');
       }
@@ -125,185 +126,108 @@ export default function ParentalOnboardingScreen() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-[linear-gradient(180deg,#f8f1e8_0%,#f6efe4_100%)] dark:bg-[linear-gradient(180deg,#121a26_0%,#0f1723_100%)]">
-        <div className="rounded-2xl border border-[var(--talea-border-soft)] bg-[#fffaf3] px-5 py-4 text-sm text-muted-foreground dark:border-[#4b617a] dark:bg-[#18273b]">
-          Lade Eltern-Onboarding...
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <TaleaLoadingState title="Einen Moment" subtitle="Die Einrichtung für Eltern wird geöffnet." />;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(860px_500px_at_90%_0%,var(--talea-border-light)_0%,transparent_62%),radial-gradient(780px_460px_at_0%_16%,var(--talea-surface-inset)_0%,transparent_62%),linear-gradient(180deg,#f8f1e8_0%,#f6efe4_100%)] px-4 py-8 dark:bg-[radial-gradient(860px_500px_at_90%_0%,rgba(93,109,133,0.32)_0%,transparent_62%),radial-gradient(780px_460px_at_0%_16%,rgba(78,108,128,0.28)_0%,transparent_62%),linear-gradient(180deg,#121a26_0%,#0f1723_100%)]">
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mx-auto w-full max-w-3xl rounded-3xl border border-[var(--talea-border-soft)] bg-[#fffaf3]/95 p-6 shadow-[0_24px_48px_rgba(97,75,54,0.2)] dark:border-[#4b617a] dark:bg-[#18273b]/95"
-      >
-        <div className="mb-5 flex items-center gap-3">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--primary)] via-[var(--talea-border-light)] to-[var(--talea-border-soft)] text-[#2f4058]">
-            <Shield className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.16em] text-[#6e8198]">Erststart</p>
-            <h1 className="text-4xl leading-none text-[#1f2f44] dark:text-[#eaf2ff]" style={{ fontFamily: 'var(--talea-font-display)' }}>
-              Eltern-Dashboard Setup
-            </h1>
-          </div>
+    <div className="min-h-screen pb-16 text-[var(--talea-text-primary)]" style={{ background: 'var(--talea-page)' }}>
+      <header className="ah" data-cloth="brick">
+        <div className="ah-cloth" aria-hidden />
+        <div className="mx-auto w-full max-w-3xl px-5 pb-9 pt-10 text-[var(--on-cloth)] sm:pt-14">
+          <h1 className="ah-title">Für Eltern</h1>
+          <p className="mt-4 max-w-xl text-[17px] leading-relaxed">
+            Legt fest, worum es in Geschichten nicht gehen soll und was euer Kind lernen darf. Das dauert zwei Minuten und lässt sich jederzeit ändern.
+          </p>
         </div>
+      </header>
 
-        {!apiAvailable && (
-          <div className="mb-4 rounded-2xl border border-[var(--talea-border-soft)] bg-[var(--talea-surface-inset)] px-4 py-3 text-sm text-[#4f6075] dark:border-[#4d627d] dark:bg-[#213650] dark:text-[#c9dcf3]">
-            Das Eltern-Dashboard ist auf dem Backend noch nicht verfügbar. Du kannst die App jetzt nutzen und später erneut konfigurieren.
-          </div>
-        )}
+      <main className="mx-auto w-full max-w-3xl px-5">
+        {!apiAvailable ? (
+          <p role="alert" className="mt-7 rounded-xl bg-[var(--talea-surface-inset)] px-4 py-3 text-[15.5px] leading-relaxed">
+            Die Einrichtung ist gerade nicht erreichbar. Ihr könnt Talea trotzdem nutzen und sie später nachholen.
+          </p>
+        ) : null}
 
-        <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="rounded-2xl border border-[var(--talea-border-soft)] bg-[#f8f1e8] p-3 text-sm dark:border-[#415774] dark:bg-[#1d2d44]">
-            <Ban className="mb-2 h-4 w-4 text-[#5a728d]" />
-            Blockiert sensible Themen und Begriffe.
+        <OnboardingSection title="Eltern-PIN" text="Mit der PIN kommt nur ihr in diese Einstellungen. 4 bis 8 Ziffern.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={fieldLabelClass}>
+              PIN
+              <input type="password" inputMode="numeric" autoComplete="new-password" value={pin} onChange={(event) => setPin(event.target.value)} className={cn(taleaInputClass, 'mt-1.5')} />
+            </label>
+            <label className={fieldLabelClass}>
+              PIN wiederholen
+              <input type="password" inputMode="numeric" autoComplete="new-password" value={confirmPin} onChange={(event) => setConfirmPin(event.target.value)} className={cn(taleaInputClass, 'mt-1.5')} />
+            </label>
           </div>
-          <div className="rounded-2xl border border-[var(--talea-border-soft)] bg-[#f8f1e8] p-3 text-sm dark:border-[#415774] dark:bg-[#1d2d44]">
-            <Target className="mb-2 h-4 w-4 text-[#5a728d]" />
-            Setzt klare Lernziele für Storys und Dokus.
-          </div>
-          <div className="rounded-2xl border border-[var(--talea-border-soft)] bg-[#f8f1e8] p-3 text-sm dark:border-[#415774] dark:bg-[#1d2d44]">
-            <Sparkles className="mb-2 h-4 w-4 text-[#5a728d]" />
-            Schuetzt Tagesverbrauch von Credits.
-          </div>
-        </div>
+        </OnboardingSection>
 
-        <div className="rounded-2xl border border-[var(--talea-border-soft)] bg-[#fff8ef] p-4 dark:border-[#47607c] dark:bg-[#1b2c42]">
-          <div className="mb-2 flex items-center gap-2 text-sm font-bold">
-            <KeyRound className="h-4 w-4" />
-            Eltern-PIN festlegen
-          </div>
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-            <input
-              type="password"
-              inputMode="numeric"
-              value={pin}
-              onChange={(event) => setPin(event.target.value)}
-              placeholder="PIN (4-8 Ziffern)"
-              className="h-10 rounded-xl border border-[var(--talea-border-soft)] bg-white px-3 text-sm outline-none focus:border-[var(--talea-text-tertiary)] dark:border-[#4a617a] dark:bg-[#20324a]"
-            />
-            <input
-              type="password"
-              inputMode="numeric"
-              value={confirmPin}
-              onChange={(event) => setConfirmPin(event.target.value)}
-              placeholder="PIN bestätigen"
-              className="h-10 rounded-xl border border-[var(--talea-border-soft)] bg-white px-3 text-sm outline-none focus:border-[var(--talea-text-tertiary)] dark:border-[#4a617a] dark:bg-[#20324a]"
-            />
-          </div>
-        </div>
+        <OnboardingSection title="Das soll nicht vorkommen" text="Tippt an, was in Geschichten und Dokus tabu ist.">
+          <PresetChips presets={themePresets} values={selectedThemes} onToggle={(preset) => togglePresetKeywords(preset, selectedThemes, setSelectedThemes)} />
+        </OnboardingSection>
 
-        <div className="mt-4 rounded-2xl border border-[var(--talea-border-soft)] bg-[#fff8ef] p-4 dark:border-[#47607c] dark:bg-[#1b2c42]">
-          <p className="mb-2 text-sm font-bold">Schnell-Auswahl Tabu-Themen</p>
-          <div className="flex flex-wrap gap-2">
-            {themePresets.length === 0 && (
-              <p className="text-xs text-[#6c7d90] dark:text-[#b4c8df]">
-                Voreinstellungen werden geladen, sobald der Dienst verfügbar ist.
-              </p>
-            )}
-            {themePresets.map((preset) => {
-              const active = preset.keywords.every((keyword) => selectedThemes.includes(keyword.toLowerCase()));
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => togglePresetKeywords(preset, selectedThemes, setSelectedThemes)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${active ? 'border-[var(--talea-text-tertiary)] bg-[var(--talea-border-light)] text-[#2b3a4d]' : 'border-[var(--talea-border-soft)] bg-[#f8f1e8] text-[#5a728d] dark:border-[#44607e] dark:bg-[#22364f] dark:text-[#bfd1e8]'}`}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <OnboardingSection title="Das darf gern vorkommen" text="Diese Lernziele fließen in neue Geschichten ein.">
+          <PresetChips presets={goalPresets} values={selectedGoals} onToggle={(preset) => togglePresetKeywords(preset, selectedGoals, setSelectedGoals)} />
+        </OnboardingSection>
 
-        <div className="mt-4 rounded-2xl border border-[var(--talea-border-soft)] bg-[#fff8ef] p-4 dark:border-[#47607c] dark:bg-[#1b2c42]">
-          <p className="mb-2 text-sm font-bold">Schnell-Auswahl Lernziele</p>
-          <div className="flex flex-wrap gap-2">
-            {goalPresets.length === 0 && (
-              <p className="text-xs text-[#6c7d90] dark:text-[#b4c8df]">
-                Lernziel-Presets erscheinen hier nach erfolgreichem API-Load.
-              </p>
-            )}
-            {goalPresets.map((preset) => {
-              const active = preset.keywords.every((keyword) => selectedGoals.includes(keyword.toLowerCase()));
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => togglePresetKeywords(preset, selectedGoals, setSelectedGoals)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${active ? 'border-[var(--talea-text-tertiary)] bg-[var(--talea-border-light)] text-[#2b3a4d]' : 'border-[var(--talea-border-soft)] bg-[#f8f1e8] text-[#5a728d] dark:border-[#44607e] dark:bg-[#22364f] dark:text-[#bfd1e8]'}`}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-4 rounded-2xl border border-[var(--talea-border-soft)] bg-[#fff8ef] p-4 dark:border-[#47607c] dark:bg-[#1b2c42]">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-bold">Tageslimits aktiv</p>
-            <button
-              type="button"
-              onClick={() => setEnableLimits((prev) => !prev)}
-              className={`relative h-7 w-14 overflow-hidden rounded-full ${enableLimits ? 'bg-[var(--talea-text-tertiary)]' : 'bg-[var(--talea-border-soft)]'}`}
-            >
-              <motion.span
-                animate={{ x: enableLimits ? 28 : 0 }}
-                className="absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white"
-              />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="number"
-              min={0}
-              max={30}
-              disabled={!enableLimits}
-              value={dailyStoryLimit}
-              onChange={(event) => setDailyStoryLimit(Number(event.target.value))}
-              placeholder="Storys / Tag"
-              className="h-10 rounded-xl border border-[var(--talea-border-soft)] bg-white px-3 text-sm outline-none focus:border-[var(--talea-text-tertiary)] disabled:opacity-50 dark:border-[#4a617a] dark:bg-[#20324a]"
-            />
-            <input
-              type="number"
-              min={0}
-              max={30}
-              disabled={!enableLimits}
-              value={dailyDokuLimit}
-              onChange={(event) => setDailyDokuLimit(Number(event.target.value))}
-              placeholder="Dokus / Tag"
-              className="h-10 rounded-xl border border-[var(--talea-border-soft)] bg-white px-3 text-sm outline-none focus:border-[var(--talea-text-tertiary)] disabled:opacity-50 dark:border-[#4a617a] dark:bg-[#20324a]"
-            />
-          </div>
-        </div>
-
-        <div className="mt-6 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => void deferOnboarding()}
-            className="rounded-xl border border-[var(--talea-border-soft)] bg-white px-4 py-2 text-sm font-semibold text-[#3f526a] dark:border-[#4b617a] dark:bg-[#20324a] dark:text-[#d8e8fa]"
-          >
-            Später
+        <OnboardingSection title="Wie viel pro Tag?" text="So bleibt genug für den Rest des Monats.">
+          <button type="button" role="switch" aria-checked={enableLimits} onClick={() => setEnableLimits((prev) => !prev)} className="flex min-h-12 w-full items-center justify-between gap-4 rounded-xl text-left text-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]">
+            Tageslimit einschalten
+            <span aria-hidden className={cn('relative h-8 w-14 shrink-0 rounded-full transition-colors', enableLimits ? 'bg-[var(--primary)]' : 'bg-[var(--talea-border-accent)]')}>
+              <span className={cn('absolute left-1 top-1 h-6 w-6 rounded-full bg-[#fffaf0] shadow transition-transform motion-reduce:transition-none', enableLimits && 'translate-x-6')} />
+            </span>
           </button>
-          <button
-            type="button"
-            onClick={completeOnboarding}
-            disabled={saving || !apiAvailable}
-            className="rounded-xl bg-gradient-to-r from-[var(--primary)] via-[var(--talea-border-light)] to-[#d5e3cf] px-4 py-2 text-sm font-bold text-[#24354d] disabled:opacity-60"
-          >
-            {saving ? 'Speichere...' : 'Onboarding abschliessen'}
-          </button>
+          <div className={cn('mt-4 grid grid-cols-2 gap-4 transition-opacity', !enableLimits && 'opacity-45')}>
+            <label className={fieldLabelClass}>
+              Geschichten am Tag
+              <input type="number" min={0} max={30} disabled={!enableLimits} value={dailyStoryLimit} onChange={(event) => setDailyStoryLimit(Number(event.target.value))} className={cn(taleaInputClass, 'mt-1.5')} />
+            </label>
+            <label className={fieldLabelClass}>
+              Dokus am Tag
+              <input type="number" min={0} max={30} disabled={!enableLimits} value={dailyDokuLimit} onChange={(event) => setDailyDokuLimit(Number(event.target.value))} className={cn(taleaInputClass, 'mt-1.5')} />
+            </label>
+          </div>
+        </OnboardingSection>
+
+        <div className="mt-10 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <TaleaActionButton variant="secondary" onClick={() => void deferOnboarding()} className="min-h-13 px-6 text-[16px]">Später</TaleaActionButton>
+          <TaleaActionButton onClick={completeOnboarding} disabled={saving || !apiAvailable} className="min-h-13 px-7 text-[16.5px]">{saving ? 'Wird gespeichert …' : 'Fertig'}</TaleaActionButton>
         </div>
-      </motion.div>
+      </main>
     </div>
   );
 }
+
+const fieldLabelClass = 'block text-[15px] font-semibold';
+
+const OnboardingSection: React.FC<{ title: string; text: string; children: React.ReactNode }> = ({ title, text, children }) => (
+  <section className="border-b border-[var(--talea-border-soft)] py-9">
+    <h2 className="text-[1.6rem] leading-tight tracking-[-0.018em]" style={{ fontFamily: taleaDisplayFont }}>{title}</h2>
+    <p className="mb-5 mt-1.5 text-[15.5px] text-[var(--talea-text-secondary)]">{text}</p>
+    {children}
+  </section>
+);
+
+const PresetChips: React.FC<{ presets: KeywordPreset[]; values: string[]; onToggle: (preset: KeywordPreset) => void }> = ({ presets, values, onToggle }) =>
+  presets.length === 0 ? (
+    <p className="text-[15px] text-[var(--talea-text-secondary)]">Die Vorschläge sind gerade nicht erreichbar. Ihr findet sie später in den Einstellungen.</p>
+  ) : (
+    <div className="flex flex-wrap gap-2.5">
+      {presets.map((preset) => {
+        const active = preset.keywords.every((keyword) => values.includes(keyword.toLowerCase()));
+        return (
+          <button
+            key={preset.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onToggle(preset)}
+            className={cn(
+              'inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]',
+              active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--talea-surface-inset)] hover:brightness-[0.97]'
+            )}
+          >
+            {active ? <Check className="h-4 w-4" strokeWidth={3} aria-hidden /> : null}
+            {preset.label}
+          </button>
+        );
+      })}
+    </div>
+  );

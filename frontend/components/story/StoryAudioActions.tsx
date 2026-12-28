@@ -519,7 +519,7 @@ export const StoryAudioActions: React.FC<StoryAudioActionsProps> = ({
           <p className="mt-2 text-[11px]" style={{ color: isDark ? '#9eb3d4' : '#5b6f86' }}>
             Narrator-Stimme: <span className="font-semibold">{selectedSpeaker}</span>
             {hasVoiceCatalog && (
-              <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+              <span className="ml-2 rounded-full px-2 py-0.5 text-[14px] font-bold"
                 style={{
                   background: isDark ? 'rgba(134,167,219,0.15)' : 'rgba(124,91,61,0.1)',
                   color: isDark ? '#86a7db' : '#7c5b3d',
@@ -713,7 +713,7 @@ export const StoryAudioActions: React.FC<StoryAudioActionsProps> = ({
             </p>
             {pendingAction?.voiceSettings?.speakerId && (
               <p className="mt-2 text-xs" style={{ color: isDark ? '#9eb3d4' : '#5b6f86' }}>
-                Ausgewaehlte Stimme: <span className="font-semibold">{pendingAction.voiceSettings.speakerId}</span>
+                Ausgewählte Stimme: <span className="font-semibold">{pendingAction.voiceSettings.speakerId}</span>
               </p>
             )}
             {pendingAction?.voiceSettings?.mode === 'dialogue' && (

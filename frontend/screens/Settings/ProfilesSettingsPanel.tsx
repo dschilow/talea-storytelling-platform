@@ -377,7 +377,7 @@ const ProfilesSettingsPanel: React.FC = () => {
               <Users className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--talea-text-tertiary)]">Familienprofile</p>
+              <p className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">Familienprofile</p>
               <h2 className="mt-1 text-[1.75rem] font-semibold leading-tight text-[var(--talea-text-primary)] sm:text-[2rem]" style={{ fontFamily: taleaDisplayFont }}>
                 Jedes Kind bekommt seine eigene Welt
               </h2>
@@ -388,11 +388,11 @@ const ProfilesSettingsPanel: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex">
             <div className="rounded-[1.15rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] px-4 py-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Plan</p>
+              <p className="text-[14px] font-semibold text-muted-foreground">Plan</p>
               <p className="mt-0.5 text-sm font-bold text-foreground">{planLabel}</p>
             </div>
             <div className="rounded-[1.15rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] px-4 py-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Profile</p>
+              <p className="text-[14px] font-semibold text-muted-foreground">Profile</p>
               <p className="mt-0.5 text-sm font-bold text-foreground">{profiles.length} von {profileLimit}</p>
             </div>
           </div>
@@ -429,7 +429,7 @@ const ProfilesSettingsPanel: React.FC = () => {
           }}>
             <div className="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">Neues Kinderprofil</p>
+                <p className="text-[14px] font-semibold text-primary">Neues Kinderprofil</p>
                 <h3 id="create-profile-heading" className="mt-1 text-xl font-bold text-foreground">
                   {createStep === 1 ? "Wer liest mit Talea?" : createStep === 2 ? "Was begeistert und schützt?" : "Alles bereit?"}
                 </h3>
@@ -507,9 +507,9 @@ const ProfilesSettingsPanel: React.FC = () => {
                           </div>
                         </div>
                         <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                          <div><dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Lieblingsthemen</dt><dd className="mt-1 text-sm leading-6 text-foreground">{parseKeywordInput(newInterests).join(", ") || "Noch keine angegeben"}</dd></div>
-                          <div><dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Lernziele</dt><dd className="mt-1 text-sm leading-6 text-foreground">{parseKeywordInput(newLearningGoals).join(", ") || "Noch keine angegeben"}</dd></div>
-                          <div className="sm:col-span-2"><dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Schutzthemen</dt><dd className="mt-1 text-sm leading-6 text-foreground">{parseKeywordInput(newNoGoTopics).join(", ") || "Keine angegeben"}</dd></div>
+                          <div><dt className="text-[14px] font-semibold text-muted-foreground">Lieblingsthemen</dt><dd className="mt-1 text-sm leading-6 text-foreground">{parseKeywordInput(newInterests).join(", ") || "Noch keine angegeben"}</dd></div>
+                          <div><dt className="text-[14px] font-semibold text-muted-foreground">Lernziele</dt><dd className="mt-1 text-sm leading-6 text-foreground">{parseKeywordInput(newLearningGoals).join(", ") || "Noch keine angegeben"}</dd></div>
+                          <div className="sm:col-span-2"><dt className="text-[14px] font-semibold text-muted-foreground">Schutzthemen</dt><dd className="mt-1 text-sm leading-6 text-foreground">{parseKeywordInput(newNoGoTopics).join(", ") || "Keine angegeben"}</dd></div>
                         </dl>
                       </div>
                       <aside className="rounded-2xl border border-primary/20 bg-primary/[0.055] p-5">
@@ -536,7 +536,7 @@ const ProfilesSettingsPanel: React.FC = () => {
       </section>
       <section aria-labelledby="existing-profiles-heading" className="space-y-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">Deine Familie</p>
+          <p className="text-[14px] font-semibold text-primary">Deine Familie</p>
           <h3 id="existing-profiles-heading" className="mt-1 text-xl font-bold text-foreground">Kinderprofile verwalten</h3>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">Wähle aus, für welches Kind Storys, Dokus und Avatar-Entwicklung gespeichert werden.</p>
         </div>

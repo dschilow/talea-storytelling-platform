@@ -283,7 +283,7 @@ const AvatarSharePanel: React.FC<AvatarSharePanelProps> = ({
       });
 
       if (response.alreadyCopied) {
-        toast.success(`Kopie fuer ${contact.label} existiert bereits.`);
+        toast.success(`Kopie für ${contact.label} existiert bereits.`);
       } else {
         toast.success(`"${response.copiedAvatarName}" wurde als eigene Kopie an ${contact.label} gesendet.`);
       }
@@ -322,7 +322,7 @@ const AvatarSharePanel: React.FC<AvatarSharePanelProps> = ({
 
   const removeContact = async (contact: ShareContact) => {
     const confirmed = window.confirm(
-      `Kontakt "${contact.label}" wirklich entfernen? Der Kopierverlauf fuer ${contact.email} wird aus dieser Liste entfernt.`
+      `Kontakt "${contact.label}" wirklich entfernen? Der Kopierverlauf für ${contact.email} wird aus dieser Liste entfernt.`
     );
 
     if (!confirmed) {
@@ -492,7 +492,7 @@ const AvatarSharePanel: React.FC<AvatarSharePanelProps> = ({
                           <span className="block truncate font-semibold">{suggestion.email}</span>
                           <span className="block truncate opacity-80">{suggestion.targetUserName || suggestion.label}</span>
                         </span>
-                        <span className="ml-3 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.08em]" style={{ borderColor: 'var(--talea-border-soft)' }}>
+                        <span className="ml-3 rounded-full border px-2 py-0.5 text-[14px]" style={{ borderColor: 'var(--talea-border-soft)' }}>
                           {suggestion.source === "trusted_contact" ? "Kontakt" : "User"}
                         </span>
                       </button>

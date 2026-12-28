@@ -11,6 +11,7 @@ import NotificationsButton from "./NotificationsButton";
 import NotificationsNotice from "./NotificationsNotice";
 import { cn } from "@/lib/utils";
 import { TaleaLogo } from "@/components/brand/TaleaLogo";
+import { areaForPath } from "@/components/book/bookCloth";
 
 type RouteMeta = {
   eyebrow: string;
@@ -123,6 +124,12 @@ const AppLayout: React.FC<{ offline?: boolean }> = ({ offline = false }) => {
   useLayoutEffect(() => {
     if (navigationType !== "POP") window.scrollTo(0, 0);
   }, [location.pathname, navigationType]);
+  // Every area is bound in its own cloth: the attribute switches --primary (styles/halbleinen.css).
+  const area = areaForPath(location.pathname);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.area = area;
+    return () => { delete document.documentElement.dataset.area; };
+  }, [area]);
   const isCosmosFullScreenRoute = location.pathname.startsWith("/cosmos");
   const isSettingsRoute = location.pathname.startsWith("/settings");
   const isReaderRoute =
@@ -169,7 +176,7 @@ const AppLayout: React.FC<{ offline?: boolean }> = ({ offline = false }) => {
   return (
     <div className="min-h-screen text-foreground flex flex-col md:flex-row">
       <ChromeGate offline={offline}>
-        {chrome && (
+        {chrome && !isReaderRoute && (
           <>
             {/* Reserves the sidebar's width: rail below 1280px, labelled sidebar above. */}
             <div
@@ -187,11 +194,11 @@ const AppLayout: React.FC<{ offline?: boolean }> = ({ offline = false }) => {
           {/* Top row: the account button sits here, like in iOS apps, instead of
               floating over each page's own header. */}
           {!isFullBleed ? (
-            <div className="flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-end gap-2.5 px-4 pt-[env(safe-area-inset-top)] md:h-[calc(3.5rem+env(safe-area-inset-top))] md:px-8">
+            <div className="talea-house relative z-20 flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-end gap-2.5 px-4 pt-[env(safe-area-inset-top)] md:h-[calc(3.5rem+env(safe-area-inset-top))] md:px-8">
               <Link
                 to="/"
                 aria-label="Talea Startseite"
-                className="mr-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)] md:hidden"
+                className="talea-topbar-logo mr-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)] md:hidden"
               >
                 <TaleaLogo variant="horizontal" className="h-12 w-auto" alt="" />
               </Link>

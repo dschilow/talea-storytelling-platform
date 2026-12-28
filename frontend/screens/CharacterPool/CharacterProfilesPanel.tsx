@@ -13,6 +13,7 @@ import {
   taleaInsetSurfaceClass,
   taleaSurfaceClass,
 } from "@/components/talea/TaleaPastelPrimitives";
+import { HeroStage } from "@/components/book/HeroStage";
 
 type CharacterProfile = {
   id: string;
@@ -312,7 +313,7 @@ const CharacterProfilesPanel: React.FC = () => {
           <p className="mt-2 text-sm text-[var(--talea-text-secondary)]">Sobald die Redaktion Charaktere freischaltet, erscheinen sie hier.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
           {visibleCharacters.map((character, index) => (
             <motion.button
               key={character.id}
@@ -320,31 +321,21 @@ const CharacterProfilesPanel: React.FC = () => {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.24, delay: Math.min(index * 0.035, 0.21) }}
-              whileHover={reduceMotion ? undefined : { y: -3 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.99 }}
               onClick={() => setSelectedCharacter(character)}
-              className="group overflow-hidden rounded-3xl border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] text-left shadow-[0_12px_28px_rgba(33,44,62,0.1)] transition-shadow hover:shadow-[0_18px_34px_rgba(33,44,62,0.15)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[color-mix(in_srgb,var(--primary)_26%,transparent)]"
+              className="hero-hit block w-full min-w-0 text-left"
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-[var(--talea-surface-inset)]">
-                {character.imageUrl ? (
-                  <img src={character.imageUrl} alt={character.name} className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]" />
-                ) : (
-                  <div className="flex h-full items-center justify-center"><UserRound className="h-12 w-12 text-[var(--talea-text-tertiary)]" aria-hidden="true" /></div>
-                )}
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-12">
-                  {characterRoleLabel(character.role) ? (
-                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/75">{characterRoleLabel(character.role)}</p>
-                  ) : null}
-                  <p className="mt-1 text-xl font-semibold text-white" style={{ fontFamily: taleaDisplayFont }}>{character.name}</p>
-                </div>
-              </div>
-              <div className="p-4">
-                <p className="line-clamp-2 text-sm font-medium leading-6 text-[var(--talea-text-secondary)]">{characterDetailText(character)}</p>
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)]"><Sparkles className="h-4 w-4" aria-hidden="true" />Profil öffnen</span>
-                  {originsByCharacterId[character.id] ? <BookOpen className="h-4 w-4 text-[var(--talea-text-tertiary)]" aria-label="Lebensgeschichte verfügbar" /> : null}
-                </div>
-              </div>
+              <HeroStage
+                id={character.id}
+                name={character.name}
+                imageUrl={character.imageUrl}
+                note={
+                  <span className="flex flex-col items-center gap-1 pb-1">
+                    {characterRoleLabel(character.role) ? <span className="font-semibold text-[var(--primary)]">{characterRoleLabel(character.role)}</span> : null}
+                    <span className="line-clamp-2 px-1">{characterDetailText(character)}</span>
+                    {originsByCharacterId[character.id] ? <BookOpen className="mt-0.5 h-4 w-4 text-[var(--primary)]" aria-label="Lebensgeschichte verfügbar" /> : null}
+                  </span>
+                }
+              />
             </motion.button>
           ))}
         </div>

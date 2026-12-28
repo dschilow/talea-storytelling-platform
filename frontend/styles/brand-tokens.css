@@ -10,7 +10,7 @@
 
 :root {
   color-scheme: light;
-  --talea-font-display: 'Fredoka', 'Manrope', system-ui, sans-serif;
+  --talea-font-display: 'Young Serif', 'Literata', Georgia, serif;
   --talea-font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --radius: 1rem;
   --talea-brand-terracotta: #b95134;
@@ -52,7 +52,7 @@
   --talea-accent-sky: #7798aa;
   --talea-accent-peach: #d99b74;
   --talea-accent-gold: #b68b44;
-  --talea-gradient-brand: linear-gradient(135deg, #b95134 0%, #9d4026 100%);
+  --talea-gradient-brand: linear-gradient(#b34a2d, #b34a2d);
   --talea-gradient-primary: linear-gradient(135deg, #fae5d9 0%, #fff2df 100%);
   --talea-gradient-secondary: linear-gradient(135deg, #f3ebde 0%, #eaf0e8 100%);
   --talea-gradient-warm: linear-gradient(135deg, #fae5d9 0%, #f9eedb 100%);
@@ -93,7 +93,8 @@
   --card-foreground: #3e281f;
   --popover: #fffcf7;
   --popover-foreground: #3e281f;
-  --primary: #b95134;
+  /* One step deeper than the logo terracotta: 5:1 as text on paper. */
+  --primary: #b34a2d;
   --primary-foreground: #ffffff;
   --secondary: #f5e9dc;
   --secondary-foreground: #3e281f;
@@ -130,7 +131,7 @@
   --popover: #382820;
   --popover-foreground: #fff7ec;
   --primary: #f0a58a;
-  --primary-foreground: #3e281f;
+  --primary-foreground: #211710;
   --secondary: #3e2e25;
   --secondary-foreground: #fff7ec;
   --muted: #3e2e25;
@@ -176,7 +177,7 @@
   --talea-accent-sky: #a8c5d2;
   --talea-accent-peach: #edb894;
   --talea-accent-gold: #e1c389;
-  --talea-gradient-brand: linear-gradient(135deg, #f0a58a 0%, #edb894 100%);
+  --talea-gradient-brand: linear-gradient(#f0a58a, #f0a58a);
   --talea-gradient-primary: linear-gradient(135deg, #513327 0%, #3e2e25 100%);
   --talea-gradient-secondary: linear-gradient(135deg, #3b3427 0%, #2e3b2e 100%);
   --talea-gradient-warm: linear-gradient(135deg, #4c3023 0%, #403123 100%);

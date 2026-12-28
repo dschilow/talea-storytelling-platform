@@ -607,7 +607,7 @@ const DokuReaderScreen: React.FC = () => {
                             ? 'Wird gespeichert ...'
                             : completionError
                               ? 'Erneut speichern'
-                              : 'Doku abschliessen'}
+                              : 'Doku abschließen'}
                       </motion.button>
                     ) : (
                       <motion.button onClick={() => goToIndex(currentIndex + 1)} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/75 bg-white/72 text-slate-700 transition dark:border-white/10 dark:bg-white/5 dark:text-slate-100" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} animate={{ opacity: showNav ? 1 : 0.7 }} aria-label="Nächster Abschnitt">

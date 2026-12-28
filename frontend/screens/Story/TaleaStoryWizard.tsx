@@ -7,7 +7,6 @@ import {
   BookOpen,
   Check,
   FlaskConical,
-  Loader2,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
@@ -45,6 +44,9 @@ import StepBookFormat, { readStoredHeroRelation, type ExperienceForm } from './w
 import { StoryWizardIcon, type StoryWizardIconName } from './wizard-steps/StoryWizardIcon';
 import { followChapterBook, type BookWaitStep } from './chapterBookProgress';
 import { WizardStepBar } from './wizard-steps/wizardChoices';
+import { useClothBand } from '@/components/book/AreaHeader';
+import { BookInTheMaking } from '@/components/book/BookInTheMaking';
+import { HeroStage } from '@/components/book/HeroStage';
 import {
   createStoryGenerationId,
   generateStoryWithModelFallback,
@@ -133,34 +135,8 @@ type BillingPermissions = {
   freeTrialDaysRemaining: number;
 };
 
-type Palette = {
-  pageGradient: string;
-  panel: string;
-  panelBorder: string;
-  text: string;
-  muted: string;
-  soft: string;
-  primary: string;
-  primaryText: string;
-  secondary: string;
-};
-
 const headingFont = taleaDisplayFont;
 const bodyFont = taleaBodyFont;
-
-function getPalette(_isDark: boolean): Palette {
-  return {
-    pageGradient: 'var(--talea-page)',
-    panel: 'var(--talea-surface-primary)',
-    panelBorder: 'var(--talea-border-light)',
-    text: 'var(--talea-text-primary)',
-    muted: 'var(--talea-text-secondary)',
-    soft: 'var(--talea-surface-inset)',
-    primary: 'linear-gradient(135deg,var(--primary) 0%, color-mix(in srgb, var(--talea-accent-sky) 72%, white) 100%)',
-    primaryText: 'var(--primary-foreground)',
-    secondary: 'var(--talea-surface-inset)',
-  };
-}
 
 interface GenerationStepInfo {
   key: GenerationStep;
@@ -172,7 +148,7 @@ interface GenerationStepInfo {
 const SINGLE_STEPS: GenerationStepInfo[] = [
   { key: 'profiles', icon: 'people', label: 'Figuren vorbereiten', description: 'Talea schaut sich deine Figuren genau an.' },
   { key: 'memories', icon: 'openBook', label: 'Erinnerungen sammeln', description: 'Was haben deine Figuren schon erlebt?' },
-  { key: 'text', icon: 'pencil', label: 'Geschichte schreiben', description: 'Text und Bilder entstehen gerade – das dauert ein paar Minuten.' },
+  { key: 'text', icon: 'pencil', label: 'Geschichte schreiben', description: 'Text und Bilder entstehen gerade.' },
   { key: 'complete', icon: 'sparkles', label: 'Fertig!', description: 'Alles gespeichert – viel Spaß beim Lesen!' },
 ];
 
@@ -184,107 +160,104 @@ const BOOK_STEPS: GenerationStepInfo[] = [
 
 const WizardBackground: React.FC<{ isDark: boolean }> = ({ isDark }) => <TaleaPageBackground isDark={isDark} />;
 
+/** The heroes of the story that is being written; if they cannot be loaded the book stands alone. */
+const WaitingHeroes: React.FC<{ avatarIds: string[] }> = ({ avatarIds }) => {
+  const backend = useBackend();
+  const profileId = useOptionalChildProfiles()?.activeProfileId;
+  const [heroes, setHeroes] = useState<Array<{ id: string; name: string; imageUrl?: string; creationType?: string }>>([]);
+  const key = avatarIds.join(',');
+
+  useEffect(() => {
+    let active = true;
+    const ids = key.split(',').filter(Boolean);
+    if (!ids.length) return;
+    backend.avatar.list({ profileId: profileId || undefined })
+      .then((response) => {
+        if (!active) return;
+        const all = (response.avatars || []) as Array<{ id: string; name: string; imageUrl?: string; creationType?: string }>;
+        setHeroes(ids.flatMap((id) => all.find((avatar) => avatar.id === id) ?? []));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [backend, key, profileId]);
+
+  if (!heroes.length) return null;
+  return (
+    <ul className="flex flex-wrap justify-center gap-4" aria-label="Sie spielen mit">
+      {heroes.map((hero) => (
+        <li key={hero.id} className="hero-hit w-[6.6rem]">
+          <HeroStage id={hero.id} name={hero.name} imageUrl={hero.imageUrl} cutout={hero.creationType !== 'photo-upload'} />
+        </li>
+      ))}
+    </ul>
+  );
+};
+
 const GenerationProgress: React.FC<{
   steps: GenerationStepInfo[];
   currentStep: GenerationStep;
-  palette: Palette;
+  avatarIds: string[];
   /** A book keeps writing in the background; the child may leave while it does. */
   onLeave?: () => void;
-}> = ({ steps, currentStep, palette, onLeave }) => {
+}> = ({ steps, currentStep, avatarIds, onLeave }) => {
   const currentIndex = Math.max(0, steps.findIndex((step) => step.key === currentStep));
   const isBook = Boolean(onLeave);
   const lastIndex = steps.length - 1;
 
   return (
-    <div className="relative flex min-h-[70vh] items-center justify-center px-4">
-      <div className="w-full max-w-xl rounded-3xl border p-6 md:p-7" style={{ background: palette.panel, borderColor: palette.panelBorder }}>
-        <div className="mb-5 flex items-center gap-3">
-          <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: palette.soft, color: 'var(--primary)' }}>
-            <StoryWizardIcon name={isBook ? 'books3' : 'openBook'} className="h-8 w-8" />
-          </div>
-          <div>
-            <h2 className="text-3xl leading-none" style={{ fontFamily: headingFont, color: palette.text }}>
-              {isBook ? 'Dein Buch entsteht' : 'Deine Geschichte wird gezaubert'}
-            </h2>
-            <p className="mt-1 text-xs" style={{ color: palette.muted }}>
-              {isBook ? 'Das erste Kapitel ist in etwa 5 bis 10 Minuten da.' : 'Das dauert einen Moment.'}
-            </p>
-          </div>
+    <div className="mx-auto w-full max-w-3xl px-1 pt-4 sm:pt-8">
+      <BookInTheMaking />
+      <h2 className="mt-9 text-center text-[clamp(2rem,1.4rem+2.6vw,3.6rem)] leading-[1.02] tracking-[-0.025em] text-[var(--talea-text-primary)] [text-wrap:balance]" style={{ fontFamily: headingFont }}>
+        {currentIndex === lastIndex ? 'Fertig!' : isBook ? 'Euer Buch entsteht' : 'Eure Geschichte entsteht'}
+      </h2>
+      <p className="mx-auto mt-3 max-w-md text-center text-[16px] leading-relaxed text-[var(--talea-text-secondary)] sm:text-[17px]">
+        {isBook ? 'Das erste Kapitel ist in etwa 5 bis 10 Minuten da.' : 'Das dauert ein paar Minuten. Ihr könnt hier beim Schreiben zuschauen.'}
+      </p>
+
+      <ol className="mk-steps mx-auto mt-8 w-full max-w-md" aria-label="Das passiert gerade">
+        {steps.map((step, index) => {
+          const isActive = index === currentIndex && index !== lastIndex;
+          const isDone = index < currentIndex || (index === lastIndex && currentIndex === lastIndex);
+          return (
+            <li key={step.key} className="mk-step" data-state={isDone ? 'done' : isActive ? 'now' : 'todo'} aria-current={isActive ? 'step' : undefined}>
+              <span className="mk-step-mark" aria-hidden>
+                {isDone ? <Check className="h-5 w-5" strokeWidth={3} /> : <StoryWizardIcon name={step.icon} className="h-6 w-6" strokeWidth={3} />}
+              </span>
+              <span className="min-w-0">
+                <span className={cn('block text-[16px] leading-tight', isActive ? 'font-bold' : 'font-medium')}>{step.label}</span>
+                {isActive ? <span className="mt-0.5 block text-[14.5px] leading-snug text-[var(--talea-text-secondary)]">{step.description}</span> : null}
+                {/* Something visibly moves during the long writing step, without pretending to know how far it is. */}
+                {isActive ? <span aria-hidden className="talea-indeterminate mt-2.5 block h-1.5 w-full max-w-[16rem]" /> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="mt-9"><WaitingHeroes avatarIds={avatarIds} /></div>
+
+      {onLeave && (
+        <div className="mx-auto mt-8 max-w-md space-y-4 text-center">
+          <p className="text-[15px] leading-relaxed text-[var(--talea-text-secondary)]">
+            Ihr müsst nicht warten: Das Buch steht in eurer Bibliothek, sobald die ersten Kapitel fertig sind.
+          </p>
+          <TaleaActionButton type="button" variant="secondary" onClick={onLeave} className="w-full">
+            In die Bibliothek
+          </TaleaActionButton>
         </div>
-
-        <ol className="space-y-3" aria-label="Das passiert gerade">
-          {steps.map((step, index) => {
-            const isActive = index === currentIndex && index !== lastIndex;
-            const isDone = index < currentIndex || (index === lastIndex && currentIndex === lastIndex);
-
-            return (
-              <li
-                key={step.key}
-                aria-current={isActive ? 'step' : undefined}
-                className="flex items-center gap-3 rounded-2xl border px-3 py-3 transition-colors"
-                style={{
-                  borderColor: isActive ? 'var(--primary)' : palette.panelBorder,
-                  background: isActive ? palette.soft : palette.secondary,
-                  opacity: !isActive && !isDone ? 0.7 : 1,
-                }}
-              >
-                <div
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                  style={{
-                    background: isDone ? 'var(--talea-success-soft)' : isActive ? 'var(--talea-accent-terracotta-soft)' : palette.soft,
-                    color: isDone ? 'var(--talea-success)' : isActive ? 'var(--primary)' : palette.muted,
-                  }}
-                >
-                  <StoryWizardIcon name={step.icon} className="h-8 w-8" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold" style={{ color: palette.text }}>
-                    {step.label}
-                  </p>
-                  <p className="text-xs" style={{ color: palette.muted }}>
-                    {step.description}
-                  </p>
-                  {/* Something visibly moves during the long writing step, without pretending to know how far it is. */}
-                  {isActive ? <span aria-hidden className="talea-indeterminate mt-2.5 block h-1 w-full max-w-[16rem]" /> : null}
-                </div>
-
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center" aria-hidden>
-                  {isDone ? (
-                    <Check className="h-5 w-5" strokeWidth={3} style={{ color: 'var(--talea-success)' }} />
-                  ) : isActive ? (
-                    <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}>
-                      <Loader2 className="h-5 w-5" style={{ color: 'var(--primary)' }} />
-                    </motion.div>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        {/* Half a step for the one that is running: the bar never claims more than is known. */}
-        <div className="mt-5 h-2 w-full overflow-hidden rounded-full" style={{ background: palette.soft }}>
-          <motion.div
-            className="h-full rounded-full"
-            style={{ background: 'var(--primary)' }}
-            animate={{ width: `${((currentIndex + (currentIndex === lastIndex ? 1 : 0.5)) / steps.length) * 100}%` }}
-            transition={{ duration: 0.35 }}
-          />
-        </div>
-
-        {onLeave && (
-          <div className="mt-5 space-y-3 text-center">
-            <p className="text-[13px]" style={{ color: palette.muted }}>
-              Du musst nicht warten: Das Buch erscheint in deiner Bibliothek, sobald die ersten Kapitel fertig sind.
-            </p>
-            <TaleaActionButton type="button" variant="secondary" onClick={onLeave} className="w-full">
-              In die Bibliothek
-            </TaleaActionButton>
-          </div>
-        )}
-      </div>
+      )}
     </div>
+  );
+};
+
+/** The library's cloth behind the top bar: the wizard belongs to the stories. */
+const WizardCloth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  useClothBand();
+  return (
+    <header className="ah" data-cloth="petrol">
+      <div className="ah-cloth" aria-hidden />
+      <div className={cn(taleaPageShellClass, 'max-w-3xl pb-7 text-[var(--on-cloth)]')}>{children}</div>
+    </header>
   );
 };
 
@@ -301,7 +274,6 @@ export default function TaleaStoryWizard() {
   const { resolvedTheme } = useTheme();
 
   const isDark = resolvedTheme === 'dark';
-  const palette = useMemo(() => getPalette(isDark), [isDark]);
 
   // Pipeline internals (the test lanes behind "Eigene Geschichte", lane badges) are admin-only; customers choose
   // between "Eigene Geschichte" (Talea-Folge) and "Figurenabenteuer" (Figurenserie) on the first page.
@@ -876,7 +848,7 @@ export default function TaleaStoryWizard() {
           <GenerationProgress
             steps={state.chapterBookMode ? BOOK_STEPS : SINGLE_STEPS}
             currentStep={generationStep}
-            palette={palette}
+            avatarIds={state.selectedAvatars}
             onLeave={state.chapterBookMode ? leaveToLibrary : undefined}
           />
         </div>
@@ -888,42 +860,41 @@ export default function TaleaStoryWizard() {
   }
 
   return (
-    <div className="relative min-h-screen pb-10 pt-1" style={{ fontFamily: bodyFont }}>
+    <div className="relative min-h-screen pb-10" style={{ fontFamily: bodyFont }}>
       <WizardBackground isDark={isDark} />
+
+      <WizardCloth>
+        <button
+          type="button"
+          onClick={() => navigate('/stories')}
+          className="-ml-2 inline-flex h-11 items-center gap-1 rounded-xl px-1 pr-3 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-[var(--on-cloth)]"
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden />
+          Bibliothek
+        </button>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="text-[clamp(2.1rem,1.5rem+2.4vw,3.5rem)] leading-[1.02] tracking-[-0.025em]" style={{ fontFamily: headingFont }}>
+            {isSeries ? 'Neue Folge' : 'Neue Geschichte'}
+          </h1>
+          {showEngineControls && state.developerMode && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-200 px-2.5 py-1 text-[12px] font-semibold text-amber-900">
+              <FlaskConical className="h-3.5 w-3.5" /> Dev Mode
+            </span>
+          )}
+          {/* Pipeline names are for admins; families only see what they chose. */}
+          {showEngineControls && !isSeries && (state.storybookMode || state.bookWorkshopMode || state.chapterBookMode || state.wonderStoryMode || state.episodeMode) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-200 px-2.5 py-1 text-[12px] font-semibold text-emerald-900">
+              <BookOpen className="h-3.5 w-3.5" /> {state.episodeMode ? 'Talea-Folge' : state.wonderStoryMode ? 'Wunder & Witz' : state.chapterBookMode ? 'Kapitelbuch' : state.bookWorkshopMode ? 'Buchwerkstatt' : 'Bilderbuch'}
+            </span>
+          )}
+        </div>
+        <div className="mt-6">
+          <WizardStepBar steps={stepBarItems} activeIndex={activeStep} onSelect={setActiveStep} />
+        </div>
+      </WizardCloth>
 
       {/* One narrow column: big picture tiles stay together instead of spreading over a wide screen. */}
       <div className={cn(taleaPageShellClass, 'relative z-10 max-w-3xl')}>
-        {/* iOS flow: back link, large title, progress — then the step on the page itself. */}
-        <motion.header initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="px-1">
-          <button
-            type="button"
-            onClick={() => navigate('/stories')}
-            className="-ml-1 inline-flex items-center gap-0.5 rounded-lg py-1 pr-2 text-[17px] text-[var(--primary)] hover:opacity-75"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden />
-            Bibliothek
-          </button>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="text-[2rem] font-bold leading-tight text-[var(--talea-text-primary)] md:text-[2.5rem]" style={{ fontFamily: headingFont }}>
-              {isSeries ? 'Neue Folge' : 'Neue Geschichte'}
-            </h1>
-            {showEngineControls && state.developerMode && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-[12px] font-semibold text-amber-700 dark:text-amber-300">
-                <FlaskConical className="h-3.5 w-3.5" /> Dev Mode
-              </span>
-            )}
-            {/* Pipeline names are for admins; families only see what they chose. */}
-            {showEngineControls && !isSeries && (state.storybookMode || state.bookWorkshopMode || state.chapterBookMode || state.wonderStoryMode || state.episodeMode) && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300">
-                <BookOpen className="h-3.5 w-3.5" /> {state.episodeMode ? 'Talea-Folge' : state.wonderStoryMode ? 'Wunder & Witz' : state.chapterBookMode ? 'Kapitelbuch' : state.bookWorkshopMode ? 'Buchwerkstatt' : 'Bilderbuch'}
-              </span>
-            )}
-          </div>
-          <div className="mt-5">
-            <WizardStepBar steps={stepBarItems} activeIndex={activeStep} onSelect={setActiveStep} />
-          </div>
-        </motion.header>
-
         <div className="mt-6">
           <AnimatePresence mode="wait">
             <motion.div

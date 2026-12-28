@@ -2,7 +2,7 @@ import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation, useSearchParams } from "react-router-dom";
 
-import { cn } from "@/lib/utils";
+import { AreaHeader } from "@/components/book/AreaHeader";
 import "./game.css";
 import { AlibiLauncher } from "./alibi/AlibiLauncher";
 import { QuizArena } from "./quiz/QuizArena";
@@ -31,45 +31,23 @@ const GameHubScreen: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen pb-28 pt-2">
-      <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-6 px-4 md:px-8">
-        <header className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-bold uppercase tracking-[0.2em] text-[var(--talea-text-tertiary)]">Spielezimmer</span>
-          <h1 className="text-[clamp(32px,6vw,46px)] font-bold leading-none text-[var(--talea-text-primary)]" style={{ fontFamily: "var(--talea-font-display)" }}>
-            Spiel
-          </h1>
-          <p className="text-[15px] text-[var(--talea-text-secondary)]">Rätseln, raten, lachen: zusammen am Tisch oder allein mit dem Quiz.</p>
-        </header>
-
-        <div className="grid grid-cols-2 gap-3" role="tablist" aria-label="Spiele">
+    <div className="relative min-h-screen overflow-x-clip pb-28">
+      <AreaHeader area="game" title="Spielezimmer" meta="Rätseln, raten, lachen: zusammen am Tisch oder allein mit dem Quiz." />
+      <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-8 px-4 md:px-8">
+        {/* Two game boxes: the open one stands in front. */}
+        <div className="relative z-10 -mt-3 grid grid-cols-2 gap-3.5 sm:gap-7" role="tablist" aria-label="Spiele">
           {TABS.map((t) => {
             const on = t.id === tab;
             return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                data-tab={t.id}
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  "relative flex flex-col items-stretch gap-2 overflow-hidden rounded-[24px] border p-2 text-left transition-colors sm:flex-row sm:items-center sm:gap-3 sm:p-2.5 sm:pr-4",
-                  on ? "border-transparent text-white" : "border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] text-[var(--talea-text-primary)] hover:bg-[var(--talea-surface-inset)]"
-                )}
-              >
-                {on ? (
-                  <motion.span
-                    layoutId="game-hub-tab"
-                    className="absolute inset-0 rounded-[24px]"
-                    style={{ background: t.id === "alibi" ? "linear-gradient(135deg,#1a1d3d,#2c2459)" : "linear-gradient(135deg,#2a1b66,#16507a)", boxShadow: "0 16px 40px -18px rgba(20,16,60,0.8)" }}
-                    transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                  />
-                ) : null}
-                <img src={t.img} alt="" className="relative h-20 w-full shrink-0 rounded-[16px] object-cover sm:h-16 sm:w-24" />
-                <span className="relative min-w-0 px-1 pb-1 sm:p-0">
-                  <span className="block text-[15px] font-bold leading-tight md:text-[17px]">{t.title}</span>
-                  <span className={cn("hidden truncate text-[12px] sm:block md:text-[13px]", on ? "text-white/70" : "text-[var(--talea-text-secondary)]")}>{t.sub}</span>
+              <button key={t.id} type="button" role="tab" aria-selected={on} data-tab={t.id} data-cloth={t.id === "alibi" ? "berry" : "petrol"} onClick={() => setTab(t.id)} className="game-box">
+                <span className="game-box-lid">
+                  <img src={t.img} alt="" draggable={false} />
+                  <span className="game-box-label">
+                    <span className="block text-[1.02rem] leading-[1.08] tracking-[-0.01em] sm:text-[1.6rem]" style={{ fontFamily: "var(--talea-font-display)" }}>{t.title}</span>
+                    <span className="mt-1 hidden text-[13px] opacity-85 sm:block">{t.sub}</span>
+                  </span>
                 </span>
+                <span aria-hidden className="game-box-side" />
               </button>
             );
           })}

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { AlertCircle, BadgeCheck, Copy, Edit, LoaderCircle, Plus, Search, Sparkles, Trash2, User, UsersRound } from "lucide-react";
+import { motion } from "framer-motion";
+import { AlertCircle, ArrowRight, BadgeCheck, Edit, LoaderCircle, Plus, Search, Trash2, User, UsersRound } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { SignedIn, SignedOut, useUser } from "@clerk/clerk-react";
 import { useTranslation } from "react-i18next";
@@ -23,127 +23,110 @@ import {
   taleaSurfaceClass,
 } from "@/components/talea/TaleaPastelPrimitives";
 import { TaleaCardMenu, type TaleaCardMenuAction } from "@/components/talea/TaleaCardMenu";
-import RevealImage from "@/components/common/RevealImage";
+import { AreaHeader, clothButtonClass } from "@/components/book/AreaHeader";
+import { HeroStage } from "@/components/book/HeroStage";
+import { getTraitIcon, getTraitLabel, TRAIT_CATEGORIES } from "../../constants/traits";
 import { IconTabs, iconTabId } from "@/components/navigation/IconTabs";
 
 type AvatarContentTab = "avatars" | "characters";
 
-type Palette = {
-  pageGradient: string;
-  haloA: string;
-  haloB: string;
-  panel: string;
-  card: string;
-  cardHover: string;
-  border: string;
-  text: string;
-  textMuted: string;
-  soft: string;
-  action: string;
-  actionText: string;
-};
-
 const headingFont = taleaDisplayFont;
 const bodyFont = taleaBodyFont;
 
-function getPalette(_isDark: boolean): Palette {
-  return {
-    pageGradient: "var(--talea-page)",
-    haloA: "var(--talea-gradient-primary)",
-    haloB: "var(--talea-gradient-lavender)",
-    panel: "var(--talea-surface-primary)",
-    card: "var(--talea-surface-primary)",
-    cardHover: "var(--talea-surface-elevated)",
-    border: "var(--talea-border-light)",
-    text: "var(--talea-text-primary)",
-    textMuted: "var(--talea-text-secondary)",
-    soft: "var(--talea-surface-inset)",
-    action: "var(--talea-gradient-brand)",
-    actionText: "var(--primary-foreground)",
-  };
-}
-
 const AvatarsBackground: React.FC<{ isDark: boolean }> = ({ isDark }) => <TaleaPageBackground isDark={isDark} />;
 
-const LoadingSkeleton: React.FC<{ palette: Palette }> = ({ palette }) => (
-  <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-    {Array.from({ length: 8 }).map((_, i) => (
-      <div
-        key={i}
-        className="overflow-hidden rounded-3xl border animate-pulse"
-        style={{ borderColor: palette.border, background: palette.soft }}
-      >
-        <div className="aspect-[3/4]" />
-      </div>
+const gridClass = "grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 xl:grid-cols-4";
+
+const LoadingSkeleton: React.FC = () => (
+  <div className={gridClass} role="status">
+    <span className="sr-only">Avatare werden geladen</span>
+    {Array.from({ length: 8 }, (_, index) => (
+      <span key={index} aria-hidden className="talea-shimmer block aspect-[1/1.32] rounded-[1.1rem] bg-[var(--talea-media-skeleton)]" style={{ opacity: 1 - Math.floor(index / 4) * 0.4 }} />
     ))}
   </div>
 );
 
-const EmptyAvatars: React.FC<{ onCreate: () => void; palette: Palette; title: string; description: string; cta: string }> = ({
-  onCreate,
-  palette,
-  title,
-  description,
-  cta,
-}) => (
-  <div className="rounded-3xl border p-10 text-center" style={{ borderColor: palette.border, background: palette.panel }}>
-    <div className="mx-auto mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl" style={{ background: palette.soft }}>
-      <Sparkles className="h-8 w-8" style={{ color: palette.textMuted }} />
-    </div>
-    <h2 className="text-3xl" style={{ color: palette.text, fontFamily: headingFont }}>
-      {title}
-    </h2>
-    <p className="mx-auto mt-2 max-w-xl text-sm" style={{ color: palette.textMuted }}>
-      {description}
-    </p>
-    <button
-      type="button"
-      onClick={onCreate}
-      className="mt-6 inline-flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-semibold shadow-[0_10px_22px_rgba(51,62,79,0.16)]"
-      style={{ borderColor: palette.border, background: palette.action, color: palette.actionText }}
-    >
-      <Plus className="h-4 w-4" />
-      {cta}
-    </button>
-  </div>
-);
+/** The avatar's strongest traits so far; a trait's own value already holds the points of its subcategories. */
+function topStrengths(avatar: Avatar, count = 3): Array<{ id: string; value: number }> {
+  const traits = (avatar.personalityTraits ?? {}) as Record<string, number | { value?: number } | undefined>;
+  return TRAIT_CATEGORIES
+    .map(({ id }) => {
+      const entry = traits[id];
+      return { id, value: Math.round(Number(typeof entry === "object" ? entry?.value : entry) || 0) };
+    })
+    .filter((entry) => entry.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, count);
+}
+
+/** "Das bin ich": the child's own avatar on the big stage, with what it is best at. */
+const SelfCard: React.FC<{ avatar: Avatar; onView: () => void; onEdit: () => void; onDelete: () => void }> = ({ avatar, onView, onEdit, onDelete }) => {
+  const { t } = useTranslation();
+  const strengths = topStrengths(avatar);
+  const strongest = strengths[0]?.value ?? 1;
+  return (
+    <article className="self-card" data-cloth="mustard">
+      <button type="button" onClick={onView} aria-label={`Profil von ${avatar.name} öffnen`} className="hero-hit self-card-stage">
+        <span className="hero-stage-set">
+          <span aria-hidden className="hero-stage-floor" />
+          {avatar.imageUrl
+            ? <img src={avatar.imageUrl} alt="" draggable={false} className={cn("hero-stage-figure", avatar.creationType === "photo-upload" && "hero-stage-photo")} />
+            : <span className="hero-stage-figure grid place-items-center text-[var(--cloth-deep)]"><User className="h-1/3 w-1/3" strokeWidth={1.2} aria-hidden /></span>}
+        </span>
+      </button>
+      <div className="flex min-w-0 flex-col justify-center p-6 sm:p-9 lg:p-12">
+        <h2 id="child-avatar-heading" className="text-[1.5rem] leading-tight tracking-[-0.015em] text-[var(--talea-text-primary)] sm:text-[1.9rem]" style={{ fontFamily: headingFont }}>Das bin ich:</h2>
+        <p className="talea-hand talea-write w-fit max-w-full text-[clamp(2.6rem,1.6rem+4vw,4.8rem)] !font-normal leading-[1.45] text-[var(--primary)]">{avatar.name}</p>
+        {strengths.length ? (
+          <ul className="mt-4 max-w-md space-y-3.5" aria-label="Größte Stärken">
+            {strengths.map((entry, index) => (
+              <li key={entry.id} className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-3">
+                <span aria-hidden className="text-[1.45rem] leading-none">{getTraitIcon(entry.id)}</span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-semibold leading-tight text-[var(--talea-text-primary)]">{getTraitLabel(entry.id)}</span>
+                  <span aria-hidden className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[var(--talea-surface-inset)]">
+                    <span className="self-card-bar block h-full rounded-full bg-[#e2a02f]" style={{ width: `${Math.max(8, (entry.value / strongest) * 100)}%`, animationDelay: `${0.35 + index * 0.12}s` }} />
+                  </span>
+                </span>
+                <span className="self-end text-[1.35rem] leading-none tabular-nums text-[var(--talea-text-primary)]" style={{ fontFamily: headingFont }}>{entry.value}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 max-w-md text-[16px] leading-relaxed text-[var(--talea-text-secondary)]">Noch steht alles auf 0. Mit jeder Geschichte wächst {avatar.name} ein Stück.</p>
+        )}
+        <div className="mt-7">
+          <TaleaActionButton type="button" onClick={onView} icon={<ArrowRight className="h-4 w-4" />} className="min-h-12 px-5">Profil öffnen</TaleaActionButton>
+        </div>
+      </div>
+      <TaleaCardMenu
+        actions={avatar.isOwnedByCurrentUser === false ? [] : [
+          { label: t("avatarScreen.editLabel", { name: avatar.name }), icon: <Edit className="h-4 w-4" />, onSelect: onEdit },
+          { label: t("avatarScreen.deleteLabel", { name: avatar.name }), icon: <Trash2 className="h-4 w-4" />, onSelect: onDelete, destructive: true },
+        ]}
+        label={`Aktionen für ${avatar.name}`}
+        tone="surface"
+        className="!absolute right-3 top-3"
+      />
+    </article>
+  );
+};
 
 const AvatarCard: React.FC<{
   avatar: Avatar;
   index: number;
-  palette: Palette;
   profileName?: string;
-  isChildAvatar: boolean;
   canBecomeChild: boolean;
   assigningChild: boolean;
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onAssignChild: () => void;
-}> = ({
-  avatar,
-  index,
-  palette,
-  profileName,
-  isChildAvatar,
-  canBecomeChild,
-  assigningChild,
-  onView,
-  onEdit,
-  onDelete,
-  onAssignChild,
-}) => {
+}> = ({ avatar, index, profileName, canBecomeChild, assigningChild, onView, onEdit, onDelete, onAssignChild }) => {
   const canManage = avatar.isOwnedByCurrentUser ?? true;
   const { t } = useTranslation();
   const isFamilyCopy = avatar.sourceType === "clone" || Boolean(avatar.sourceAvatarId);
-  const scopeLabel = isChildAvatar
-    ? `Kind-Avatar von ${profileName || avatar.name}`
-    : isFamilyCopy
-      ? "Familienkopie mit eigener Entwicklung"
-      : `Begleiter nur f\u00fcr ${profileName || "dieses Profil"}`;
-
-  const narrativeProfile = avatar.narrativeProfile;
-  const profileTrait = narrativeProfile?.dominantPersonality || narrativeProfile?.traits?.[0];
+  const profileTrait = avatar.narrativeProfile?.dominantPersonality || avatar.narrativeProfile?.traits?.[0];
   const actions: TaleaCardMenuAction[] = canManage
     ? [
         { label: t("avatarScreen.editLabel", { name: avatar.name }), icon: <Edit className="h-4 w-4" />, onSelect: onEdit },
@@ -155,56 +138,26 @@ const AvatarCard: React.FC<{
     <motion.article
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, delay: Math.min(index, 8) * 0.025 }}
-      className="relative overflow-hidden rounded-[1.375rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] shadow-[var(--talea-shadow-soft)]"
+      transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.04, ease: [0.22, 0.9, 0.24, 1] }}
+      className="group relative min-w-0"
     >
-      <button
-        type="button"
-        onClick={onView}
-        className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--primary)]"
-        aria-label={`Profil von ${avatar.name} \u00f6ffnen`}
-      >
-        <div className="relative aspect-square overflow-hidden" style={{ background: palette.soft }}>
-          {avatar.imageUrl ? (
-            <RevealImage
-              src={avatar.imageUrl}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <User className="h-16 w-16" style={{ color: palette.textMuted }} />
-            </div>
-          )}
-        </div>
-        <div className="px-3.5 pb-3.5 pt-3">
-          <p className="truncate text-[17px] font-semibold text-[var(--talea-text-primary)]">{avatar.name}</p>
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-[var(--talea-text-secondary)]">
-            {isChildAvatar ? <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" /> : isFamilyCopy ? <Copy className="h-3.5 w-3.5 shrink-0" /> : null}
-            <span className="truncate">{scopeLabel}</span>
-          </p>
-          {profileTrait ? (
-            <p className="mt-1 truncate text-[13px] capitalize text-[var(--talea-text-tertiary)]">{profileTrait}</p>
-          ) : null}
-        </div>
+      <button type="button" onClick={onView} className="hero-hit block w-full text-left" aria-label={`Profil von ${avatar.name} \u00f6ffnen`}>
+        <HeroStage
+          id={avatar.id}
+          name={avatar.name}
+          imageUrl={avatar.imageUrl}
+          cutout={avatar.creationType !== "photo-upload"}
+          note={isFamilyCopy ? "Familienkopie mit eigener Entwicklung" : profileTrait ? <span className="capitalize">{profileTrait}</span> : null}
+        />
       </button>
 
       {canBecomeChild ? (
-        <div className="px-3.5 pb-3.5">
-          <button
-            type="button"
-            onClick={onAssignChild}
-            disabled={assigningChild}
-            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-3 text-[14px] font-semibold text-[var(--primary-foreground)] disabled:opacity-60"
-          >
-            {assigningChild ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <BadgeCheck className="h-4 w-4" />}
-            Als {profileName || "Kind"} festlegen
-          </button>
-        </div>
+        <TaleaActionButton type="button" onClick={onAssignChild} disabled={assigningChild} className="mt-3 w-full" icon={assigningChild ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <BadgeCheck className="h-4 w-4" />}>
+          Als {profileName || "Kind"} festlegen
+        </TaleaActionButton>
       ) : null}
 
-      <TaleaCardMenu actions={actions} label={`Aktionen f\u00fcr ${avatar.name}`} className="!absolute right-2.5 top-2.5" />
+      <TaleaCardMenu actions={actions} label={`Aktionen f\u00fcr ${avatar.name}`} tone="surface" revealOnHover className="!absolute right-1.5 top-1.5" />
     </motion.article>
   );
 };
@@ -216,20 +169,17 @@ const TaleaAvatarsScreen: React.FC = () => {
   const backend = useBackend();
   const { user, isLoaded, isSignedIn } = useUser();
   const { resolvedTheme } = useTheme();
-  const reduceMotion = useReducedMotion();
   const childProfiles = useOptionalChildProfiles();
   const activeProfileId = childProfiles?.activeProfileId;
   const activeProfile = childProfiles?.activeProfile ?? null;
 
   const isDark = resolvedTheme === "dark";
-  const palette = useMemo(() => getPalette(isDark), [isDark]);
 
   const [avatars, setAvatars] = useState<Avatar[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [assigningChildId, setAssigningChildId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeControl, setActiveControl] = useState<string | null>(null);
   const [contentTab, setContentTab] = useState<AvatarContentTab>("avatars");
 
   const loadRequestRef = useRef(0);
@@ -371,23 +321,17 @@ const TaleaAvatarsScreen: React.FC = () => {
     ? linkedChildAvatar
     : null;
   const filteredCompanions = filteredAvatars.filter((avatar) => avatar.id !== linkedChildAvatar?.id);
-  const controlHover = reduceMotion ? undefined : { y: -2, scale: 1.01 };
-  const controlFocusRing = (controlId: string) =>
-    activeControl === controlId
-      ? "0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent)"
-      : "0 0 0 0 transparent";
-
   return (
-    <div className="relative min-h-screen pb-28" style={{ color: palette.text, fontFamily: bodyFont }}>
+    <div className="relative min-h-screen overflow-x-clip pb-28 text-[var(--talea-text-primary)]" style={{ fontFamily: bodyFont }}>
       <AvatarsBackground isDark={isDark} />
 
       <SignedOut>
         <div className={cn(taleaPageShellClass, "flex min-h-[68vh] items-center justify-center py-10")}>
           <div className={cn(taleaSurfaceClass, "w-full max-w-2xl p-8 text-center")}>
-            <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: palette.soft }}>
-              <User className="h-7 w-7" style={{ color: palette.textMuted }} />
+            <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--talea-surface-inset)]">
+              <User className="h-7 w-7 text-[var(--talea-text-secondary)]" />
             </div>
-            <h2 className="text-3xl" style={{ color: palette.text, fontFamily: headingFont }}>
+            <h2 className="text-3xl" style={{ fontFamily: headingFont }}>
               {t("errors.unauthorized", "Bitte melde dich an")}
             </h2>
             <TaleaActionButton type="button" onClick={() => navigate("/auth")} className="mt-5">
@@ -398,36 +342,23 @@ const TaleaAvatarsScreen: React.FC = () => {
       </SignedOut>
 
       <SignedIn>
-        <div className={cn(taleaPageShellClass, "relative z-10 space-y-7 pt-1")}>
-          <header className="px-1">
-            <div className="flex items-end justify-between gap-4">
-              <h1
-                className="min-w-0 text-[2rem] font-bold leading-tight text-[var(--talea-text-primary)] md:text-[2.5rem]"
-                style={{ fontFamily: headingFont }}
-              >
-                {contentTab === "characters" ? "Talea-Figuren" : t("avatarScreen.title", "Avatare")}
-              </h1>
-              {contentTab === "avatars" ? (
-                <TaleaActionButton
-                  type="button"
-                  onClick={() => openCreateAvatar("companion")}
-                  icon={<Plus className="h-5 w-5" />}
-                  aria-label="Neuer Begleiter"
-                  className="mb-1 h-10 min-h-10 w-10 shrink-0 rounded-full px-0 sm:w-auto sm:px-4"
-                >
-                  <span className="hidden sm:inline">Neuer Begleiter</span>
-                </TaleaActionButton>
-              ) : null}
-            </div>
-            <p className="mt-1 max-w-2xl text-[15px] text-[var(--talea-text-secondary)]">
-              {contentTab === "characters"
-                ? "Fertige Figuren, die du in deine Geschichten aufnehmen kannst."
-                : activeProfile
-                  ? `Punkte, Erinnerungen und Sch\u00e4tze geh\u00f6ren nur zu ${activeProfile.name}.`
-                  : "Avatare entwickeln sich in abgeschlossenen Geschichten weiter."}
-            </p>
-
+        <AreaHeader
+          area="avatars"
+          title={contentTab === "characters" ? "Talea-Figuren" : t("avatarScreen.title", "Avatare")}
+          meta={contentTab === "characters"
+            ? "Fertige Figuren, die du in deine Geschichten aufnehmen kannst."
+            : activeProfile
+              ? `Punkte, Erinnerungen und Schätze gehören nur zu ${activeProfile.name}.`
+              : "Avatare entwickeln sich in abgeschlossenen Geschichten weiter."}
+          actions={contentTab === "avatars" ? (
+            <button type="button" onClick={() => openCreateAvatar("companion")} className={clothButtonClass}>
+              <Plus className="h-5 w-5" aria-hidden />
+              Neuer Begleiter
+            </button>
+          ) : null}
+          tabs={
             <IconTabs
+              variant="index"
               items={[
                 { id: "avatars", label: activeProfile ? `Für ${activeProfile.name}` : "Meine Avatare", icon: "avatars" },
                 { id: "characters", label: "Figuren-Bibliothek", icon: "figures" },
@@ -437,23 +368,10 @@ const TaleaAvatarsScreen: React.FC = () => {
               label="Avatar-Bereiche"
               idBase="avatar-area"
               panelId={() => "avatar-area-panel"}
-              className="mt-4 sm:inline-grid sm:min-w-[22rem]"
             />
-
-            {contentTab === "avatars" ? (
-              <label className="relative mt-3 block">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--talea-text-tertiary)]" />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Avatar oder Begleiter suchen …"
-                  className={cn(taleaInputClass, "pl-10")}
-                />
-              </label>
-            ) : null}
-          </header>
-
+          }
+        />
+        <div className={cn(taleaPageShellClass, "relative z-10 space-y-7 pt-7 sm:pt-10")}>
           <div id="avatar-area-panel" role="tabpanel" aria-labelledby={iconTabId("avatar-area", contentTab)} className="space-y-7">
             {/* Only when something needs doing: a linked child avatar already shows below under "Das bin ich". */}
             {contentTab === "avatars" && activeProfile && !isLoading && !linkedChildAvatar ? (
@@ -504,7 +422,7 @@ const TaleaAvatarsScreen: React.FC = () => {
             {contentTab === "characters" ? (
               <CharacterProfilesPanel />
             ) : isLoading ? (
-              <LoadingSkeleton palette={palette} />
+              <LoadingSkeleton />
             ) : loadError ? (
               <section className={cn(taleaSurfaceClass, "p-8 text-center")}>
                 <AlertCircle className="mx-auto h-8 w-8 text-[var(--talea-danger)]" />
@@ -524,61 +442,53 @@ const TaleaAvatarsScreen: React.FC = () => {
                 </button>
               </section>
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-12 sm:space-y-16">
                 {filteredChildAvatar ? (
                   <section aria-labelledby="child-avatar-heading">
-                    <div className="mb-3 flex items-end justify-between gap-3">
-                      <div>
-                        <h2 id="child-avatar-heading" className="text-[1.375rem] font-bold text-[var(--talea-text-primary)]" style={{ fontFamily: headingFont }}>Das bin ich</h2>
-                        <p className="mt-0.5 text-sm text-[var(--talea-text-secondary)]">Der eigene Avatar von {activeProfile?.name}.</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-                      <AvatarCard
-                        avatar={filteredChildAvatar}
-                        index={0}
-                        palette={palette}
-                        profileName={activeProfile?.name}
-                        isChildAvatar
-                        canBecomeChild={false}
-                        assigningChild={false}
-                        onView={() => navigate(`/avatar/${filteredChildAvatar.id}`)}
-                        onEdit={() => navigate(`/avatar/edit/${filteredChildAvatar.id}`)}
-                        onDelete={() => void handleDeleteAvatar(filteredChildAvatar)}
-                        onAssignChild={() => undefined}
-                      />
-                    </div>
+                    <SelfCard
+                      avatar={filteredChildAvatar}
+                      onView={() => navigate(`/avatar/${filteredChildAvatar.id}`)}
+                      onEdit={() => navigate(`/avatar/edit/${filteredChildAvatar.id}`)}
+                      onDelete={() => void handleDeleteAvatar(filteredChildAvatar)}
+                    />
                   </section>
                 ) : null}
 
                 <section aria-labelledby="companion-heading">
-                  <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <h2 id="companion-heading" className="text-[1.375rem] font-bold text-[var(--talea-text-primary)]" style={{ fontFamily: headingFont }}>Begleiter &amp; Familie</h2>
+                      <div className="flex items-center gap-2">
+                        <h2 id="companion-heading" className="text-[1.9rem] leading-[1.06] tracking-[-0.02em] text-[var(--talea-text-primary)] md:text-[2.5rem]" style={{ fontFamily: headingFont }}>Begleiter &amp; Familie</h2>
                         <ConceptHelp title="Wie funktionieren Begleiter?">
                           Mama, Papa, Tiere und Freunde entwickeln sich nur in diesem Kinderprofil. Beim Übernehmen in ein anderes Profil entsteht eine eigene Kopie mit eigenen Erinnerungen.
                         </ConceptHelp>
                       </div>
-                      <p className="mt-0.5 text-sm text-[var(--talea-text-secondary)]">
+                      <p className="mt-1.5 text-[15px] text-[var(--talea-text-secondary)]">
                         {filteredCompanions.length} {filteredCompanions.length === 1 ? "Figur" : "Figuren"} nur für {activeProfile?.name || "dieses Profil"}.
                       </p>
                     </div>
-                    <button type="button" onClick={() => openCreateAvatar("companion")} className="self-start text-[15px] font-semibold text-[var(--primary)] hover:opacity-75 sm:self-end">
-                      Begleiter anlegen
-                    </button>
+                    {avatars.length > 3 ? (
+                      <label className="relative block w-full sm:w-72">
+                        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--talea-text-tertiary)]" />
+                        <input
+                          type="search"
+                          value={searchQuery}
+                          onChange={(event) => setSearchQuery(event.target.value)}
+                          placeholder="Avatar oder Begleiter suchen …"
+                          className={cn(taleaInputClass, "pl-10")}
+                        />
+                      </label>
+                    ) : null}
                   </div>
 
                   {filteredCompanions.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                    <div className={gridClass}>
                       {filteredCompanions.map((avatar, index) => (
                         <AvatarCard
                           key={avatar.id}
                           avatar={avatar}
                           index={index}
-                          palette={palette}
                           profileName={activeProfile?.name}
-                          isChildAvatar={false}
                           canBecomeChild={needsChildAvatar && avatar.isOwnedByCurrentUser !== false && isHumanAvatar(avatar)}
                           assigningChild={assigningChildId === avatar.id}
                           onView={() => navigate(`/avatar/${avatar.id}`)}

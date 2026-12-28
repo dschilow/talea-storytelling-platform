@@ -27,7 +27,6 @@ import {
   LogOut,
   Plus,
   RefreshCcw,
-  Settings,
   Shield,
   Sparkles,
   Sun,
@@ -54,6 +53,7 @@ import {
 } from '../../utils/offlineDb';
 import { useOfflineScope } from '../../contexts/OfflineScopeContext';
 import LegalFooterLinks from '../Legal/LegalFooterLinks';
+import { AreaHeader } from '@/components/book/AreaHeader';
 import {
   TaleaPageBackground,
   taleaDisplayFont,
@@ -205,7 +205,7 @@ function SettingsPanelHeader(props: {
           {props.icon}
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--talea-text-tertiary)]">
+          <p className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">
             {props.eyebrow}
           </p>
           <h2
@@ -969,7 +969,7 @@ function UsageCard(props: {
     <div className="rounded-2xl border border-border bg-card/70 backdrop-blur-lg p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">{props.title}</p>
+          <p className="text-[14px] text-muted-foreground font-semibold">{props.title}</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">{props.subtitle}</p>
         </div>
         <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${props.accentClass}`}>{props.icon}</div>
@@ -1374,7 +1374,7 @@ function AudioLibraryPanel() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isStory ? 'bg-[#A989F2]/15 text-[#7C6BE3]' : 'bg-[#2DD4BF]/15 text-[#0EA5E9]'}`}>
+                      <span className={`text-[14px] font-bold px-2 py-0.5 rounded-full ${isStory ? 'bg-[#A989F2]/15 text-[#7C6BE3]' : 'bg-[#2DD4BF]/15 text-[#0EA5E9]'}`}>
                         {isStory ? 'Story' : 'Doku'}
                       </span>
                       <span className="text-[11px] text-muted-foreground">{formatDate(group.createdAt)}</span>
@@ -1524,7 +1524,7 @@ function BillingPanel() {
                     <CurrentPlanIcon className="h-5 w-5 text-white" />
                   </span>
                   <div>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t('settings.billingCurrentPlan', 'Dein Plan')}</p>
+                    <p className="text-[14px] text-muted-foreground">{t('settings.billingCurrentPlan', 'Dein Plan')}</p>
                     <h3 className="text-xl font-bold text-foreground">{PLAN_TITLES[currentPlan]}</h3>
                     <p className="text-xs text-muted-foreground">Kontingentmonat: {periodStartLabel}</p>
                   </div>
@@ -1619,46 +1619,11 @@ export default function SettingsScreen() {
   }, [location.search]);
 
   return (
-    <div className="relative min-h-screen pb-32 pt-5 md:pb-12 md:pt-8">
+    <div className="relative min-h-screen pb-32 md:pb-12">
       <TaleaPageBackground isDark={resolvedTheme === 'dark'} />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-6 px-2 sm:mb-8 sm:px-1"
-        >
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="mt-1 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.2rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] text-[var(--primary)] shadow-[var(--talea-shadow-soft)] backdrop-blur-xl">
-                <Settings className="h-5 w-5" />
-              </span>
-              <div>
-                <span className="inline-flex rounded-full border border-[var(--talea-border-light)] bg-white/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--talea-text-secondary)] dark:bg-[var(--talea-surface-inset)]">
-                  Dein Talea
-                </span>
-                <h1
-                  className="mt-3 text-[2.35rem] font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--talea-text-primary)] sm:text-[3.15rem]"
-                  style={{ fontFamily: taleaDisplayFont }}
-                >
-                {t('settings.title')}
-                </h1>
-                <p className="mt-3 max-w-2xl text-sm font-medium leading-6 text-[var(--talea-text-secondary)] sm:text-base">
-                  {t('settings.subtitle')}
-                </p>
-              </div>
-            </div>
-            <div className="hidden items-center gap-2 pb-1 lg:flex" aria-hidden="true">
-              {['Konto', 'Familie', 'Nutzung'].map((label) => (
-                <span key={label} className="rounded-full border border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--talea-text-tertiary)]">
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-
+      <AreaHeader icon="settings" title={t('settings.title')} meta={t('settings.subtitle')} />
+      <div className="relative z-10 mx-auto w-full max-w-[1600px] px-3 pt-7 sm:px-5 lg:px-6">
         <div className="relative min-h-[72vh] overflow-visible rounded-[2rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] shadow-[var(--talea-shadow-medium)] backdrop-blur-2xl before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-white/80 md:min-h-[calc(100vh-220px)] md:overflow-hidden dark:before:bg-white/10">
           <UserProfile
             routing="hash"

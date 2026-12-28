@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { AreaHeader } from '@/components/book/AreaHeader';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -23,7 +24,6 @@ import {
   TaleaActionButton,
   TaleaPageBackground,
   TaleaProgressSteps,
-  taleaChipClass,
   taleaDisplayFont,
   taleaPageShellClass,
   taleaSurfaceClass,
@@ -458,45 +458,16 @@ const AvatarWizardScreen: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen pb-10 pt-2">
+    <div className="relative min-h-screen pb-10">
       <TaleaPageBackground isDark={isDark} />
+      <AreaHeader
+        area="avatars"
+        title={effectiveChildMode ? t('avatar.wizard.createChildTitle', 'Kind-Avatar erstellen') : t('avatar.wizard.createTitle', 'Avatar erstellen')}
+        back={{ label: t('avatar.wizard.toOverview', 'Zur Übersicht'), onClick: () => navigate(backTarget) }}
+      />
 
-      <div className={cn(taleaPageShellClass, 'relative z-10')}>
-        <motion.header
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={cn(taleaSurfaceClass, 'mb-4 flex flex-wrap items-end justify-between gap-4 px-4 py-4 md:px-5')}
-        >
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={taleaChipClass}>{t('avatar.wizard.createTitle', 'Avatar erstellen')}</span>
-              <span className="inline-flex items-center rounded-full border border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] px-3 py-1 text-[11px] font-medium text-[var(--talea-text-secondary)]">
-                {t('avatar.wizard.stepOf', 'Schritt {{current}} von {{total}}', {
-                  current: activeStep + 1,
-                  total: WIZARD_STEPS.length,
-                })}
-              </span>
-            </div>
-            <h1
-              className="mt-3 text-[1.85rem] font-semibold leading-tight text-[var(--talea-text-primary)] sm:text-[2.25rem]"
-              style={{ fontFamily: headingFont }}
-            >
-              {effectiveChildMode
-                ? t('avatar.wizard.createChildTitle', 'Kind-Avatar erstellen')
-                : t('avatar.wizard.createTitle', 'Avatar erstellen')}
-            </h1>
-          </div>
-
-          <TaleaActionButton
-            variant="secondary"
-            onClick={() => navigate(backTarget)}
-            icon={<ArrowLeft className="h-4 w-4" />}
-          >
-            {t('avatar.wizard.toOverview', 'Zur Übersicht')}
-          </TaleaActionButton>
-        </motion.header>
-
-        <div className={cn(taleaSurfaceClass, 'mb-4 px-3 py-3')}>
+      <div className={cn(taleaPageShellClass, 'relative z-10 pt-7')}>
+        <div className="mb-6">
           <TaleaProgressSteps
             steps={WIZARD_STEPS.map((step) => ({ id: step.key, label: step.label }))}
             activeIndex={activeStep}

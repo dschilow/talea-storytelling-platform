@@ -63,8 +63,8 @@ export function NarrativeProfileFields({
                 className="min-h-11 rounded-xl border px-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--primary)]/25"
                 style={{
                   borderColor: selected ? 'var(--primary)' : 'var(--border)',
-                  background: selected ? 'rgba(45,212,191,0.13)' : 'var(--card)',
-                  color: selected ? '#137a73' : 'var(--foreground)',
+                  background: selected ? 'color-mix(in srgb, var(--primary) 14%, var(--card))' : 'var(--card)',
+                  color: selected ? 'var(--primary)' : 'var(--foreground)',
                 }}
               >
                 {option.label}
@@ -94,8 +94,8 @@ export function NarrativeProfileFields({
                 className="min-h-10 rounded-full border px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--primary)]/25"
                 style={{
                   borderColor: selected ? 'var(--primary)' : 'var(--border)',
-                  background: selected ? 'rgba(45,212,191,0.13)' : 'var(--card)',
-                  color: selected ? '#137a73' : 'var(--muted-foreground)',
+                  background: selected ? 'color-mix(in srgb, var(--primary) 14%, var(--card))' : 'var(--card)',
+                  color: selected ? 'var(--primary)' : 'var(--muted-foreground)',
                 }}
               >
                 {option.label}

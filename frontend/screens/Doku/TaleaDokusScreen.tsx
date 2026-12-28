@@ -33,6 +33,8 @@ import { LibraryHero } from '../Story/library/StoryLibraryParts';
 import type { TaleaCardMenuAction } from '@/components/talea/TaleaCardMenu';
 import { IconTabs, iconTabId, type IconTabItem } from '@/components/navigation/IconTabs';
 import { NavIcon, type NavIconName } from '@/components/navigation/NavIcon';
+import { AreaHeader, clothButtonClass, clothIconButtonClass } from '@/components/book/AreaHeader';
+import { useOpenBook } from '@/components/book/bookOpening';
 import { useBackend } from '../../hooks/useBackend';
 import { useAudioPlayer } from '../../contexts/AudioPlayerContext';
 import { AudioPlaybackControls } from '../../components/audio/AudioPlaybackControls';
@@ -318,7 +320,7 @@ const AudioModal: React.FC<{
 const SectionLoading: React.FC<{ palette: Palette }> = () => (
   <div role="status" aria-live="polite">
     <span className="sr-only">Dokus werden geladen</span>
-    <div aria-hidden className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
+    <div aria-hidden className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4">
       {Array.from({ length: 8 }, (_, index) => (
         <div key={index} style={{ opacity: 1 - Math.floor(index / 4) * 0.35 }}>
           <TaleaSkeletonBlock className="aspect-square rounded-[18px]" />
@@ -336,6 +338,7 @@ const SectionLoading: React.FC<{ palette: Palette }> = () => (
 const TaleaDokusScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const openBook = useOpenBook();
   const [searchParams] = useSearchParams();
   const backend = useBackend();
   const audioPlayer = useAudioPlayer();
@@ -813,7 +816,7 @@ const TaleaDokusScreen: React.FC = () => {
 
   const renderDoku = (doku: Doku, index: number, mode: DokuViewMode) => (
     <DokuCard key={doku.id} doku={doku} viewMode={mode} imageLoading={index < 4 ? 'eager' : 'lazy'}
-      onRead={(item) => navigate(`/doku-reader/${item.id}`)}
+      onRead={(item, source) => (item.status === 'complete' ? openBook(`/doku-reader/${item.id}`, source) : navigate(`/doku-reader/${item.id}`))}
       onDelete={activeTab === 'mine' ? handleDeleteDoku : undefined}
       onTogglePublic={activeTab === 'mine' ? handleTogglePublic : undefined} />
   );
@@ -839,7 +842,7 @@ const TaleaDokusScreen: React.FC = () => {
 
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden pb-28" style={{ color: palette.text, fontFamily: bodyFont }}>
+    <div className="relative min-h-screen overflow-x-clip pb-28" style={{ color: palette.text, fontFamily: bodyFont }}>
       <DokuBackground isDark={isDark} />
 
       <UpgradePlanModal
@@ -863,62 +866,39 @@ const TaleaDokusScreen: React.FC = () => {
       </SignedOut>
 
       <SignedIn>
-        <div className={cn(taleaPageShellClass, 'relative z-10 space-y-5 pt-2 sm:space-y-6 sm:pt-4')}>
-          {/* Header: large title + count line, like an iOS large-title screen */}
-          <motion.header
-            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="px-1"
-          >
-            <div className="flex items-end justify-between gap-4">
-              <h1
-                className="min-w-0 text-[2rem] font-bold leading-tight md:text-[2.5rem]"
-                style={{ fontFamily: headingFont, color: palette.text }}
-              >
-                Dokus
-              </h1>
-              <div className="flex shrink-0 items-center gap-2 pb-1">
-                {isAdmin ? (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/createaudiodoku')}
-                    aria-label="Audio-Doku erstellen"
-                    title="Audio-Doku erstellen"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--talea-surface-inset)] text-[var(--primary)] transition hover:brightness-95"
-                  >
-                    <Headphones className="h-4 w-4" />
-                  </button>
-                ) : null}
-                <TaleaActionButton
-                  type="button"
-                  onClick={() => navigate('/doku/create')}
-                  icon={<Plus className="h-5 w-5" />}
-                  aria-label={t('doku.createNew', 'Neue Doku')}
-                  className="h-11 min-h-11 w-11 rounded-full px-0 sm:w-auto sm:px-4"
-                >
-                  <span className="hidden sm:inline">{t('doku.createNew', 'Neue Doku')}</span>
-                </TaleaActionButton>
-              </div>
-            </div>
-            <p className="mt-1 text-[15px]" style={{ color: palette.muted }}>
-              {activeTab === 'audio' ? 'Deine Hörwelt: Wissen und neue Entdeckungen für die Ohren.' : activeTab === 'discover' ? 'Wissensabenteuer aus der Talea-Community entdecken.' : <>
-                {loadingMy && totalMy === 0 ? <span aria-hidden className="talea-shimmer inline-block h-3.5 w-20 rounded-lg bg-[var(--talea-media-skeleton)] align-middle" /> : <>{totalMy} {totalMy === 1 ? 'Doku' : 'Dokus'}</>}
-                {remainingDokuLabel !== null ? <> · {remainingDokuLabel} übrig in diesem Monat</> : null}
-              </>}
-            </p>
-
+        <AreaHeader
+          area="dokus"
+          title="Dokus"
+          meta={activeTab === 'audio' ? 'Deine Hörwelt: Wissen und neue Entdeckungen für die Ohren.' : activeTab === 'discover' ? 'Wissensabenteuer aus der Talea-Community entdecken.' : <>
+            {loadingMy && totalMy === 0 ? '\u00a0' : <>{totalMy} {totalMy === 1 ? 'Doku' : 'Dokus'}</>}
+            {remainingDokuLabel !== null ? <> · {remainingDokuLabel} übrig in diesem Monat</> : null}
+          </>}
+          actions={
+            <>
+              <button type="button" onClick={() => navigate('/doku/create')} className={clothButtonClass}>
+                <Plus className="h-5 w-5" aria-hidden />
+                {t('doku.createNew', 'Neue Doku')}
+              </button>
+              {isAdmin ? (
+                <button type="button" onClick={() => navigate('/createaudiodoku')} aria-label="Audio-Doku erstellen" title="Audio-Doku erstellen" className={clothIconButtonClass}>
+                  <Headphones className="h-[18px] w-[18px]" />
+                </button>
+              ) : null}
+            </>
+          }
+          tabs={
             <IconTabs
+              variant="index"
               items={dokuTabs}
               value={activeTab}
               onChange={setActiveTab}
               label={t('doku.viewTabs', 'Doku-Ansichten')}
               idBase="doku"
               panelId={(id) => `doku-panel-${id}`}
-              className="mt-4 sm:inline-grid sm:min-w-[26rem]"
             />
-          </motion.header>
-
+          }
+        />
+        <div className={cn(taleaPageShellClass, 'relative z-10 space-y-5 pt-9 sm:space-y-6 sm:pt-12')}>
           <div id={`doku-panel-${activeTab}`} role="tabpanel" aria-labelledby={iconTabId('doku', activeTab)} className="min-w-0 space-y-6 sm:space-y-8">
           {showShelves && !isInitialLoading && (activeTab === 'audio' ? featuredAudio && !audioAccessMessage ? (
             <LibraryHero key={featuredAudio.id} ariaLabel="Audio-Doku entdecken" imageUrl={featuredAudio.coverImageUrl}
@@ -931,7 +911,7 @@ const TaleaDokusScreen: React.FC = () => {
               eyebrow={`${activeTab === 'mine' ? 'Deine Wissenswelt' : 'Zum Entdecken'} · ${dokuShelfLabel(featuredDoku)}`}
               title={featuredDoku.title} text={featuredDoku.summary || featuredDoku.topic}
               meta={featuredDoku.metadata?.configSnapshot?.ageGroup ? `Für ${featuredDoku.metadata.configSnapshot.ageGroup} Jahre · Doku` : 'Lesen, staunen und Neues entdecken'}
-              primary={{ label: 'Jetzt entdecken', icon: <BookOpen className="h-5 w-5" />, onClick: () => navigate(`/doku-reader/${featuredDoku.id}`) }}
+              primary={{ label: 'Jetzt entdecken', icon: <BookOpen className="h-5 w-5" />, onClick: (source) => openBook(`/doku-reader/${featuredDoku.id}`, source) }}
               secondary={activeTab === 'mine' ? { label: 'Neue Doku', icon: <Plus className="h-5 w-5" />, onClick: () => navigate('/doku/create') } : undefined} />
           ) : null)}
 
@@ -1125,7 +1105,7 @@ const TaleaDokusScreen: React.FC = () => {
                         />
                       ) : (
                         showShelves ? <DokuLibraryShelves items={filteredMyDokus} groupLabel={dokuShelfLabel} renderItem={(doku, index) => renderDoku(doku, index, 'shelf')} onShowAll={() => setViewMode('grid')} /> :
-                        <div className={collectionView === 'grid' ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4" : "flex flex-col gap-3"}>
+                        <div className={collectionView === 'grid' ? "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4" : "flex flex-col gap-3"}>
                           {filteredMyDokus.map((doku, index) => renderDoku(doku, index, collectionView))}
                         </div>
                       )}
@@ -1166,7 +1146,7 @@ const TaleaDokusScreen: React.FC = () => {
                         />
                       ) : (
                         showShelves ? <DokuLibraryShelves items={filteredPublicDokus} groupLabel={dokuShelfLabel} renderItem={(doku, index) => renderDoku(doku, index, 'shelf')} onShowAll={() => setViewMode('grid')} /> :
-                        <div className={collectionView === 'grid' ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4" : "flex flex-col gap-3"}>
+                        <div className={collectionView === 'grid' ? "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4" : "flex flex-col gap-3"}>
                           {filteredPublicDokus.map((doku, index) => renderDoku(doku, index, collectionView))}
                         </div>
                       )}
@@ -1214,7 +1194,7 @@ const TaleaDokusScreen: React.FC = () => {
                       ) : (
                         <>
                           {showShelves ? <DokuLibraryShelves audio items={filteredAudioDokus} groupLabel={audioShelfLabel} renderItem={(doku, index) => renderAudio(doku, index, 'shelf')} onShowAll={() => setViewMode('grid')} /> : (
-                            <div className={collectionView === 'grid' ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4" : "flex flex-col gap-3"}>
+                            <div className={collectionView === 'grid' ? "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4" : "flex flex-col gap-3"}>
                               {filteredAudioDokus.map((doku, index) => renderAudio(doku, index, collectionView))}
                             </div>
                           )}

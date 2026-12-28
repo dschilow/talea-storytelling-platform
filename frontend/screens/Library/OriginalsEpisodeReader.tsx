@@ -10,7 +10,8 @@ import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
 import type { Chapter } from "@/types/story";
 import { ReaderChapter } from "../Story/reader/ReaderChapter";
 import { ImageLightbox } from "../Story/reader/ImageLightbox";
-import { ReaderHeader, ReaderHeroBackdrop, ReaderProgress, ReaderSectionNav, useReaderScroll } from "../Story/reader/ReaderChrome";
+import { clothFor } from "@/components/book/bookCloth";
+import { ReaderHeader, ReaderProgress, ReaderSectionNav, useReaderScroll } from "../Story/reader/ReaderChrome";
 import { clearChapterPosition, readSavedChapter, saveChapterPosition, useTextScale } from "../Story/reader/useReaderStorage";
 import { CollectibleCard } from "./components/CollectibleCard";
 import { EpisodeContinuation } from "./components/EpisodeContinuation";
@@ -123,7 +124,7 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
   const eyebrow = [episode.seriesTitle, episodeLabel(episode), `ca. ${episode.readingMinutes} Min.`];
 
   return (
-    <div className="rd-root rd-scope og-reader" data-theme={isDark ? "dark" : "light"} style={{ "--rd-scale": scale } as React.CSSProperties}>
+    <div className="rd-root rd-scope og-reader" data-cloth={clothFor(episode.seriesSlug)} data-theme={isDark ? "dark" : "light"} style={{ "--rd-scale": scale } as React.CSSProperties}>
       <ReaderProgress scale={progressScale} opacity={progressOpacity} />
       <ReaderHeader
         title={episode.title}
@@ -145,9 +146,9 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
 
       <div ref={scrollerRef} className="rd-scroller">
         <section ref={heroRef} className="rd-hero">
-          <ReaderHeroBackdrop coverUrl={episode.coverImageUrl || null} />
-          <motion.div className="rd-hero-inner" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }}>
-            {episode.coverImageUrl ? <img src={episode.coverImageUrl} alt={`Titelbild: ${episode.title}`} className="rd-hero-cover" /> : null}
+          <motion.div className="rd-hero-inner" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+            {episode.coverImageUrl ? <div className="rd-hero-plate"><img src={episode.coverImageUrl} alt={`Titelbild: ${episode.title}`} className="rd-hero-cover" /></div> : null}
+            <div className="rd-hero-copy">
             <p className="rd-eyebrow">
               {eyebrow.map((part, index) => (
                 <React.Fragment key={part}>
@@ -167,6 +168,7 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </motion.button>
               {episode.audio ? <AudioDramaButton episode={episode} profileId={profileId} fromChapter={reading ? activeIndex : savedChapter} /> : null}
+            </div>
             </div>
           </motion.div>
         </section>

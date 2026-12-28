@@ -165,13 +165,14 @@ export const DokuReaderView: React.FC<DokuReaderViewProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }}
           >
-            <p className="rp-stamp-pill">Reportage</p>
             {coverUrl && (
               <div className="rp-polaroid">
                 <span className="rp-tape" aria-hidden="true" />
                 <img src={coverUrl} alt={`Titelbild: ${doku.title}`} onError={() => setCoverFailed(true)} />
               </div>
             )}
+            <div className="rp-hero-copy">
+            <p className="rp-stamp-pill">Reportage</p>
             <p className="rp-eyebrow">{eyebrow.join(' · ')}</p>
             <h1 className="rp-hero-title">{doku.title}</h1>
             {doku.summary && <p className="rp-hero-summary">{doku.summary}</p>}
@@ -180,6 +181,7 @@ export const DokuReaderView: React.FC<DokuReaderViewProps> = ({
               {savedSection !== null ? `Weiterlesen · Kapitel ${savedSection + 1}` : 'Check starten'}
               <ChevronDown className="h-4 w-4" aria-hidden="true" />
             </button>
+            </div>
           </motion.div>
         </section>
 

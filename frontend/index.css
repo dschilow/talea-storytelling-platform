@@ -4,6 +4,8 @@
 
 @import "./styles/brand-tokens.css";
 
+@import "./styles/halbleinen.css";
+
 /* Cover the game's private screen while Android's notification shade is open. */
 html[data-talea-platform='android'].talea-native-paused .alibi-stage::after {
   content: 'Spiel pausiert';

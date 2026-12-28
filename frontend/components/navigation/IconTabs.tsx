@@ -23,6 +23,8 @@ interface IconTabsProps<T extends string> {
   /** Id of the panel a tab controls. */
   panelId: (id: T) => string;
   className?: string;
+  /** `index` draws book tabs standing on the page, for use inside an AreaHeader. */
+  variant?: 'segmented' | 'index';
 }
 
 export const iconTabId = (idBase: string, id: string) => `${idBase}-tab-${id}`;
@@ -32,7 +34,7 @@ export const iconTabId = (idBase: string, id: string) => `${idBase}-tab-${id}`;
  * who cannot read yet recognises "Hörwelt" by its headphones. The label stays
  * underneath for everyone else and names the tab for screen readers.
  */
-export function IconTabs<T extends string>({ items, value, onChange, label, idBase, panelId, className }: IconTabsProps<T>) {
+export function IconTabs<T extends string>({ items, value, onChange, label, idBase, panelId, className, variant = 'segmented' }: IconTabsProps<T>) {
   const reduceMotion = useReducedMotion();
   const highlightId = `icon-tabs-${useId()}`;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -50,6 +52,47 @@ export function IconTabs<T extends string>({ items, value, onChange, label, idBa
     onChange(items[next].id);
     tabRefs.current[next]?.focus();
   };
+
+  if (variant === 'index') {
+    return (
+      <div role="tablist" aria-label={label} className={cn('ah-tabs', className)}>
+        {items.map((item, index) => {
+          const active = item.id === value;
+          return (
+            <button
+              key={item.id}
+              ref={(node) => { tabRefs.current[index] = node; }}
+              type="button"
+              role="tab"
+              id={iconTabId(idBase, item.id)}
+              aria-selected={active}
+              aria-controls={panelId(item.id)}
+              tabIndex={active ? 0 : -1}
+              onClick={() => onChange(item.id)}
+              onKeyDown={(event) => handleKeyDown(event, index)}
+              className="ah-tab"
+            >
+              {active ? (
+                <motion.span
+                  layoutId={highlightId}
+                  aria-hidden="true"
+                  className="ah-tab-sheet"
+                  transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }}
+                />
+              ) : null}
+              <span className={cn('flex', active && 'ni-live')}>
+                <NavIcon name={item.icon} active={active} className="h-6 w-6" />
+              </span>
+              <span className="flex max-w-full items-baseline gap-1.5">
+                <span className="truncate">{item.label}</span>
+                {item.count !== undefined ? <span className="shrink-0 text-[12px] font-medium tabular-nums opacity-75">{item.count}</span> : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div

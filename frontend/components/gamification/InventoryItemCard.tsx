@@ -70,7 +70,7 @@ const InventoryItemCard: React.FC<InventoryItemCardProps> = ({ item, onClick }) 
           </div>
         )}
 
-        <div className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ borderColor: 'rgba(255,255,255,0.35)', background: 'rgba(10,16,24,0.4)', color: '#f4f7fb' }}>
+        <div className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[14px] font-semibold" style={{ borderColor: 'rgba(255,255,255,0.35)', background: 'rgba(10,16,24,0.4)', color: '#f4f7fb' }}>
           <TypeIcon className="h-3 w-3" />
           {typeMeta.label}
         </div>

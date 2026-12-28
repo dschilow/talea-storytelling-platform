@@ -44,7 +44,7 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({ collectible, s
     <article
       className={cn(
         // Small cards are a fixed playing-card shape (lead field only); larger ones grow with their fields so nothing is cut off.
-        "relative flex flex-col overflow-hidden rounded-[18px] shadow-[0_10px_30px_-12px_rgba(40,20,10,0.45),0_2px_6px_rgba(40,20,10,0.12)] ring-1 ring-black/5",
+        "relative flex flex-col overflow-hidden rounded-[14px] shadow-[0_10px_30px_-12px_rgba(40,20,10,0.45),0_2px_6px_rgba(40,20,10,0.12)] ring-1 ring-black/5",
         compact ? "aspect-[5/7]" : "min-h-[22rem]",
         theme.paper,
         theme.ink,
@@ -54,7 +54,7 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({ collectible, s
       aria-label={collectible.title}
     >
       <header className={cn("flex items-center justify-between px-3 py-2", theme.band, theme.bandText)}>
-        <span className={cn("font-bold uppercase tracking-[0.08em]", compact ? "text-[10px]" : "text-[11px]")}>{collectible.title}</span>
+        <span className={cn("leading-tight", compact ? "text-[13px]" : "text-[15px]")} style={{ fontFamily: taleaDisplayFont }}>{collectible.title}</span>
       </header>
       <div className={cn("relative mx-3 mt-3 shrink-0 overflow-hidden rounded-xl bg-white", compact ? "h-[38%]" : size === "lg" ? "h-44" : "h-36")}>
         {collectible.imageUrl ? (
@@ -64,8 +64,8 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({ collectible, s
       <div className={cn("flex min-h-0 flex-1 flex-col gap-1.5 px-3.5 pb-3 pt-2.5", compact && "gap-1 px-2.5")}>
         {lead ? (
           <div>
-            <p className={cn("font-semibold uppercase tracking-[0.06em]", theme.label, compact ? "text-[9px]" : "text-[10px]")}>{lead.label}</p>
-            <p className={cn("font-semibold leading-snug", compact ? "line-clamp-2 text-[12px]" : "text-[15px]")} style={{ fontFamily: taleaDisplayFont }}>
+            <p className={cn("font-semibold", theme.label, compact ? "text-[11px]" : "text-[13px]")}>{lead.label}</p>
+            <p className={cn("leading-snug", compact ? "line-clamp-2 text-[12.5px]" : "text-[17px]")} style={{ fontFamily: taleaDisplayFont }}>
               {lead.value}
             </p>
           </div>
@@ -73,8 +73,8 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({ collectible, s
         {!compact
           ? rest.map((field) => (
               <div key={field.label} className={cn("border-t pt-1.5", theme.rule)}>
-                <p className={cn("text-[10px] font-semibold uppercase tracking-[0.06em]", theme.label)}>{field.label}</p>
-                <p className={cn("leading-snug", size === "lg" ? "text-[13px]" : "text-[12px]")}>{field.value}</p>
+                <p className={cn("text-[13px] font-semibold", theme.label)}>{field.label}</p>
+                <p className={cn("leading-snug", size === "lg" ? "text-[14.5px]" : "text-[13px]")}>{field.value}</p>
               </div>
             ))
           : null}
@@ -89,7 +89,7 @@ export const CollectibleCardBack: React.FC<{ type: string; label: string; size?:
   return (
     <div
       className={cn(
-        "flex aspect-[5/7] flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed opacity-80",
+        "flex aspect-[5/7] flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed opacity-80",
         theme.rule,
         size === "sm" ? "w-40" : "w-60",
         className,

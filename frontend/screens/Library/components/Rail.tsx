@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Clock3, Headphones, Lock } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import RevealImage from "@/components/common/RevealImage";
 import { taleaDisplayFont } from "@/components/talea/TaleaPastelPrimitives";
 import { episodeLabel, formatRelease, type LibraryEpisodeCard } from "../libraryShared";
+import { EpisodeVolume } from "./EpisodeVolume";
 
 /** A horizontal shelf like a streaming row: swipe on phones, arrow buttons on wider screens. */
 export const Rail: React.FC<{
@@ -17,8 +17,10 @@ export const Rail: React.FC<{
   titleAs?: "h2" | "h3";
   /** Opens the row at this tile (e.g. the first unread episode) instead of at the first one. */
   startIndex?: number;
+  /** Stands the tiles (books) on a shelf board. */
+  board?: boolean;
   children: React.ReactNode;
-}> = ({ title, subtitle, actionLabel, onAction, leading, titleAs: Title = "h2", startIndex = 0, children }) => {
+}> = ({ title, subtitle, actionLabel, onAction, leading, titleAs: Title = "h2", startIndex = 0, board, children }) => {
   const scroller = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -68,7 +70,7 @@ export const Rail: React.FC<{
         <div className="flex min-w-0 items-center gap-3">
           {leading}
           <div className="min-w-0">
-            <Title className="line-clamp-2 text-[1.25rem] font-bold leading-tight text-[var(--talea-text-primary)] [text-wrap:balance] md:text-[1.4rem]" style={{ fontFamily: taleaDisplayFont }}>
+            <Title className="line-clamp-2 text-[1.45rem] leading-[1.12] tracking-[-0.012em] text-[var(--talea-text-primary)] [text-wrap:balance] md:text-[1.75rem]" style={{ fontFamily: taleaDisplayFont }}>
               {title}
             </Title>
             {leading && subtitle ? <p className="mt-0.5 text-[14px] text-[var(--talea-text-secondary)]">{subtitle}</p> : null}
@@ -110,78 +112,56 @@ export const Rail: React.FC<{
       <div
         ref={scroller}
         onScroll={update}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] md:-mx-6 md:scroll-px-6 md:px-6 md:gap-4 lg:mx-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "-mx-4 flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] md:-mx-6 md:scroll-px-6 md:px-6 [&::-webkit-scrollbar]:hidden",
+          board ? "relative z-[1] items-end gap-6 pt-7 sm:gap-8 lg:-mx-8 lg:scroll-px-8 lg:px-8" : "-mt-2 gap-6 pb-4 pt-3 md:gap-8 lg:-mx-3 lg:scroll-px-3 lg:px-3",
+        )}
       >
         {children}
       </div>
+      {board ? <div aria-hidden className="talea-board -mx-1 -mt-px" /> : null}
     </section>
   );
 };
 
-/** One episode as a landscape tile: picture first, title under it, state in the picture's corners. */
+/** One episode in a row: the volume, its title under it, and one line that says where the child is. */
 export const EpisodeTile: React.FC<{
   card: LibraryEpisodeCard;
+  seriesSlug: string;
   seriesTitle?: string;
-  onOpen: () => void;
+  onOpen: (source: HTMLElement) => void;
   wide?: boolean;
-}> = ({ card, seriesTitle, onOpen, wide }) => {
+}> = ({ card, seriesSlug, seriesTitle, onOpen, wide }) => {
   const upcoming = !card.available && !card.locked;
-  const progressPct = card.progress === "finished" ? 100 : card.progress === "started" ? Math.max(12, Math.round(((card.chapterIndex + 0.5) / 3) * 100)) : 0;
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       disabled={upcoming}
-      className={cn(
-        "group shrink-0 snap-start text-left focus-visible:outline-none",
-        wide ? "w-[78vw] max-w-[22rem] sm:w-[22rem]" : "w-[64vw] max-w-[17.5rem] sm:w-[17.5rem]",
-      )}
+      className={cn("ep-hit shrink-0 self-start snap-start text-left", wide ? "w-[74vw] max-w-[22rem] sm:w-[22rem]" : "w-[62vw] max-w-[17rem] sm:w-[17rem]")}
       aria-label={`${episodeLabel(card)}: ${card.title}${card.locked ? " (mit Abo)" : upcoming ? ` (erscheint ${formatRelease(card.publishAt)})` : ""}`}
     >
-      <div className="relative aspect-[3/2] overflow-hidden rounded-[16px] bg-[var(--talea-surface-inset)] ring-1 ring-black/5 transition-transform duration-300 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[var(--primary)]">
-        {card.coverImageUrl ? (
-          <RevealImage
-            src={card.coverImageUrl}
-            alt=""
-            loading="lazy"
-            className={cn("h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]", (card.locked || upcoming) && "opacity-55 saturate-50")}
-          />
-        ) : null}
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-          {episodeLabel(card)}
-        </span>
-        {card.isNew ? (
-          <span className="absolute right-2.5 top-2.5 rounded-full bg-[var(--primary)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Neu</span>
-        ) : null}
-        {card.locked ? (
-          <span className="absolute inset-0 flex items-center justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-semibold text-white">
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Mit Abo
-            </span>
-          </span>
-        ) : upcoming ? (
-          <span className="absolute inset-x-2.5 bottom-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-semibold text-white">
-            <Clock3 className="h-3.5 w-3.5" aria-hidden="true" /> {formatRelease(card.publishAt)}
-          </span>
-        ) : null}
-        {card.hasAudio && !card.locked && !upcoming ? (
-          <span className="absolute bottom-3 right-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-            <Headphones className="h-3.5 w-3.5" aria-hidden="true" /> Hörspiel
-          </span>
-        ) : null}
-        {progressPct > 0 ? (
-          <span className="absolute inset-x-0 bottom-0 h-1.5 bg-black/30" aria-hidden="true">
-            <span className="block h-full bg-[var(--primary)]" style={{ width: `${progressPct}%` }} />
-          </span>
-        ) : null}
-      </div>
-      <div className="mt-2 px-0.5">
-        {seriesTitle ? <p className="truncate text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--talea-text-tertiary)]">{seriesTitle}</p> : null}
-        <p className="truncate text-[15px] font-semibold text-[var(--talea-text-primary)]">{card.title}</p>
-        <p className="text-[13px] text-[var(--talea-text-secondary)]">
-          {card.progress === "finished" ? "Gelesen" : card.progress === "started" ? `Weiter bei Kapitel ${card.chapterIndex + 1}` : `${card.readingMinutes || "~10"} Min. Lesezeit`}
-        </p>
-      </div>
+      <EpisodeVolume card={card} seriesSlug={seriesSlug} />
+      <span className="mt-6 block">
+        <span className="ep-title line-clamp-2">{card.title}</span>
+        <EpisodeMeta card={card} seriesTitle={seriesTitle} />
+      </span>
     </button>
   );
 };
+
+export const EpisodeMeta: React.FC<{ card: LibraryEpisodeCard; seriesTitle?: string }> = ({ card, seriesTitle }) => (
+  <span className="ep-meta mt-1 flex flex-wrap items-center gap-x-1.5">
+    <span>{seriesTitle ?? episodeLabel(card)}</span>
+    <span aria-hidden="true">·</span>
+    {card.progress === "finished" ? (
+      <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" /> Gelesen</span>
+    ) : card.progress === "started" ? (
+      <span>Weiter bei Kapitel {card.chapterIndex + 1}</span>
+    ) : !card.available && !card.locked ? (
+      <span>noch eingepackt</span>
+    ) : (
+      <span>{card.readingMinutes || "~10"} Min.</span>
+    )}
+  </span>
+);

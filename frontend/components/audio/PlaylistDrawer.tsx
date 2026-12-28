@@ -49,7 +49,7 @@ const getStatusIcon = (
   if (state === 'error') return <AlertCircle size={size} className="text-red-500" />;
   if (state === 'converting') return <Loader2 size={size} className="animate-spin text-[var(--primary)]" />;
   return (
-    <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--talea-text-tertiary)]">
+    <span className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">
       Mix
     </span>
   );
@@ -543,7 +543,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({ variant }) => {
       >
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--talea-text-secondary)]">
+            <p className="text-[14px] font-semibold text-[var(--talea-text-secondary)]">
               Playlist
             </p>
             <h3
@@ -590,7 +590,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({ variant }) => {
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--talea-text-tertiary)]">
+              <p className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">
                 Jetzt dran
               </p>
               <p className="mt-2 line-clamp-2 text-sm font-semibold text-[var(--talea-text-primary)]">

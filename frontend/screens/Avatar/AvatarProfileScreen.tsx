@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   LoaderCircle,
@@ -8,7 +7,6 @@ import {
   RotateCcw,
   Share2,
   ShieldCheck,
-  Sparkles,
   User,
 } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -21,7 +19,9 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useBackend } from '../../hooks/useBackend';
 import { useOptionalChildProfiles } from '../../contexts/ChildProfilesContext';
 import type { Avatar, AvatarMemory, AvatarProgression } from '../../types/avatar';
-import { NavIcon, type NavIconName } from '@/components/navigation/NavIcon';
+import { useClothBand, clothIconButtonClass } from '@/components/book/AreaHeader';
+import { IconTabs, iconTabId, type IconTabItem } from '@/components/navigation/IconTabs';
+import { cn } from '@/lib/utils';
 
 type ProfileTab = 'growth' | 'diary' | 'treasure';
 
@@ -96,7 +96,6 @@ const AvatarProfileScreen: React.FC = () => {
   const activeProfileId = childProfiles?.activeProfileId || undefined;
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
-  const reduceMotion = useReducedMotion();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [avatar, setAvatar] = useState<Avatar | null>(null);
@@ -238,7 +237,7 @@ const AvatarProfileScreen: React.FC = () => {
     ? `Kind-Avatar von ${profileName}`
     : isProfileCopy
       ? `Eigene Profilkopie für ${profileName}`
-      : `Begleiter in ${profileName}s Geschichten`;
+      : /[sßxz]$/i.test(profileName) ? `Begleiter in den Geschichten von ${profileName}` : `Begleiter in ${profileName}s Geschichten`;
   const publicDescription = !isInternalVisualDescription(avatar?.description) ? avatar?.description : null;
 
   const narrativeProfile = avatar?.narrativeProfile;
@@ -301,289 +300,150 @@ const AvatarProfileScreen: React.FC = () => {
     );
   }
 
+  const tabs: IconTabItem<ProfileTab>[] = [
+    { id: 'growth', label: 'Entwicklung', icon: 'growth' },
+    { id: 'diary', label: 'Tagebuch', icon: 'diary', count: memories.length || undefined },
+    { id: 'treasure', label: 'Schatzkammer', icon: 'treasure', count: inventoryCount || undefined },
+  ];
+  const stats: Array<[string, number]> = [
+    ['Geschichten', progression?.stats?.storiesRead || 0],
+    ['Dokus', progression?.stats?.dokusRead || 0],
+    ['Schätze', inventoryCount],
+    ['Reisestufe', progression?.overallLevel || 1],
+  ];
+  const drawn = avatar.creationType !== 'photo-upload';
+
   return (
-    <div className="min-h-screen overflow-x-hidden pb-24" style={{ background: pageBackground }}>
-      <div className="mx-auto w-full max-w-6xl space-y-4 px-3 py-3 sm:px-5 sm:py-5">
-        <header className="sticky top-2 z-30 flex items-center justify-between gap-3 rounded-2xl border px-2.5 py-2 backdrop-blur-xl" style={{ ...panel, background: 'color-mix(in srgb, var(--talea-surface-primary) 88%, transparent)' }}>
+    <div className="min-h-screen overflow-x-clip pb-24">
+      <ProfileCloth>
+        <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate('/avatar')}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-            style={{ borderColor: 'var(--talea-border-soft)', color: 'var(--talea-text-tertiary)' }}
-            aria-label="Zur&uuml;ck zur Avatar-Auswahl"
+            className="-ml-2 inline-flex h-11 items-center gap-2 rounded-2xl px-2 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-[var(--on-cloth)]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            Alle Avatare
           </button>
-          <p className="min-w-0 truncate text-sm font-semibold" style={{ color: 'var(--talea-text-secondary)' }}>Avatar-Profil</p>
-          {canManage ? (
-            <button
-              type="button"
-              onClick={() => navigate(`/avatar/edit/${avatar.id}`)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-              style={{ borderColor: 'var(--talea-border-soft)', color: 'var(--talea-text-tertiary)' }}
-            >
-              <PencilLine className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Bearbeiten</span>
-            </button>
-          ) : (
-            <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold" style={{ borderColor: 'var(--talea-border-light)', color: 'var(--talea-text-tertiary)' }}>
-              <Lock className="h-3.5 w-3.5" />
-              Nur lesen
-            </span>
-          )}
-        </header>
+        </div>
 
-        <motion.section
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="overflow-hidden rounded-[32px] border shadow-[var(--talea-shadow-medium)]"
-          style={panel}
-        >
-          <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-[auto_1fr_auto] md:items-center">
-            <div className="mx-auto md:mx-0">
-              <div className="h-32 w-32 overflow-hidden rounded-[30px] border-4 shadow-[var(--talea-shadow-medium)]" style={{ borderColor: 'var(--talea-surface-inset)' }}>
-                {avatar.imageUrl ? (
-                  <img src={avatar.imageUrl} alt={avatar.name} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full items-center justify-center" style={{ background: 'var(--talea-surface-inset)', color: 'var(--talea-text-tertiary)' }}>
-                    <User className="h-10 w-10" />
-                  </div>
-                )}
-              </div>
+        <div className="who">
+          <div className="who-copy">
+            <p className="text-[14.5px] font-semibold leading-snug">{roleLabel}</p>
+            <div className="flex items-center gap-3">
+              <h1 className="who-name talea-hand talea-write min-w-0 break-words" style={{ fontSize: avatar.name.length > 14 ? 'clamp(1.6rem, 1rem + 2.6vw, 3.2rem)' : avatar.name.length > 8 ? 'clamp(1.9rem, 1.1rem + 3.4vw, 4rem)' : 'clamp(2.5rem, 1.5rem + 4.4vw, 5.4rem)' }}>
+                {avatar.name}
+              </h1>
+              {canManage ? (
+                <button type="button" onClick={() => navigate(`/avatar/edit/${avatar.id}`)} className={cn(clothIconButtonClass, 'shrink-0')} aria-label={`${avatar.name} bearbeiten`}>
+                  <PencilLine className="h-5 w-5" aria-hidden="true" />
+                </button>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-[14px] font-semibold"><Lock className="h-4 w-4" aria-hidden="true" /> Nur ansehen</span>
+              )}
             </div>
-
-            <div className="min-w-0 text-center md:text-left">
-              <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--primary)' }}>
-                {progression?.headline ? progression.headline.replaceAll('ae', '\u00e4').replaceAll('oe', '\u00f6').replaceAll('ue', '\u00fc') : 'Auf Entdeckungsreise'}
-              </p>
-              <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl" style={{ color: 'var(--talea-text-primary)' }}>{avatar.name}</h1>
-              <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold" style={{ borderColor: 'var(--talea-border-accent)', background: 'var(--talea-accent-terracotta-soft)', color: 'var(--primary)' }}>
-                {isChildAvatar ? <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> : isProfileCopy ? <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> : <User className="h-3.5 w-3.5" aria-hidden="true" />}
-                {roleLabel}
-              </span>
-              <p className="mx-auto mt-2 max-w-2xl break-words text-sm leading-relaxed [overflow-wrap:anywhere] md:mx-0" style={{ color: 'var(--talea-text-tertiary)' }}>
-                {publicDescription || (isChildAvatar
-                  ? `${avatar.name} ist der persönliche Kind-Avatar dieses Profils. Er erlebt Geschichten mit und entwickelt dabei seine eigene Reise.`
-                  : 'Jedes abgeschlossene Abenteuer hinterlässt Erinnerungen, stärkt Fähigkeiten und kann neue Schätze bringen.')}
-              </p>
-              {!canManage && avatar.sharedBy ? (
-                <p className="mt-2 text-xs font-semibold" style={{ color: 'var(--talea-text-tertiary)' }}>
-                  Geteilt von {avatar.sharedBy.name || avatar.sharedBy.email || 'einer vertrauten Person'}
-                </p>
-              ) : null}
-            </div>
-
-            <dl className="grid grid-cols-3 gap-2 md:w-64">
-              <HeroStat icon="stories" label="Storys" value={progression?.stats?.storiesRead || 0} isDark={isDark} />
-              <HeroStat icon="dokus" label="Dokus" value={progression?.stats?.dokusRead || 0} isDark={isDark} />
-              <HeroStat icon="treasure" label="Sch&auml;tze" value={inventoryCount} isDark={isDark} />
+            <p className="who-text mt-1 max-w-xl break-words text-[17px] leading-relaxed [overflow-wrap:anywhere]">
+              {publicDescription || (isChildAvatar
+                ? `${avatar.name} erlebt eure Geschichten mit und lernt dabei Stück für Stück dazu.`
+                : 'Jedes Abenteuer hinterlässt Erinnerungen, macht stärker und bringt manchmal einen Schatz mit.')}
+            </p>
+            {!canManage && avatar.sharedBy ? (
+              <p className="mt-2 text-[14px] font-semibold">Geteilt von {avatar.sharedBy.name || avatar.sharedBy.email || 'einer vertrauten Person'}</p>
+            ) : null}
+            <dl className="who-stats mt-5 sm:mt-6">
+              {stats.map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
             </dl>
           </div>
-        </motion.section>
-
-        {hasNarrativeProfile ? (
-          <section
-            className="rounded-[28px] border p-4 shadow-[var(--talea-shadow-soft)] sm:p-5"
-            style={panel}
-            aria-labelledby="avatar-character-profile"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.15em]" style={{ color: 'var(--primary)' }}>
-                  Charakterprofil
-                </p>
-                <h2 id="avatar-character-profile" className="mt-1 text-xl font-semibold" style={{ color: 'var(--talea-text-secondary)' }}>
-                  Was {avatar.name} unverwechselbar macht
-                </h2>
-              </div>
-              {narrativeProfile?.dominantPersonality ? (
-                <span className="max-w-full break-words rounded-full border px-3 py-1.5 text-sm font-semibold capitalize [overflow-wrap:anywhere]" style={{ borderColor: 'var(--talea-border-accent)', background: 'var(--talea-accent-terracotta-soft)', color: 'var(--primary)' }}>
-                  Pers&ouml;nlichkeit: {narrativeProfile.dominantPersonality}
-                </span>
-              ) : null}
-            </div>
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {narrativeProfile?.quirk ? (
-                <div className="rounded-2xl border p-3.5" style={{ borderColor: 'var(--talea-border-light)', background: 'var(--talea-surface-inset)' }}>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.13em]" style={{ color: 'var(--talea-text-tertiary)' }}>Besonderheit</p>
-                  <p className="mt-1.5 break-words text-sm leading-relaxed [overflow-wrap:anywhere]" style={{ color: 'var(--talea-text-tertiary)' }}>{narrativeProfile.quirk}</p>
-                </div>
-              ) : null}
-              {narrativeProfile?.backstory ? (
-                <div className="rounded-2xl border p-3.5" style={{ borderColor: 'var(--talea-border-light)', background: 'var(--talea-surface-inset)' }}>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.13em]" style={{ color: 'var(--talea-text-tertiary)' }}>Vorgeschichte</p>
-                  <p className="mt-1.5 break-words text-sm leading-relaxed [overflow-wrap:anywhere]" style={{ color: 'var(--talea-text-tertiary)' }}>{narrativeProfile.backstory}</p>
-                </div>
-              ) : null}
-            </div>
-
-            {narrativeProfile?.traits?.length ? (
-              <div className="mt-3 flex flex-wrap gap-2" aria-label="Charaktereigenschaften">
-                {narrativeProfile.traits.map((trait) => (
-                  <span key={trait} className="max-w-full break-words rounded-full border px-2.5 py-1 text-xs font-semibold capitalize [overflow-wrap:anywhere]" style={{ borderColor: 'var(--talea-border-soft)', color: 'var(--talea-text-tertiary)' }}>
-                    {trait}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-
-            {narrativeProfile?.catchphrase ? (
-              <blockquote className="mt-4 break-words rounded-2xl border-l-4 px-4 py-3 text-sm italic leading-relaxed [overflow-wrap:anywhere]" style={{ borderColor: 'var(--primary)', background: 'var(--talea-accent-terracotta-soft)', color: 'var(--talea-text-tertiary)' }}>
-                &bdquo;{narrativeProfile.catchphrase}&ldquo;
-              </blockquote>
-            ) : null}
-          </section>
-        ) : null}
-        {canManage && !isChildAvatar ? (
-          <details className="group rounded-2xl border" style={panel}>
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">
-              <span className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--talea-text-tertiary)' }}>
-                <Share2 className="h-4 w-4" />
-                Kopien und Freigaben
-              </span>
-              <span className="text-xs" style={{ color: 'var(--talea-text-tertiary)' }}>{avatar.sharedWithCount || 0} externe Freigaben</span>
-            </summary>
-            <div className="border-t p-3" style={{ borderColor: 'var(--talea-border-light)' }}>
-              <AvatarSharePanel
-                avatarId={avatar.id}
-                avatarName={avatar.name}
-                avatarProfileId={avatar.profileId}
-                isDark={isDark}
-                canManage
-              />
-            </div>
-          </details>
-        ) : canManage && isChildAvatar ? (
-          <div className="flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-3" style={panel}>
-            <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: 'var(--primary)' }} aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold" style={{ color: 'var(--talea-text-secondary)' }}>Privater Kind-Avatar</p>
-              <p className="text-xs leading-relaxed" style={{ color: 'var(--talea-text-tertiary)' }}>Dieser Avatar bleibt bei {profileName}. Familienfiguren kannst du stattdessen als unabhängige Profilkopie übernehmen.</p>
-            </div>
+          <div className="who-figure">
+            {avatar.imageUrl ? <img src={avatar.imageUrl} alt={avatar.name} className={drawn ? undefined : 'who-photo'} /> : <User className="mx-auto h-1/2 w-1/2" strokeWidth={1.1} aria-hidden="true" />}
           </div>
-        ) : null}
+        </div>
 
-        <nav className="rounded-[24px] border p-1.5" style={panel} aria-label="Avatar-Profil Bereiche">
-          <div className="grid grid-cols-3 gap-1.5" role="tablist">
-            <ProfileTabButton
-              active={activeTab === 'growth'}
-              icon="growth"
-              label="Entwicklung"
-              onClick={() => selectTab('growth')}
-              isDark={isDark}
-              controls="avatar-growth-panel"
-            />
-            <ProfileTabButton
-              active={activeTab === 'diary'}
-              icon="diary"
-              label="Tagebuch"
-              badge={memories.length}
-              onClick={() => selectTab('diary')}
-              isDark={isDark}
-              controls="avatar-diary-panel"
-            />
-            <ProfileTabButton
-              active={activeTab === 'treasure'}
-              icon="treasure"
-              label="Schatzkammer"
-              badge={inventoryCount}
-              onClick={() => selectTab('treasure')}
-              isDark={isDark}
-              controls="avatar-treasure-panel"
-            />
-          </div>
-        </nav>
+        <IconTabs items={tabs} value={activeTab} onChange={selectTab} label="Bereiche des Avatar-Profils" idBase="avatar" panelId={(id) => `avatar-${id}-panel`} variant="index" />
+      </ProfileCloth>
 
-        <main>
+      <div className="mx-auto w-full max-w-[1280px] space-y-14 px-4 pt-9 md:px-6 sm:space-y-20 sm:pt-12 lg:px-8">
+        <main id={`avatar-${activeTab}-panel`} role="tabpanel" aria-labelledby={iconTabId('avatar', activeTab)}>
           {activeTab === 'growth' ? (
-            <div id="avatar-growth-panel" role="tabpanel" aria-label="Entwicklung">
-              <AvatarGrowthDashboard avatarName={avatar.name} traits={traits} progression={progression} memories={memories} />
-            </div>
-          ) : null}
-
-          {activeTab === 'diary' ? (
-            <div id="avatar-diary-panel" role="tabpanel" aria-label="Tagebuch">
-              <AvatarDiary
-                avatarName={avatar.name}
-                memories={memories}
-                loading={memoriesLoading}
-                error={memoriesError}
-                deletingId={deletingMemoryId}
-                canDelete={canManage}
-                onDelete={deleteMemory}
-                onRetry={loadMemories}
-              />
-            </div>
-          ) : null}
-
-          {activeTab === 'treasure' ? (
-            <div id="avatar-treasure-panel" role="tabpanel" aria-label="Schatzkammer">
-              <TreasureMuseum avatarId={avatar.id} avatarName={avatar.name} />
-            </div>
-          ) : null}
+            <AvatarGrowthDashboard avatarName={avatar.name} traits={traits} progression={progression} memories={memories} />
+          ) : activeTab === 'diary' ? (
+            <AvatarDiary
+              avatarName={avatar.name}
+              memories={memories}
+              loading={memoriesLoading}
+              error={memoriesError}
+              deletingId={deletingMemoryId}
+              canDelete={canManage}
+              onDelete={deleteMemory}
+              onRetry={loadMemories}
+            />
+          ) : (
+            <TreasureMuseum avatarId={avatar.id} avatarName={avatar.name} />
+          )}
         </main>
 
-        <p className="flex items-center justify-center gap-2 px-3 pt-2 text-center text-xs" style={{ color: 'var(--talea-text-tertiary)' }}>
-          <Sparkles className="h-3.5 w-3.5" />
-          Fortschritt entsteht automatisch beim Abschlie&szlig;en von Geschichten und Dokus.
-        </p>
+        {activeTab === 'growth' && hasNarrativeProfile ? (
+          <section aria-labelledby="avatar-character-profile">
+            <h2 id="avatar-character-profile" className="growth-title">Typisch {avatar.name}</h2>
+            {narrativeProfile?.catchphrase ? (
+              <blockquote className="mt-5 max-w-3xl break-words text-[clamp(1.3rem,1.1rem+1vw,1.9rem)] leading-snug text-[var(--primary)] [font-family:var(--talea-font-display)] [overflow-wrap:anywhere]">
+                „{narrativeProfile.catchphrase}“
+              </blockquote>
+            ) : null}
+            <dl className="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
+              {([
+                ['Vor allem', narrativeProfile?.dominantPersonality],
+                ['Und auch', narrativeProfile?.traits?.join(', ')],
+                ['Besonderheit', narrativeProfile?.quirk],
+                ['Vorgeschichte', narrativeProfile?.backstory],
+              ] as const).filter(([, value]) => value).map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-[14.5px] font-bold text-[var(--talea-text-primary)]">{label}</dt>
+                  <dd className="mt-1 max-w-[34rem] break-words text-[16px] leading-relaxed text-[var(--talea-text-secondary)] [overflow-wrap:anywhere]">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
+
+        {activeTab === 'growth' && canManage && !isChildAvatar ? (
+          <details className="group rounded-2xl" style={{ background: 'var(--talea-surface-inset)' }}>
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">
+              <span className="inline-flex items-center gap-2.5 text-[15px] font-semibold text-[var(--talea-text-primary)]">
+                <Share2 className="h-5 w-5" aria-hidden="true" />
+                Kopien und Freigaben
+              </span>
+              <span className="text-[14px] text-[var(--talea-text-secondary)]">{avatar.sharedWithCount || 0} {avatar.sharedWithCount === 1 ? 'externe Freigabe' : 'externe Freigaben'}</span>
+            </summary>
+            <div className="p-4 pt-1">
+              <AvatarSharePanel avatarId={avatar.id} avatarName={avatar.name} avatarProfileId={avatar.profileId} isDark={isDark} canManage />
+            </div>
+          </details>
+        ) : activeTab === 'growth' && canManage && isChildAvatar ? (
+          <p className="flex max-w-2xl items-start gap-3 text-[15px] leading-relaxed text-[var(--talea-text-secondary)]">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+            Dieser Avatar ist privat und bleibt bei {profileName}. Familienfiguren könnt ihr als eigene Kopie in ein anderes Profil übernehmen.
+          </p>
+        ) : null}
       </div>
     </div>
   );
 };
 
-const HeroStat: React.FC<{ icon: NavIconName; label: string; value: number; isDark: boolean }> = ({ icon, label, value, isDark }) => (
-  <div className="rounded-2xl border px-2 py-3 text-center" style={{ borderColor: 'var(--talea-border-soft)', background: 'var(--talea-surface-inset)' }}>
-    <dd className="flex items-center justify-center gap-1.5 text-xl font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
-      <span className="flex" style={{ color: 'var(--primary)' }}>
-        <NavIcon name={icon} active className="h-5 w-5" />
-      </span>
-      {value}
-    </dd>
-    <dt className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color: 'var(--talea-text-tertiary)' }}>{label}</dt>
-  </div>
-);
-
-const ProfileTabButton: React.FC<{
-  active: boolean;
-  icon: NavIconName;
-  label: string;
-  badge?: number;
-  onClick: () => void;
-  isDark: boolean;
-  controls: string;
-}> = ({ active, icon, label, badge, onClick, isDark, controls }) => (
-  <button
-    type="button"
-    role="tab"
-    aria-selected={active}
-    aria-controls={controls}
-    onClick={onClick}
-    className="relative flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-1 rounded-[18px] px-1.5 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] sm:text-sm"
-    style={{
-      background: active ? 'var(--talea-accent-terracotta-soft)' : 'transparent',
-      color: active ? 'var(--primary)' : 'var(--talea-text-tertiary)',
-    }}
-  >
-    {/* The picture names the tab for children who cannot read yet; the count rides on it like an app badge. */}
-    <span className="relative flex">
-      <NavIcon name={icon} active={active} className="h-[26px] w-[26px]" />
-      {typeof badge === 'number' && badge > 0 ? (
-        <span
-          className="absolute -right-3 -top-1.5 min-w-[1.15rem] rounded-full px-1 py-px text-center text-[10px] font-bold leading-[1.1rem] tabular-nums"
-          style={{
-            background: active ? 'var(--talea-surface-primary)' : 'var(--talea-surface-inset)',
-            color: active ? 'var(--primary)' : 'var(--talea-text-tertiary)',
-          }}
-        >
-          {badge > 99 ? '99+' : badge}
-        </span>
-      ) : null}
-    </span>
-    <span className="max-w-full truncate">{label}</span>
-  </button>
-);
+/** The avatars' cloth from edge to edge, behind the top bar like the header of an area. */
+const ProfileCloth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  useClothBand();
+  return (
+    <header className="ah" data-cloth="mustard">
+      <div className="ah-cloth" aria-hidden />
+      <div className="mx-auto w-full max-w-[1280px] px-4 text-[var(--on-cloth)] md:px-6 lg:px-8">{children}</div>
+    </header>
+  );
+};
 
 export default AvatarProfileScreen;

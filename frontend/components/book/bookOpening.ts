@@ -1,0 +1,122 @@
+import { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+/** The reader is ready when one of these exists; until then the paper stays up. */
+const READER_READY = '.rd-root, .rd-loading, [data-book-landing]';
+const EASE_OUT = 'cubic-bezier(0.22, 0.9, 0.24, 1)';
+const EASE_IN_OUT = 'cubic-bezier(0.6, 0.02, 0.2, 1)';
+
+let running = false;
+
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+async function untilReaderIsUp(limitMs: number) {
+  const started = performance.now();
+  while (performance.now() - started < limitMs) {
+    if (document.querySelector(READER_READY)) return;
+    await wait(40);
+  }
+}
+
+/**
+ * The tapped book leaves the shelf, opens, and its first page grows until it is
+ * the page the reader stands on. Anything without a book in it (a picture tile,
+ * the open book on the start page) grows a sheet of paper from its own place.
+ *
+ * Works on a clone of the DOM node with the Web Animations API, so React renders
+ * the next screen underneath without touching the running animation.
+ */
+export async function playBookOpening(source: HTMLElement | null, go: () => void): Promise<void> {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!source || running || reduced || typeof source.animate !== 'function') {
+    go();
+    return;
+  }
+  running = true;
+  const book = source.classList.contains('tb') ? source : source.querySelector<HTMLElement>('.tb');
+  const origin = (book ?? source.querySelector<HTMLElement>('[data-open-from]') ?? source).getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  const layer = document.createElement('div');
+  layer.setAttribute('aria-hidden', 'true');
+  layer.className = 'book-opening';
+  const paper = document.createElement('div');
+  paper.className = 'book-opening-paper';
+  const dim = document.createElement('div');
+  dim.className = 'book-opening-dim';
+  layer.append(dim, paper);
+  document.body.append(layer);
+
+  try {
+    if (book) {
+      const stage = document.createElement('div');
+      stage.className = 'book-opening-stage';
+      Object.assign(stage.style, { left: `${origin.left}px`, top: `${origin.top}px`, width: `${origin.width}px`, height: `${origin.height}px` });
+      const copy = book.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('img').forEach((img) => { img.style.animation = 'none'; });
+      copy.querySelectorAll<HTMLElement>('.tb-shadow, .tb-flag').forEach((node) => node.remove());
+      stage.append(copy);
+      layer.append(stage);
+      book.style.visibility = 'hidden';
+
+      const scale = Math.min((vh * 0.68) / origin.height, (vw * 0.62) / origin.width);
+      // Open, the book is two pages wide: it settles right of the middle so spine and centre meet.
+      const cx = vw / 2 + (origin.width * scale) / 2 - (origin.left + origin.width / 2);
+      const cy = vh / 2 - (origin.top + origin.height / 2);
+      const settled = `translate(${cx}px, ${cy}px) scale(${scale})`;
+      const fill = Math.max((vw * 2.3) / origin.width, (vh * 1.5) / origin.height);
+      const cxFull = vw / 2 - (origin.left + origin.width / 2);
+
+      dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+      copy.querySelector('.tb-cover')?.animate(
+        [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-172deg)' }],
+        { duration: 640, delay: 170, easing: EASE_IN_OUT, fill: 'both' },
+      );
+      stage.animate(
+        [
+          { transform: 'none', easing: EASE_OUT },
+          { transform: settled, offset: 0.5, easing: 'cubic-bezier(0.7, 0, 0.6, 1)' },
+          { transform: `translate(${cxFull}px, ${cy}px) scale(${fill})` },
+        ],
+        { duration: 1060, fill: 'forwards' },
+      );
+      paper.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: 700, easing: 'ease-in', fill: 'both' });
+      await wait(900);
+    } else {
+      const inset = `inset(${origin.top}px ${vw - origin.right}px ${vh - origin.bottom}px ${origin.left}px round 10px)`;
+      paper.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'both' });
+      paper.animate([{ clipPath: inset }, { clipPath: 'inset(0 0 0 0 round 0px)' }], { duration: 560, easing: EASE_IN_OUT, fill: 'both' });
+      await wait(540);
+    }
+    go();
+    await wait(60);
+    await untilReaderIsUp(1600);
+    await wait(60);
+    await layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).finished;
+  } finally {
+    if (book) book.style.visibility = '';
+    layer.remove();
+    running = false;
+  }
+}
+
+/** Opens a reader path from the element that was tapped. */
+export function useOpenBook() {
+  const navigate = useNavigate();
+  return useCallback(
+    (path: string, source?: HTMLElement | null) => {
+      // Fetch the reader while the cover is still opening.
+      if (path.startsWith('/story-reader')) void import('../../screens/Story/CinematicStoryViewer');
+      else if (path.startsWith('/episode-reader')) void import('../../screens/Library/OriginalsEpisodeReader');
+      else if (path.startsWith('/doku-reader')) void import('../../screens/Doku/CinematicDokuViewer');
+      void playBookOpening(source ?? null, () => navigate(path));
+    },
+    [navigate],
+  );
+}
+
+/** The element to open from: the book inside the card that currently has focus or was clicked. */
+export function sourceFromEvent(event: { currentTarget: EventTarget | null }): HTMLElement | null {
+  return event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+}

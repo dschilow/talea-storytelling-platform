@@ -1,22 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  BookOpen,
-  Crown,
-  Footprints,
-  Gem,
-  Lock,
-  LoaderCircle,
-  MapPin,
-  ScrollText,
-  Sparkles,
-  Star,
-  X,
-} from 'lucide-react';
+import { BookOpen, Crown, Footprints, Gem, MapPin, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { useTheme } from '../../contexts/ThemeContext';
 import { useBackend } from '../../hooks/useBackend';
+import { PaperSheet, TreasureRound } from '@/components/book/PaperSheet';
+import { TaleaActionButton } from '@/components/talea/TaleaPastelPrimitives';
+import { cn } from '@/lib/utils';
 import ArtifactCelebrationModal, { UnlockedArtifact } from './ArtifactCelebrationModal';
 
 // ---------------------------------------------------------------------------
@@ -111,14 +100,7 @@ const RARITY_LABELS: Record<string, string> = {
   legendary: 'Legendär',
 };
 
-const RARITY_COLORS: Record<string, string> = {
-  common: '#8a97a5',
-  uncommon: '#5f9d7c',
-  rare: '#7d6cb2',
-  legendary: '#c99236',
-};
-
-const EVENT_META: Record<string, { label: string; icon: React.FC<{ className?: string; style?: React.CSSProperties }> }> = {
+const EVENT_META: Record<string, { label: string; icon: React.FC<{ className?: string }> }> = {
   found: { label: 'Gefunden', icon: MapPin },
   journey: { label: 'Reise', icon: Footprints },
   levelup: { label: 'Stufenaufstieg', icon: Star },
@@ -133,9 +115,9 @@ const formatDate = (value: string) => {
 };
 
 const LevelStars: React.FC<{ level: number }> = ({ level }) => (
-  <span className="inline-flex items-center gap-0.5" aria-label={`Stufe ${level}`}>
+  <span className="inline-flex items-center gap-0.5" role="img" aria-label={`Stufe ${level}`}>
     {[...Array(Math.max(1, Math.min(5, level)))].map((_, i) => (
-      <Star key={i} className="h-3 w-3 fill-current text-amber-400" />
+      <Star key={i} className="h-4 w-4 fill-current text-[#dfa030]" aria-hidden />
     ))}
   </span>
 );
@@ -147,8 +129,6 @@ const LevelStars: React.FC<{ level: number }> = ({ level }) => (
 const TreasureMuseum: React.FC<TreasureMuseumProps> = ({ avatarId, avatarName }) => {
   const backend = useBackend();
   const navigate = useNavigate();
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
 
   const [overview, setOverview] = useState<TreasuryOverview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -161,15 +141,8 @@ const TreasureMuseum: React.FC<TreasureMuseumProps> = ({ avatarId, avatarName })
   const [offerLoading, setOfferLoading] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const [celebration, setCelebration] = useState<UnlockedArtifact | null>(null);
-  const [celebrationSetName, setCelebrationSetName] = useState<string | null>(null);
-
-  const panel = {
-    borderColor: 'var(--talea-border-soft)',
-    background: 'var(--talea-surface-primary)',
-  };
-  const textMain = 'var(--talea-text-primary)';
-  const textMuted = 'var(--talea-text-tertiary)';
+  /** Shown one after the other: the chosen treasure first, then the crown it completed. */
+  const [celebrations, setCelebrations] = useState<Array<{ artifact: UnlockedArtifact; setName?: string }>>([]);
 
   const loadOverview = useCallback(async () => {
     try {
@@ -239,35 +212,21 @@ const TreasureMuseum: React.FC<TreasureMuseumProps> = ({ avatarId, avatarName })
       setChoiceOpen(false);
       setOffer(null);
       setPickedId(null);
+      const celebrate = (artifact: ShardOfferArtifactView, fallback: UnlockedArtifact['rarity']): UnlockedArtifact => ({
+        id: artifact.id,
+        name: artifact.name,
+        description: artifact.description,
+        category: artifact.category,
+        rarity: (artifact.rarity as UnlockedArtifact['rarity']) || fallback,
+        emoji: artifact.emoji,
+        imageUrl: artifact.imageUrl,
+      });
       const artifact = result?.artifact as ShardOfferArtifactView | undefined;
-      if (artifact) {
-        setCelebrationSetName(null);
-        setCelebration({
-          id: artifact.id,
-          name: artifact.name,
-          description: artifact.description,
-          category: artifact.category,
-          rarity: (artifact.rarity as UnlockedArtifact['rarity']) || 'rare',
-          emoji: artifact.emoji,
-          imageUrl: artifact.imageUrl,
-        });
-      }
       const completed = (result?.completedSets || []) as Array<{ setName: string; crown: ShardOfferArtifactView }>;
-      if (completed.length > 0) {
-        // Crown celebration follows after the picked artifact is dismissed.
-        window.setTimeout(() => {
-          setCelebrationSetName(completed[0].setName);
-          setCelebration({
-            id: completed[0].crown.id,
-            name: completed[0].crown.name,
-            description: completed[0].crown.description,
-            category: completed[0].crown.category,
-            rarity: 'legendary',
-            emoji: completed[0].crown.emoji,
-            imageUrl: completed[0].crown.imageUrl,
-          });
-        }, 400);
-      }
+      setCelebrations([
+        ...(artifact ? [{ artifact: celebrate(artifact, 'rare') }] : []),
+        ...completed.slice(0, 1).map((set) => ({ artifact: celebrate(set.crown, 'legendary'), setName: set.setName })),
+      ]);
       await loadOverview();
     } catch (err) {
       console.error('[TreasureMuseum] Redeem failed:', err);
@@ -284,451 +243,215 @@ const TreasureMuseum: React.FC<TreasureMuseumProps> = ({ avatarId, avatarName })
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center rounded-[28px] border px-5 py-16" style={panel}>
-        <LoaderCircle className="h-6 w-6 animate-spin" style={{ color: textMuted }} />
-        <span className="ml-3 text-sm" style={{ color: textMuted }}>Schatzkammer wird geöffnet …</span>
+      <div className="talea-fade-late py-14 text-center text-[15.5px] text-[var(--talea-text-secondary)]" role="status">
+        <span className="leafing" aria-hidden><i /><i /><i /></span>
+        <p className="mt-6">Die Schatzkammer wird aufgeschlossen …</p>
       </div>
     );
   }
 
   if (error || !overview) {
     return (
-      <div className="rounded-[28px] border px-5 py-10 text-center" style={panel}>
-        <p className="text-sm" style={{ color: textMuted }}>{error || 'Keine Daten.'}</p>
-        <button
-          type="button"
-          onClick={() => { setLoading(true); void loadOverview(); }}
-          className="mt-4 rounded-full bg-[#9b7138] px-5 py-2 text-sm font-semibold text-white"
-        >
-          Nochmal versuchen
-        </button>
+      <div className="py-12 text-center">
+        <p className="text-[15.5px] text-[var(--talea-text-secondary)]">{error || 'Die Schatzkammer ist gerade nicht erreichbar.'}</p>
+        <TaleaActionButton onClick={() => { setLoading(true); void loadOverview(); }} className="mt-5">Nochmal versuchen</TaleaActionButton>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {/* Header: shard balance + museum stats */}
-      <section className="rounded-[28px] border p-4 sm:p-5" style={panel}>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.15em]" style={{ color: 'var(--talea-accent-gold)' }}>
-              Museum der Abenteuer
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold" style={{ color: textMain }}>
-              Schatzkammer von {avatarName}
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed" style={{ color: textMuted }}>
-              {overview.totalOwned} {overview.totalOwned === 1 ? 'Schatz' : 'Schätze'} gesammelt, davon {overview.ownedInSets ?? overview.totalOwned} von {overview.totalArtifacts} aus den Sets. Vollende ein Set,
-              um seinen legendären Kronen-Schatz zu verdienen — und nimm Artefakte in neue Geschichten mit,
-              damit sie Reisen sammeln und aufsteigen.
-            </p>
-          </div>
+  const missingShards = Math.max(0, shardDots.total - shardDots.filled);
 
-          {/* Fundstücke capsule */}
-          <div
-            className="flex items-center gap-3 rounded-2xl border px-4 py-3"
-            style={{
-              borderColor: 'var(--talea-border-soft)',
-              background: 'var(--talea-surface-inset)',
-            }}
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/20">
-              <Gem className="h-5 w-5" style={{ color: 'var(--talea-accent-gold)' }} />
-            </span>
-            <div>
-              <p className="text-sm font-bold" style={{ color: 'var(--talea-accent-gold)' }}>
-                {overview.shards} {overview.shards === 1 ? 'Fundstück' : 'Fundstücke'}
-              </p>
-              <div className="mt-1 flex items-center gap-1" aria-label={`${shardDots.filled} von ${shardDots.total} Fundstücken`}>
-                {[...Array(shardDots.total)].map((_, i) => (
-                  <span
-                    key={i}
-                    className="h-2.5 w-2.5 rounded-full transition-colors"
-                    style={{
-                      background: i < shardDots.filled ? 'var(--talea-accent-gold)' : 'var(--talea-border-light)',
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-            {overview.choiceReady && (
-              <motion.button
-                type="button"
-                initial={{ scale: 0.9 }}
-                animate={{ scale: [1, 1.05, 1] }}
-                transition={{ duration: 1.6, repeat: Infinity }}
-                onClick={() => void openChoice()}
-                className="ml-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-sm font-bold text-white shadow-md"
-              >
-                Schatz wählen!
-              </motion.button>
-            )}
+  return (
+    <div className="space-y-14">
+      <section className="grid items-end gap-7 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
+        <div>
+          <h2 className="growth-title">{overview.totalOwned === 0 ? 'Hier ist noch alles leer' : overview.totalOwned === 1 ? 'Ein Schatz gefunden' : `${overview.totalOwned} Schätze gefunden`}</h2>
+          <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-[var(--talea-text-secondary)]">
+            {overview.totalOwned === 0
+              ? `${avatarName} findet Schätze in Geschichten. Lest eine zu Ende, dann füllt sich das erste Fach.`
+              : `${avatarName} findet Schätze in Geschichten. Ist ein Kasten voll, gibt es den Kronen-Schatz dazu.`}
+          </p>
+        </div>
+        <div className="trove-shards">
+          <div className="flex items-center gap-2" role="img" aria-label={`${shardDots.filled} von ${shardDots.total} Fundstücken`}>
+            {[...Array(shardDots.total)].map((_, i) => (
+              <span key={i} className="stamp" data-on={i < shardDots.filled || undefined} style={{ '--i': i } as React.CSSProperties}><Gem className="h-4 w-4" aria-hidden /></span>
+            ))}
           </div>
+          <p className="text-[15px] leading-snug text-[var(--talea-text-secondary)]">
+            {overview.choiceReady ? 'Genug Fundstücke gesammelt. Du darfst dir einen Schatz aussuchen!' : `Noch ${missingShards} ${missingShards === 1 ? 'Fundstück' : 'Fundstücke'}, dann darfst du dir einen Schatz aussuchen.`}
+          </p>
+          {overview.choiceReady ? (
+            <TaleaActionButton onClick={() => void openChoice()} icon={<Gem className="h-5 w-5" aria-hidden />} className="min-h-12 w-fit text-[16px]">Schatz aussuchen</TaleaActionButton>
+          ) : null}
         </div>
       </section>
 
-      {/* Set shelves */}
       {overview.sets.map((set) => {
-        const accent = set.accentColor || '#9b7138';
         const crown = set.artifacts.find((a) => a.isCrown);
-        const progressPct = set.totalCount > 0 ? Math.round((set.ownedCount / set.totalCount) * 100) : 0;
+        const missing = set.totalCount - set.ownedCount;
         return (
-          <section key={set.id} className="rounded-[28px] border p-4 sm:p-5" style={panel}>
-            <div className="flex flex-wrap items-center gap-3">
-              <span
-                className="inline-flex h-11 w-11 items-center justify-center rounded-2xl text-2xl"
-                style={{ background: `${accent}22` }}
-                aria-hidden
-              >
-                {set.emoji || '✨'}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-semibold" style={{ color: textMain }}>{set.name}</h3>
-                  {set.completed && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-bold" style={{ color: 'var(--talea-accent-gold)' }}>
-                      <Crown className="h-3 w-3" /> Vollendet
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs" style={{ color: textMuted }}>{set.description}</p>
+          <section key={set.id} aria-label={`Schätze im Set ${set.name}`}>
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+              <div className="min-w-0">
+                <h3 className="text-[1.55rem] leading-tight tracking-[-0.018em] text-[var(--talea-text-primary)] [font-family:var(--talea-font-display)]">{set.name}</h3>
+                <p className="mt-1 text-[15px] text-[var(--talea-text-secondary)]">{set.description}</p>
               </div>
-              <div className="text-right">
-                <p className="text-sm font-bold" style={{ color: textMain }}>{set.ownedCount}/{set.totalCount}</p>
-                <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full" style={{ background: 'var(--talea-border-light)' }}>
-                  <div className="h-full rounded-full transition-all" style={{ width: `${progressPct}%`, background: accent }} />
-                </div>
-              </div>
+              <p className="text-[15px] font-semibold text-[var(--talea-text-primary)]">{set.ownedCount} von {set.totalCount}</p>
             </div>
-
-            <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6" aria-label={`Schätze im Set ${set.name}`}>
-              {set.artifacts.map((artifact) => {
-                const rarityColor = RARITY_COLORS[artifact.rarity] || RARITY_COLORS.common;
-                const isLockedCrown = artifact.isCrown && !artifact.owned;
-                return (
-                  <li key={artifact.id}>
-                    <button
-                      type="button"
-                      onClick={() => void openDetail(artifact)}
-                      disabled={!artifact.owned}
-                      className={`group relative flex h-full w-full flex-col items-center rounded-2xl border p-2.5 text-center transition-transform ${artifact.owned ? 'hover:-translate-y-0.5 cursor-pointer' : 'cursor-default'}`}
-                      style={{
-                        borderColor: artifact.isCrown
-                          ? 'color-mix(in srgb, var(--talea-accent-gold) 38%, transparent)'
-                          : artifact.owned
-                            ? `${rarityColor}66`
-                            : 'var(--talea-border-light)',
-                        background: artifact.isCrown
-                          ? 'color-mix(in srgb, var(--talea-accent-gold) 13%, transparent)'
-                          : artifact.owned
-                            ? 'var(--talea-surface-primary)'
-                            : 'var(--talea-border-light)',
-                        borderStyle: isLockedCrown ? 'dashed' : 'solid',
-                      }}
-                      aria-label={artifact.owned ? `${artifact.name} öffnen` : `${artifact.name} — noch nicht gefunden`}
-                    >
-                      {/* Tile visual */}
-                      <div className="relative flex h-16 w-16 items-center justify-center sm:h-20 sm:w-20">
-                        {artifact.owned && artifact.imageUrl ? (
-                          <img
-                            src={artifact.imageUrl}
-                            alt=""
-                            className="h-full w-full rounded-xl object-cover transition-transform group-hover:scale-105"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span
-                            className="text-3xl sm:text-4xl"
-                            style={artifact.owned ? undefined : { filter: 'grayscale(1)', opacity: 0.35 }}
-                            aria-hidden
-                          >
-                            {artifact.emoji || '❔'}
-                          </span>
-                        )}
-                        {!artifact.owned && (
-                          <span
-                            className="absolute -bottom-1 -right-1 inline-flex h-6 w-6 items-center justify-center rounded-full border"
-                            style={{ background: 'var(--talea-border-light)', borderColor: 'var(--talea-border-soft)' }}
-                          >
-                            {artifact.isCrown
-                              ? <Crown className="h-3.5 w-3.5" style={{ color: 'var(--talea-accent-gold)' }} />
-                              : <Lock className="h-3 w-3" style={{ color: textMuted }} />}
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="mt-1.5 line-clamp-2 text-[11px] font-semibold leading-tight" style={{ color: artifact.owned ? textMain : textMuted }}>
-                        {artifact.name}
-                      </p>
-                      <p className="mt-0.5 text-[10px] font-medium" style={{ color: artifact.owned ? rarityColor : textMuted }}>
-                        {artifact.isCrown ? 'Kronen-Schatz' : RARITY_LABELS[artifact.rarity] || artifact.rarity}
-                      </p>
-                      {artifact.owned && artifact.level > 1 && (
-                        <span className="mt-0.5"><LevelStars level={artifact.level} /></span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
+            <ul className="trove mt-5">
+              {set.artifacts.map((artifact) => (
+                <li key={artifact.id} className={cn('trove-cell', artifact.isCrown && 'trove-crown')} data-cloth={artifact.isCrown ? 'mustard' : undefined}>
+                  <TroveItem artifact={artifact} onOpen={() => void openDetail(artifact)} />
+                </li>
+              ))}
             </ul>
-
-            {crown && !crown.owned && (
-              <p className="mt-3 flex items-center gap-1.5 text-xs" style={{ color: textMuted }}>
-                <Crown className="h-3.5 w-3.5" style={{ color: 'var(--talea-accent-gold)' }} />
-                Noch {set.totalCount - set.ownedCount} {set.totalCount - set.ownedCount === 1 ? 'Schatz' : 'Schätze'} bis „{crown.name}"!
+            {crown && !crown.owned ? (
+              <p className="mt-3 flex items-center gap-2 text-[15px] text-[var(--talea-text-secondary)]">
+                <Crown className="h-5 w-5 shrink-0 text-[#a86f10] dark:text-[#eab95a]" aria-hidden />
+                Noch {missing} {missing === 1 ? 'Schatz' : 'Schätze'} bis „{crown.name}“
               </p>
-            )}
+            ) : null}
           </section>
         );
       })}
 
-      {/* Unsorted (legacy) artifacts */}
-      {overview.unsortedArtifacts.length > 0 && (
-        <section className="rounded-[28px] border p-4 sm:p-5" style={panel}>
-          <h3 className="text-lg font-semibold" style={{ color: textMain }}>Weitere Schätze</h3>
-          <p className="text-xs" style={{ color: textMuted }}>Schätze aus früheren Abenteuern, die zu keinem Set gehören.</p>
-          <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+      {overview.unsortedArtifacts.length > 0 ? (
+        <section aria-label="Weitere Schätze">
+          <h3 className="text-[1.55rem] leading-tight tracking-[-0.018em] text-[var(--talea-text-primary)] [font-family:var(--talea-font-display)]">Weitere Schätze</h3>
+          <p className="mt-1 text-[15px] text-[var(--talea-text-secondary)]">Aus früheren Abenteuern, sie gehören zu keinem Kasten.</p>
+          <ul className="trove mt-5">
             {overview.unsortedArtifacts.map((artifact) => (
-              <li key={artifact.id}>
-                <button
-                  type="button"
-                  onClick={() => void openDetail(artifact)}
-                  className="flex h-full w-full flex-col items-center rounded-2xl border p-2.5 text-center hover:-translate-y-0.5 transition-transform"
-                  style={{ borderColor: 'var(--talea-border-light)', background: 'var(--talea-surface-primary)' }}
-                >
-                  {artifact.imageUrl
-                    ? <img src={artifact.imageUrl} alt="" className="h-16 w-16 rounded-xl object-cover" loading="lazy" />
-                    : <span className="text-3xl">{artifact.emoji || '❔'}</span>}
-                  <p className="mt-1.5 line-clamp-2 text-[11px] font-semibold" style={{ color: textMain }}>{artifact.name}</p>
-                </button>
-              </li>
+              <li key={artifact.id} className="trove-cell"><TroveItem artifact={{ ...artifact, owned: true }} onOpen={() => void openDetail({ ...artifact, owned: true })} /></li>
             ))}
           </ul>
         </section>
-      )}
+      ) : null}
 
-      {/* Detail modal with travel journal */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4"
-            onClick={() => setSelected(null)}
+      {selected ? (
+        <PaperSheet
+          open
+          onClose={() => setSelected(null)}
+          cloth="mustard"
+          title={selected.name}
+          subtitle={`${selected.isCrown ? 'Kronen-Schatz · ' : ''}${RARITY_LABELS[selected.rarity] || selected.rarity}`}
+        >
+          <TreasureRound imageUrl={selected.imageUrl} emoji={selected.emoji || '❔'} cloth="mustard" size="sm" />
+          <p>{selected.description}</p>
+          {selected.storyRole ? (
+            <div className="mt-5">
+              <p className="text-[16px] font-bold text-[var(--talea-text-primary)]">So wirkt er in Geschichten</p>
+              <p className="mt-1">{selected.storyRole}</p>
+            </div>
+          ) : null}
+          <div className="mt-5">
+            <p className="flex items-center gap-2.5 text-[16px] font-bold text-[var(--talea-text-primary)]">Stufe {selected.level} <LevelStars level={selected.level} /></p>
+            <p className="mt-1">
+              {selected.journeys} {selected.journeys === 1 ? 'Reise' : 'Reisen'} bisher.{' '}
+              {selected.journeysUntilNextLevel
+                ? `Noch ${selected.journeysUntilNextLevel} ${selected.journeysUntilNextLevel === 1 ? 'Reise' : 'Reisen'} bis Stufe ${selected.nextLevel}.`
+                : 'Das ist die höchste Stufe.'}
+            </p>
+          </div>
+          <TaleaActionButton
+            onClick={() => navigate(`/story?bringArtifact=${encodeURIComponent(selected.id)}&bringAvatar=${encodeURIComponent(avatarId)}`)}
+            icon={<BookOpen className="h-5 w-5" aria-hidden />}
+            className="mt-6 min-h-13 w-full text-[16.5px]"
           >
-            <motion.div
-              initial={{ y: 60, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 60, opacity: 0 }}
-              className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border p-5 sm:rounded-3xl"
-              style={panel}
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-label={`Details zu ${selected.name}`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  {selected.imageUrl
-                    ? <img src={selected.imageUrl} alt="" className="h-16 w-16 rounded-2xl object-cover" />
-                    : <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl text-3xl" style={{ background: 'var(--talea-border-light)' }}>{selected.emoji || '❔'}</span>}
-                  <div>
-                    <h3 className="text-xl font-semibold" style={{ color: textMain }}>{selected.name}</h3>
-                    <p className="text-xs font-medium" style={{ color: RARITY_COLORS[selected.rarity] || RARITY_COLORS.common }}>
-                      {selected.isCrown ? 'Kronen-Schatz · ' : ''}{RARITY_LABELS[selected.rarity] || selected.rarity}
-                    </p>
-                    <div className="mt-1 flex items-center gap-2">
-                      <LevelStars level={selected.level} />
-                      <span className="text-[11px]" style={{ color: textMuted }}>Stufe {selected.level}</span>
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  data-talea-android-back onClick={() => setSelected(null)}
-                  className="rounded-full p-2 hover:bg-black/10"
-                  aria-label="Schließen"
-                >
-                  <X className="h-5 w-5" style={{ color: textMuted }} />
-                </button>
-              </div>
+            In eine neue Geschichte mitnehmen
+          </TaleaActionButton>
+          <div className="mt-7">
+            <p className="text-[16px] font-bold text-[var(--talea-text-primary)]">Reisetagebuch</p>
+            {journalLoading ? (
+              <p className="mt-1">Wird aufgeschlagen …</p>
+            ) : journal && journal.length > 0 ? (
+              <ul className="mt-2">
+                {journal.map((entry) => {
+                  const meta = EVENT_META[entry.event] || EVENT_META.found;
+                  const Icon = meta.icon;
+                  return (
+                    <li key={entry.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2.5 border-t border-[var(--talea-border-light)] py-3 first:border-t-0">
+                      <Icon className="mt-0.5 h-5 w-5 text-[#a86f10] dark:text-[#eab95a]" aria-hidden />
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-[var(--talea-text-primary)]">{meta.label}{entry.storyTitle ? ` in „${entry.storyTitle}“` : ''}</span>
+                        {entry.note ? <span className="block">{entry.note}</span> : null}
+                        <span className="block text-[14px]">{formatDate(entry.createdAt)}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="mt-1">Noch keine Einträge. Nehmt den Schatz in eine Geschichte mit!</p>
+            )}
+          </div>
+        </PaperSheet>
+      ) : null}
 
-              <p className="mt-3 text-sm leading-relaxed" style={{ color: textMuted }}>{selected.description}</p>
-
-              {selected.storyRole && (
-                <div className="mt-3 rounded-2xl border p-3" style={{ borderColor: 'var(--talea-border-light)', background: 'color-mix(in srgb, var(--talea-accent-gold) 13%, transparent)' }}>
-                  <p className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--talea-accent-gold)' }}>
-                    <Sparkles className="mr-1 inline h-3.5 w-3.5" />So wirkt es in Geschichten
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed" style={{ color: textMain }}>{selected.storyRole}</p>
-                </div>
-              )}
-
-              {/* Level track */}
-              <div className="mt-3 rounded-2xl border p-3" style={{ borderColor: 'var(--talea-border-light)' }}>
-                <p className="text-xs font-bold uppercase tracking-wide" style={{ color: textMuted }}>
-                  <Footprints className="mr-1 inline h-3.5 w-3.5" />
-                  {selected.journeys} {selected.journeys === 1 ? 'Reise' : 'Reisen'} unternommen
-                </p>
-                <p className="mt-1 text-sm" style={{ color: textMain }}>
-                  {selected.journeysUntilNextLevel
-                    ? <>Noch <strong>{selected.journeysUntilNextLevel}</strong> {selected.journeysUntilNextLevel === 1 ? 'Reise' : 'Reisen'} bis Stufe {selected.nextLevel}. Nimm es im Story-Zauberer einfach mit!</>
-                    : 'Höchste Stufe erreicht — ein wahrer Reise-Veteran!'}
-                </p>
-              </div>
-
-              {/* Travel journal */}
-              <div className="mt-4">
-                <p className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: textMain }}>
-                  <ScrollText className="h-4 w-4" /> Reisetagebuch
-                </p>
-                {journalLoading ? (
-                  <p className="mt-2 text-xs" style={{ color: textMuted }}>Wird geladen …</p>
-                ) : journal && journal.length > 0 ? (
-                  <ul className="mt-2 space-y-2">
-                    {journal.map((entry) => {
-                      const meta = EVENT_META[entry.event] || EVENT_META.found;
-                      const Icon = meta.icon;
-                      return (
-                        <li key={entry.id} className="flex items-start gap-2.5 rounded-xl border p-2.5" style={{ borderColor: 'var(--talea-border-light)' }}>
-                          <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ background: 'var(--talea-border-light)' }}>
-                            <Icon className="h-3.5 w-3.5" style={{ color: 'var(--talea-accent-gold)' }} />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold" style={{ color: textMain }}>
-                              {meta.label}
-                              {entry.storyTitle ? <span style={{ color: textMuted }}> · „{entry.storyTitle}"</span> : null}
-                            </p>
-                            {entry.note && <p className="text-xs" style={{ color: textMuted }}>{entry.note}</p>}
-                            <p className="mt-0.5 text-[10px]" style={{ color: textMuted }}>{formatDate(entry.createdAt)}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-xs" style={{ color: textMuted }}>
-                    Noch keine Einträge — nimm diesen Schatz in eine Geschichte mit!
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => navigate(`/story?bringArtifact=${encodeURIComponent(selected.id)}&bringAvatar=${encodeURIComponent(avatarId)}`)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 text-sm font-bold text-white shadow-md transition-transform hover:-translate-y-0.5"
-              >
-                <BookOpen className="h-4 w-4" />
-                In eine neue Geschichte mitnehmen
+      <PaperSheet
+        open={choiceOpen}
+        onClose={() => setChoiceOpen(false)}
+        cloth="mustard"
+        wide
+        busy={redeeming}
+        title="Such dir einen Schatz aus"
+        subtitle="Einer von diesen dreien zieht in deine Schatzkammer ein."
+      >
+        {offerLoading || !offer ? (
+          <div className="py-10"><span className="leafing" aria-hidden><i /><i /><i /></span></div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {offer.artifacts.map((artifact) => (
+              <button key={artifact.id} type="button" onClick={() => setPickedId(artifact.id)} className="trove-pick" aria-pressed={pickedId === artifact.id}>
+                <span className="trove-pick-picture">
+                  {artifact.imageUrl ? <img src={artifact.imageUrl} alt="" /> : <span className="text-5xl" aria-hidden>{artifact.emoji || '🎁'}</span>}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[16px] font-bold leading-snug text-[var(--talea-text-primary)]">{artifact.name}</span>
+                  <span className="block text-[14px]">{[RARITY_LABELS[artifact.rarity] || artifact.rarity, artifact.setName].filter(Boolean).join(' · ')}</span>
+                  <span className="mt-1 line-clamp-3 text-[14.5px] leading-snug">{artifact.description}</span>
+                </span>
               </button>
-            </motion.div>
-          </motion.div>
+            ))}
+          </div>
         )}
-      </AnimatePresence>
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-[auto_minmax(0,1fr)]">
+          <TaleaActionButton disabled={!pickedId || redeeming} onClick={() => void redeem()} className="min-h-13 text-[16.5px] sm:order-2">
+            {redeeming ? 'Wird geholt …' : `Diesen Schatz nehmen (${offer?.cost ?? 5} Fundstücke)`}
+          </TaleaActionButton>
+          <TaleaActionButton variant="secondary" disabled={redeeming} onClick={() => setChoiceOpen(false)} className="min-h-13">Später entscheiden</TaleaActionButton>
+        </div>
+      </PaperSheet>
 
-      {/* Shard choice modal (5 Fundstücke → pick 1 of 3) */}
-      <AnimatePresence>
-        {choiceOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
-            onClick={() => !redeeming && setChoiceOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.85, opacity: 0, y: 40 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.85, opacity: 0, y: 40 }}
-              className="w-full max-w-2xl rounded-3xl border p-5 sm:p-6"
-              style={panel}
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-label="Wähle deinen Schatz"
-            >
-              <div className="text-center">
-                <p className="text-xs font-bold uppercase tracking-[0.15em]" style={{ color: 'var(--talea-accent-gold)' }}>
-                  {overview.shardsForChoice} Fundstücke gesammelt
-                </p>
-                <h3 className="mt-1 text-2xl font-semibold" style={{ color: textMain }}>Wähle deinen Schatz!</h3>
-                <p className="mt-1 text-sm" style={{ color: textMuted }}>
-                  Einer dieser drei Schätze zieht in deine Schatzkammer ein. Wähle weise!
-                </p>
-              </div>
-
-              {offerLoading || !offer ? (
-                <div className="flex items-center justify-center py-12">
-                  <LoaderCircle className="h-6 w-6 animate-spin" style={{ color: textMuted }} />
-                </div>
-              ) : (
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {offer.artifacts.map((artifact) => {
-                    const isPicked = pickedId === artifact.id;
-                    const rarityColor = RARITY_COLORS[artifact.rarity] || RARITY_COLORS.common;
-                    return (
-                      <motion.button
-                        key={artifact.id}
-                        type="button"
-                        whileHover={{ y: -4 }}
-                        onClick={() => setPickedId(artifact.id)}
-                        className="flex flex-col items-center rounded-2xl border-2 p-4 text-center transition-colors"
-                        style={{
-                          borderColor: isPicked ? rarityColor : 'var(--talea-border-light)',
-                          background: isPicked
-                            ? (isDark ? `${rarityColor}22` : `${rarityColor}14`)
-                            : 'var(--talea-surface-primary)',
-                        }}
-                        aria-pressed={isPicked}
-                      >
-                        {artifact.imageUrl
-                          ? <img src={artifact.imageUrl} alt="" className="h-24 w-24 rounded-2xl object-cover" />
-                          : <span className="flex h-24 w-24 items-center justify-center text-5xl">{artifact.emoji || '🎁'}</span>}
-                        <p className="mt-2 text-sm font-bold" style={{ color: textMain }}>{artifact.name}</p>
-                        <p className="text-[11px] font-medium" style={{ color: rarityColor }}>
-                          {RARITY_LABELS[artifact.rarity] || artifact.rarity}
-                          {artifact.setName ? ` · ${artifact.setName}` : ''}
-                        </p>
-                        <p className="mt-1 line-clamp-3 text-xs leading-snug" style={{ color: textMuted }}>{artifact.description}</p>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="mt-5 flex gap-3">
-                <button
-                  type="button"
-                  disabled={redeeming}
-                  data-talea-android-back onClick={() => setChoiceOpen(false)}
-                  className="flex-1 rounded-2xl border px-4 py-3 text-sm font-semibold"
-                  style={{ borderColor: 'var(--talea-border-soft)', color: textMuted }}
-                >
-                  Später entscheiden
-                </button>
-                <button
-                  type="button"
-                  disabled={!pickedId || redeeming}
-                  onClick={() => void redeem()}
-                  className="flex-1 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-3 text-sm font-bold text-white shadow-md disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {redeeming ? 'Wird geholt …' : `Diesen Schatz nehmen (${offer?.cost ?? 5} Fundstücke)`}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Celebration (picked artifact / set crown) */}
       <ArtifactCelebrationModal
-        artifact={celebration}
-        isVisible={Boolean(celebration)}
-        onClose={() => { setCelebration(null); setCelebrationSetName(null); }}
-        setName={celebrationSetName || undefined}
+        key={celebrations[0]?.artifact.id}
+        artifact={celebrations[0]?.artifact ?? null}
+        isVisible={celebrations.length > 0}
+        onClose={() => setCelebrations((queue) => queue.slice(1))}
+        setName={celebrations[0]?.setName}
       />
     </div>
   );
 };
+
+/** One compartment of the case: the treasure, or the dent it will lie in one day. */
+const TroveItem: React.FC<{ artifact: TreasuryArtifactView; onOpen: () => void }> = ({ artifact, onOpen }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    disabled={!artifact.owned}
+    className="trove-item"
+    aria-label={artifact.owned ? `${artifact.name} ansehen` : `${artifact.name}, noch nicht gefunden`}
+  >
+    <span className="trove-thing">
+      {artifact.owned && artifact.imageUrl ? <img src={artifact.imageUrl} alt="" loading="lazy" /> : <span aria-hidden>{artifact.emoji || '❔'}</span>}
+    </span>
+    <span className="trove-label">
+      {artifact.isCrown ? <Crown className="h-4 w-4 shrink-0" aria-hidden /> : null}
+      <span className="min-w-0">{artifact.name}</span>
+    </span>
+    {artifact.owned && artifact.level > 1 ? <LevelStars level={artifact.level} /> : null}
+  </button>
+);
 
 export default TreasureMuseum;

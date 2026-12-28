@@ -9,7 +9,6 @@ import {
   Minus,
   Plus,
   Sparkles,
-  Wand2,
 } from 'lucide-react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useAuth, useUser } from '@clerk/clerk-react';
@@ -25,6 +24,8 @@ import { fetchCosmosState, type TopicSuggestionItemDTO } from '../Cosmos/apiCosm
 import { resolveCosmosDomains } from '../Cosmos/CosmosAssetsRegistry';
 import { ageToAgeGroup } from '@/lib/child-profile-defaults';
 import { cn } from '@/lib/utils';
+import { AreaHeader } from '@/components/book/AreaHeader';
+import { BookInTheMaking } from '@/components/book/BookInTheMaking';
 import { WizardImage } from '../../components/avatar-form/WizardImage';
 import { useWizardAssets, type WizardAssetGroup } from '../../hooks/useWizardAssets';
 import { createStoryGenerationId, shouldAttemptStoryGenerationRecovery } from '../Story/storyGenerateWithModelFallback';
@@ -343,12 +344,12 @@ function Choice({
     <motion.button
       type="button"
       onClick={onClick}
-      whileHover={reduceMotion ? undefined : { y: -2 }}
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+      aria-pressed={selected}
       className={cn(
         'group relative flex flex-col gap-1.5 rounded-2xl border p-4 text-left transition-colors',
         selected
-          ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,var(--talea-surface-primary))] shadow-[0_8px_22px_rgba(123,168,156,0.18)]'
+          ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,var(--talea-surface-primary))]'
           : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] hover:border-[var(--talea-border-soft)] hover:bg-[var(--talea-surface-inset)]'
       )}
     >
@@ -368,7 +369,7 @@ function Choice({
       >
         {title}
       </p>
-      <p className="text-xs leading-snug" style={{ color: 'var(--talea-text-muted)' }}>
+      <p className="text-[14px] leading-snug" style={{ color: 'var(--talea-text-muted)' }}>
         {description}
       </p>
 
@@ -404,7 +405,7 @@ function Counter({
 }) {
   return (
     <div>
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--talea-text-muted)]">
+      <p className="mb-2 text-[14px] font-bold text-[var(--talea-text-muted)]">
         {label}
       </p>
       <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] p-1 shadow-sm">
@@ -809,45 +810,11 @@ export default function ModernDokuWizard() {
     >
       <TaleaPageBackground isDark={isDark} />
 
-      <div className={cn(taleaPageShellClass, 'relative z-10 pt-4')}>
-        {/* Header */}
-        <header className="mb-6 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]"
-              style={{
-                borderColor: 'var(--talea-border-light)',
-                background: 'var(--talea-surface-inset)',
-                color: 'var(--talea-text-muted)',
-              }}
-            >
-              <Wand2 className="h-3 w-3" />
-              Doku-Reportage
-            </span>
-            <h1
-              className="mt-2 text-[2.2rem] font-semibold leading-[0.98] sm:text-[2.6rem]"
-              style={{
-                color: 'var(--talea-text-primary)',
-                fontFamily: taleaDisplayFont,
-              }}
-            >
-              Neuen Check starten
-            </h1>
-          </div>
+      <AreaHeader area="dokus" title={generating ? 'Eure Doku entsteht' : 'Neue Doku'} back={{ label: 'Alle Dokus', onClick: () => navigate('/doku') }} />
 
-          <button
-            type="button"
-            onClick={() => navigate('/doku')}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[1.1rem] border bg-[var(--talea-surface-primary)] px-4 text-sm font-semibold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)]"
-            style={{ borderColor: 'var(--talea-border-light)' }}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Zurück
-          </button>
-        </header>
-
+      <div className={cn(taleaPageShellClass, 'relative z-10 pt-7')}>
         {generating ? (
-          <GenerationView phase={phase} reduceMotion={!!reduceMotion} />
+          <GenerationView phase={phase} />
         ) : (
           <>
             {/* Progress steps */}
@@ -890,17 +857,17 @@ export default function ModernDokuWizard() {
                       >
                         <div className="mb-3 flex items-center justify-between gap-3">
                           <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                            <p className="text-[14px] font-bold text-[var(--talea-text-muted)]">
                               Themen-Welten
                             </p>
-                            <p className="text-xs text-[var(--talea-text-muted)]">
+                            <p className="text-[14px] text-[var(--talea-text-muted)]">
                               Welche Welt fasziniert dich gerade?
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => setShowMoreCategories((current) => !current)}
-                            className="inline-flex items-center gap-1 rounded-full border bg-[var(--talea-surface-primary)] px-3 py-1.5 text-[11px] font-bold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)]"
+                            className="inline-flex items-center gap-1 rounded-full border bg-[var(--talea-surface-primary)] px-3 py-1.5 text-[13px] font-bold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)]"
                             style={{ borderColor: 'var(--talea-border-light)' }}
                           >
                             {showMoreCategories ? 'Weniger' : 'Mehr'}
@@ -939,12 +906,12 @@ export default function ModernDokuWizard() {
                                   />
                                 </span>
                                 <p
-                                  className="text-xs font-semibold leading-tight"
+                                  className="text-[14px] font-semibold leading-tight"
                                   style={{ color: 'var(--talea-text-primary)' }}
                                 >
                                   {preset.label}
                                 </p>
-                                <p className="text-[10px] leading-tight" style={{ color: 'var(--talea-text-muted)' }}>
+                                <p className="text-[13px] leading-tight" style={{ color: 'var(--talea-text-muted)' }}>
                                   {preset.description}
                                 </p>
                               </motion.button>
@@ -955,7 +922,7 @@ export default function ModernDokuWizard() {
 
                       {/* Topic input */}
                       <div className="space-y-2">
-                        <label htmlFor="doku-topic" className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                        <label htmlFor="doku-topic" className="text-[14px] font-bold text-[var(--talea-text-muted)]">
                           Dein Thema
                         </label>
                         <input
@@ -977,7 +944,7 @@ export default function ModernDokuWizard() {
                             background: 'var(--talea-surface-inset)',
                           }}
                         >
-                          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                          <p className="mb-2 text-[14px] font-bold text-[var(--talea-text-muted)]">
                             Schnellstart
                           </p>
                           <div className="flex flex-wrap gap-2">
@@ -990,7 +957,7 @@ export default function ModernDokuWizard() {
                                   onClick={() => updateState({ topic })}
                                   whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                                   className={cn(
-                                    'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                                    'rounded-full border px-3.5 py-1.5 text-[14px] font-semibold transition-colors',
                                     active
                                       ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
                                       : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] text-[var(--talea-text-primary)] hover:bg-[var(--talea-surface-inset)]'
@@ -1016,10 +983,10 @@ export default function ModernDokuWizard() {
                         >
                           <div className="mb-3 flex items-start justify-between gap-3">
                             <div>
-                              <p id="doku-ideas-heading" className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                              <p id="doku-ideas-heading" className="text-[14px] font-bold text-[var(--talea-text-muted)]">
                                 Ideen für dich
                               </p>
-                              <p className="text-xs text-[var(--talea-text-muted)]" role="status" aria-live="polite">
+                              <p className="text-[14px] text-[var(--talea-text-muted)]" role="status" aria-live="polite">
                                 {isSuggestionsLoading
                                   ? 'Gemini findet gerade spannende Fragen für dich ...'
                                   : `${Math.min(topicSuggestions?.items?.length || 0, 12)} Vorschläge in ${selectedCategory?.label || 'dieser Kategorie'}`}
@@ -1029,7 +996,7 @@ export default function ModernDokuWizard() {
                               type="button"
                               onClick={() => void refreshOneSuggestion()}
                               disabled={isSuggestionsLoading || isSuggestionsRefreshing}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-[var(--talea-surface-primary)] px-3 py-1.5 text-[11px] font-bold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-[var(--talea-surface-primary)] px-3 py-1.5 text-[13px] font-bold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
                               style={{ borderColor: 'var(--talea-border-light)' }}
                             >
                               {isSuggestionsRefreshing ? (
@@ -1042,7 +1009,7 @@ export default function ModernDokuWizard() {
                           </div>
 
                           {suggestionsError && (
-                            <div role="alert" className="mb-2 rounded-lg border border-red-300/35 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-700 dark:text-red-200">
+                            <div role="alert" className="mb-2 rounded-lg border border-red-300/35 bg-red-500/10 px-2.5 py-1.5 text-[13px] text-red-700 dark:text-red-200">
                               {suggestionsError}
                             </div>
                           )}
@@ -1072,7 +1039,7 @@ export default function ModernDokuWizard() {
                       />
 
                       <div>
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
                           Alter
                         </p>
                         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -1092,7 +1059,7 @@ export default function ModernDokuWizard() {
                       </div>
 
                       <div>
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
                           Wie viel möchtest du erfahren?
                         </p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1123,7 +1090,7 @@ export default function ModernDokuWizard() {
                       />
 
                       <div>
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
                           Erklärweise
                         </p>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -1143,7 +1110,7 @@ export default function ModernDokuWizard() {
                       </div>
 
                       <div>
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
                           Stimmung
                         </p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1174,7 +1141,7 @@ export default function ModernDokuWizard() {
                       />
 
                       <div>
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--talea-text-muted)]">
+                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
                           Länge
                         </p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1205,7 +1172,7 @@ export default function ModernDokuWizard() {
                             <p className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
                               <span>🎯</span> Mitmach-Elemente
                             </p>
-                            <p className="text-xs text-[var(--talea-text-muted)]">
+                            <p className="text-[14px] text-[var(--talea-text-muted)]">
                               Quiz und Aufgaben einbauen?
                             </p>
                           </div>
@@ -1287,7 +1254,7 @@ export default function ModernDokuWizard() {
                             >
                               <div className="flex items-center gap-2.5">
                                 <span className="text-base">{item.icon}</span>
-                                <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--talea-text-muted)]">
+                                <span className="text-[14px] font-bold text-[var(--talea-text-muted)]">
                                   {item.label}
                                 </span>
                               </div>
@@ -1302,27 +1269,9 @@ export default function ModernDokuWizard() {
                         </div>
                       </div>
 
-                      <motion.button
-                        type="button"
-                        onClick={createDoku}
-                        disabled={generationBlocked}
-                        whileHover={generationBlocked || reduceMotion ? undefined : { y: -2, scale: 1.005 }}
-                        whileTap={generationBlocked || reduceMotion ? undefined : { scale: 0.98 }}
-                        className={cn(
-                          'flex w-full items-center justify-center gap-3 rounded-2xl px-6 py-4 text-base font-bold transition-all',
-                          generationBlocked
-                            ? 'cursor-not-allowed opacity-60'
-                            : 'shadow-[0_18px_38px_rgba(123,168,156,0.28)]'
-                        )}
-                        style={{
-                          background:
-                            'linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--talea-accent-sky) 65%, white) 100%)',
-                          color: 'white',
-                        }}
-                      >
-                        <Sparkles className="h-5 w-5" />
+                      <TaleaActionButton onClick={createDoku} disabled={generationBlocked} className="min-h-14 w-full text-[17px]">
                         {generationBlocked ? 'Gerade nicht möglich' : 'Check starten! (1 Münze)'}
-                      </motion.button>
+                      </TaleaActionButton>
 
                       {generationError && (
                         <p
@@ -1339,7 +1288,7 @@ export default function ModernDokuWizard() {
                       )}
 
                       {credits && (
-                        <p className="text-center text-xs" style={{ color: 'var(--talea-text-muted)' }}>
+                        <p className="text-center text-[14px]" style={{ color: 'var(--talea-text-muted)' }}>
                           Doku-Münzen: {credits.remaining === null ? 'unbegrenzt' : credits.remaining} noch übrig
                           {dailyCredits && dailyCredits.remaining !== null ? ` · heute noch ${dailyCredits.remaining}` : ''}
                         </p>
@@ -1363,30 +1312,9 @@ export default function ModernDokuWizard() {
               </button>
 
               {activeStep < wizardSteps.length - 1 && (
-                <motion.button
-                  type="button"
-                  onClick={() => setActiveStep((prev) => prev + 1)}
-                  disabled={!canProceed}
-                  whileHover={canProceed && !reduceMotion ? { y: -1, scale: 1.01 } : undefined}
-                  whileTap={canProceed && !reduceMotion ? { scale: 0.98 } : undefined}
-                  className={cn(
-                    'inline-flex min-h-10 items-center justify-center gap-2 rounded-[1.1rem] border px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--primary)]/14 disabled:cursor-not-allowed disabled:opacity-50',
-                    canProceed
-                      ? 'border-transparent text-white shadow-[0_14px_34px_rgba(123,168,156,0.24)]'
-                      : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] text-[var(--talea-text-muted)]'
-                  )}
-                  style={
-                    canProceed
-                      ? {
-                          background:
-                            'linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--talea-accent-sky) 68%, white) 100%)',
-                        }
-                      : undefined
-                  }
-                >
-                  Weiter
-                  <ArrowRight className="h-4 w-4" />
-                </motion.button>
+                <TaleaActionButton onClick={() => setActiveStep((prev) => prev + 1)} disabled={!canProceed} className="min-h-12 px-6 text-[16px]">
+                  <span className="inline-flex items-center gap-2">Weiter <ArrowRight className="h-5 w-5" aria-hidden /></span>
+                </TaleaActionButton>
               )}
             </div>
           </>
@@ -1412,7 +1340,7 @@ const StepTitle: React.FC<{ eyebrow: string; title: string; subtitle: string }> 
 }) => (
   <div className="space-y-1.5">
     <span
-      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em]"
+      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[14px] font-bold"
       style={{
         borderColor: 'var(--talea-border-light)',
         background: 'var(--talea-surface-inset)',
@@ -1433,111 +1361,33 @@ const StepTitle: React.FC<{ eyebrow: string; title: string; subtitle: string }> 
   </div>
 );
 
-const GenerationView: React.FC<{ phase: GenerationPhase; reduceMotion: boolean }> = ({
-  phase,
-  reduceMotion,
-}) => {
+const GenerationView: React.FC<{ phase: GenerationPhase }> = ({ phase }) => {
   const phases: GenerationPhase[] = ['text', 'check', 'images', 'complete'];
   const currentIdx = phases.indexOf(phase);
 
   return (
-    <div className="mx-auto max-w-xl">
-      <div
-        className="rounded-[1.8rem] border p-6 shadow-[0_18px_42px_rgba(33,44,62,0.10)]"
-        style={{
-          borderColor: 'var(--talea-border-light)',
-          background: 'var(--talea-surface-primary)',
-        }}
-      >
-        <div className="mb-7 flex flex-col items-center text-center">
-          <motion.div
-            animate={
-              reduceMotion
-                ? undefined
-                : { rotate: 360, scale: [1, 1.06, 1] }
-            }
-            transition={{
-              rotate: { duration: 6, repeat: Infinity, ease: 'linear' },
-              scale: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
-            }}
-            className="mb-4 inline-flex h-20 w-20 items-center justify-center rounded-3xl"
-            style={{
-              background:
-                'linear-gradient(135deg, color-mix(in srgb, var(--primary) 18%, transparent) 0%, color-mix(in srgb, var(--talea-accent-lavender) 16%, transparent) 100%)',
-            }}
-          >
-            <Sparkles className="h-9 w-9" style={{ color: 'var(--primary)' }} />
-          </motion.div>
-
-          <h2
-            className="text-2xl font-semibold"
-            style={{ color: 'var(--talea-text-primary)', fontFamily: taleaDisplayFont }}
-          >
-            {phaseLabels[phase]}
-          </h2>
-          <p className="mt-2 text-sm" style={{ color: 'var(--talea-text-muted)' }}>
-            Eine gute Reportage braucht etwa ein bis zwei Minuten.
-          </p>
-
-          {/* Loading dots */}
-          <div className="mt-3 flex items-center gap-1.5" aria-hidden>
-            {[0, 1, 2].map((i) => (
-              <motion.span
-                key={i}
-                animate={reduceMotion ? undefined : { opacity: [0.3, 1, 0.3] }}
-                transition={{ duration: 1, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' }}
-                className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]"
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          {phases.map((item, index) => {
-            const isDone = index < currentIdx;
-            const isActive = index === currentIdx;
-            return (
-              <motion.div
-                key={item}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className={cn(
-                  'flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors',
-                  isActive
-                    ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,var(--talea-surface-primary))]'
-                    : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)]'
-                )}
-              >
-                <span
-                  className={cn(
-                    'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
-                    isDone || isActive
-                      ? 'bg-[var(--primary)] text-white'
-                      : 'bg-[var(--talea-surface-primary)] text-[var(--talea-text-muted)]'
-                  )}
-                >
-                  {isDone ? (
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                  ) : isActive ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                </span>
-                <span
-                  className={cn(
-                    'text-sm font-semibold',
-                    isActive ? 'text-[var(--talea-text-primary)]' : 'text-[var(--talea-text-muted)]'
-                  )}
-                >
-                  {phaseLabels[item]}
-                </span>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-3xl pt-3">
+      <BookInTheMaking kind="doku" />
+      <p className="mx-auto mt-9 max-w-md text-center text-[17px] leading-relaxed text-[var(--talea-text-secondary)]">
+        Eine gute Reportage braucht etwa ein bis zwei Minuten.
+      </p>
+      <ol className="mk-steps mx-auto mt-7 w-full max-w-md" aria-label="Das passiert gerade">
+        {phases.map((item, index) => {
+          const isDone = index < currentIdx;
+          const isActive = index === currentIdx;
+          return (
+            <li key={item} className="mk-step" data-state={isDone ? 'done' : isActive ? 'now' : 'todo'} aria-current={isActive ? 'step' : undefined}>
+              <span className="mk-step-mark text-[17px] [font-family:var(--talea-font-display)]" aria-hidden>
+                {isDone ? <Check className="h-5 w-5" strokeWidth={3} /> : index + 1}
+              </span>
+              <span className="min-w-0">
+                <span className={cn('block text-[16px] leading-tight', isActive ? 'font-bold' : 'font-medium')}>{phaseLabels[item]}</span>
+                {isActive ? <span aria-hidden className="talea-indeterminate mt-2.5 block h-1.5 w-full max-w-[16rem]" /> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 };

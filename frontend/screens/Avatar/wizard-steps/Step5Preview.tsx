@@ -137,7 +137,7 @@ export default function Step5Preview({
       </div>
         {(formData.dominantPersonality || formData.characterTraits.length > 0 || formData.quirk) && (
           <div className="rounded-xl border border-[#2DD4BF]/20 bg-[#2DD4BF]/[0.06] p-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--primary)]">Charakterprofil</p>
+            <p className="text-[14px] font-bold text-[var(--primary)]">Charakterprofil</p>
             {formData.dominantPersonality ? (
               <p className="mt-1 text-sm font-semibold text-foreground capitalize">{formData.dominantPersonality}</p>
             ) : null}

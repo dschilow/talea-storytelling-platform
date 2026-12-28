@@ -174,30 +174,3 @@ export const ReaderSectionNav: React.FC<{
     ))}
   </nav>
 );
-
-// Fixed positions instead of Math.random(): the hero must look the same on every render.
-const HERO_PARTICLES = [
-  { x: '14%', dur: '13s', delay: '0s' },
-  { x: '31%', dur: '17s', delay: '4s' },
-  { x: '47%', dur: '12s', delay: '8s' },
-  { x: '63%', dur: '16s', delay: '2s' },
-  { x: '79%', dur: '14s', delay: '6s' },
-  { x: '90%', dur: '18s', delay: '10s' },
-] as const;
-
-/** Blurred cover, scrim and floating particles behind the hero content. */
-export const ReaderHeroBackdrop: React.FC<{ coverUrl: string | null }> = ({ coverUrl }) => (
-  <>
-    {coverUrl && <div className="rd-hero-backdrop" style={{ backgroundImage: `url("${coverUrl}")` }} aria-hidden="true" />}
-    <div className="rd-hero-scrim" aria-hidden="true" />
-    <div className="rd-hero-particles" aria-hidden="true">
-      {HERO_PARTICLES.map((particle) => (
-        <i
-          key={particle.x}
-          className="rd-particle"
-          style={{ '--x': particle.x, '--dur': particle.dur, '--delay': particle.delay } as React.CSSProperties}
-        />
-      ))}
-    </div>
-  </>
-);

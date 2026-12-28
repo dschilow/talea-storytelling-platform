@@ -87,7 +87,7 @@ const AvatarTreasureRoom: React.FC<AvatarTreasureRoomProps> = ({ avatarName, ite
       <section className="rounded-[28px] border p-4 sm:p-5" style={panel}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.15em]" style={{ color: 'var(--talea-accent-gold)' }}>Fundst&uuml;cke</p>
+            <p className="text-[14px] font-bold" style={{ color: 'var(--talea-accent-gold)' }}>Fundst&uuml;cke</p>
             <h2 className="mt-1 text-2xl font-semibold" style={{ color: 'var(--talea-text-primary)' }}>Schatzkammer von {avatarName}</h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed" style={{ color: 'var(--talea-text-tertiary)' }}>
               Artefakte sind Belohnungen aus vollst&auml;ndig gelesenen Geschichten. Dokus st&auml;rken Wissen und Entwicklung, legen aber kein Artefakt ab.

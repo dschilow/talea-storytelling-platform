@@ -337,7 +337,6 @@ const CinematicStoryViewer: React.FC = () => {
       <StoryFinaleSheet
         result={isCharacterLifeStory ? null : completionResult}
         storyTitle={story.title}
-        isDark={isDark}
         onClose={() => setCompletionResult(null)}
         onOpenTreasury={(avatarId) => {
           setCompletionResult(null);

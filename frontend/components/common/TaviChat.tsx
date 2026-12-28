@@ -594,7 +594,7 @@ const TaviChat: React.FC<TaviChatProps> = ({ isOpen, onClose }) => {
             </div>
 
             <div className="min-w-0">
-              <DialogTitle asChild><h3 ref={titleRef} tabIndex={-1} className="font-[Fredoka] text-base font-bold text-foreground outline-none">
+              <DialogTitle asChild><h3 ref={titleRef} tabIndex={-1} className="text-lg text-foreground outline-none">
                 {t('chat.title')}
               </h3></DialogTitle>
               <DialogDescription asChild><p className="text-[11px] font-medium text-muted-foreground">

@@ -84,21 +84,13 @@ const ConceptHelp: React.FC<ConceptHelpProps> = ({
     };
   }, [open]);
 
-  const surface = isDark
-    ? {
-        background: "linear-gradient(180deg, #1c2735 0%, #131b26 100%)",
-        borderColor: "#33465c",
-        boxShadow: "0 18px 45px rgba(0, 0, 0, 0.55)",
-        titleColor: "#edf4ff",
-        textColor: "#aabdd1",
-      }
-    : {
-        background: "linear-gradient(180deg, #ffffff 0%, #fdf6ef 100%)",
-        borderColor: "#e3d7c8",
-        boxShadow: "0 18px 45px rgba(28, 39, 55, 0.22)",
-        titleColor: "#203449",
-        textColor: "#5d7085",
-      };
+  const surface = {
+    background: isDark ? "#33241b" : "#fffdf8",
+    borderColor: "var(--talea-border-soft)",
+    boxShadow: isDark ? "0 18px 45px rgba(0, 0, 0, 0.55)" : "0 18px 45px -12px rgba(62, 40, 31, 0.35)",
+    titleColor: "var(--talea-text-primary)",
+    textColor: "var(--talea-text-secondary)",
+  };
 
   return (
     <span className={cn("relative inline-flex", className)}>
@@ -131,7 +123,7 @@ const ConceptHelp: React.FC<ConceptHelpProps> = ({
             }}
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-semibold" style={{ color: surface.titleColor }}>{title}</p>
+              <p className="text-[15px] font-bold leading-snug" style={{ color: surface.titleColor }}>{title}</p>
               <button
                 type="button"
                 data-talea-android-back onClick={() => setOpen(false)}
@@ -142,7 +134,7 @@ const ConceptHelp: React.FC<ConceptHelpProps> = ({
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
-            <div className="mt-1 text-xs leading-relaxed" style={{ color: surface.textColor }}>{children}</div>
+            <div className="mt-1 text-[14px] leading-relaxed" style={{ color: surface.textColor }}>{children}</div>
           </div>,
           document.body
         )}

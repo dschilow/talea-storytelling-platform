@@ -235,6 +235,7 @@ export const NavIcon: React.FC<NavIconProps> = ({ name, active = false, classNam
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      data-glyph={name}
       className={cn('shrink-0', className)}
     >
       {glyph.cutout ? (

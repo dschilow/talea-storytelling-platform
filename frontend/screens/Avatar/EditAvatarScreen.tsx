@@ -3,10 +3,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, Save, Scan, Sparkles } from 'lucide-react';
 
 import { useBackend } from '../../hooks/useBackend';
+import { AreaHeader } from '@/components/book/AreaHeader';
+import { traitCloth } from '@/components/book/bookCloth';
+import { TaleaActionButton } from '@/components/talea/TaleaPastelPrimitives';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useOptionalChildProfiles } from '../../contexts/ChildProfilesContext';
 import { AvatarForm } from '../../components/avatar-form';
-import { PersonalityRadarChart } from '../../components/avatar/PersonalityRadarChart';
 import {
   AvatarVisualProfileRecord,
   AvatarFormData,
@@ -32,7 +34,7 @@ import {
 
 const TRAIT_LABELS: Record<string, string> = {
   knowledge: 'Wissen',
-  creativity: 'Kreativitaet',
+  creativity: 'Kreativität',
   vocabulary: 'Wortschatz',
   courage: 'Mut',
   curiosity: 'Neugier',
@@ -720,44 +722,23 @@ const EditAvatarScreen: React.FC = () => {
         background: 'var(--talea-page-solid)',
       }}
     >
-      {/* pt clears the fixed ProfileMenuButton pill (top-right on every breakpoint). */}
-      <div className="mx-auto w-full max-w-7xl space-y-5 px-3 pt-14 sm:px-5 sm:pt-3">
-        <header
-          className="sticky top-14 z-20 flex items-center justify-between gap-2 rounded-2xl border py-2.5 pl-3 pr-14 backdrop-blur-xl sm:top-3 sm:pr-3"
-          style={{
-            borderColor: 'var(--talea-border-soft)',
-            background: 'var(--talea-surface-primary)',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => navigate(`/avatar/${avatar.id}`)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border"
-            style={{ borderColor: 'var(--primary)', color: 'var(--talea-text-tertiary)' }}
-            aria-label="Zurück"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-
-          <p className="truncate px-3 text-sm font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
-            Avatar bearbeiten
-          </p>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || regeneratingImage || !formData.name.trim() || !hasChanges}
-            className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
-            style={{
-              borderColor: 'var(--primary)',
-              color: 'var(--talea-text-tertiary)',
-              background: saving ? 'var(--talea-border-light)' : 'transparent',
-            }}
-          >
-            {saving ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-            {hasChanges ? 'Speichern' : 'Gespeichert'}
-          </button>
-        </header>
+      <AreaHeader
+        area="avatars"
+        title={`${formData.name || avatar.name} bearbeiten`}
+        back={{ label: 'Zum Profil', onClick: () => navigate(`/avatar/${avatar.id}`) }}
+      />
+      <div className="mx-auto w-full max-w-7xl space-y-5 px-3 pt-6 sm:px-5">
+        {hasChanges ? (
+          <div className="sticky top-16 z-20 flex justify-end sm:top-3">
+            <TaleaActionButton
+              onClick={handleSave}
+              disabled={saving || regeneratingImage || !formData.name.trim()}
+              icon={saving ? <RefreshCw className="h-5 w-5 animate-spin" aria-hidden /> : <Save className="h-5 w-5" aria-hidden />}
+            >
+              Speichern
+            </TaleaActionButton>
+          </div>
+        ) : null}
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.3fr_0.7fr]">
           <section
@@ -794,7 +775,7 @@ const EditAvatarScreen: React.FC = () => {
                 Vorschau
               </h2>
               <p className="mt-1 text-sm" style={{ color: 'var(--talea-text-tertiary)' }}>
-                Live-Bild und visuelles Profil für konsistente Storybilder.
+                So sieht die Figur in neuen Geschichten aus.
               </p>
 
               <div className="mt-3 overflow-hidden rounded-2xl border" style={{ borderColor: 'var(--talea-border-soft)' }}>
@@ -832,44 +813,26 @@ const EditAvatarScreen: React.FC = () => {
                 background: 'var(--talea-surface-primary)',
               }}
             >
-              <h2 className="text-lg font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
-                Persoenlichkeits-Status
+              <h2 className="text-[1.35rem] leading-tight" style={{ color: 'var(--talea-text-primary)', fontFamily: 'var(--talea-font-display)' }}>
+                Stärken
               </h2>
-              <p className="mt-1 text-sm" style={{ color: 'var(--talea-text-tertiary)' }}>
-                Nur lesbar. Entwicklung passiert durch Stories und Dokus.
+              <p className="mt-1 text-[15px]" style={{ color: 'var(--talea-text-secondary)' }}>
+                Sie wachsen mit Geschichten und Dokus und lassen sich hier nicht ändern.
               </p>
-
-              <div className="mt-3">
-                <PersonalityRadarChart
-                  traits={avatar.personalityTraits || {}}
-                  size={280}
-                  showMasteryBadges={false}
-                  showLegend={false}
-                />
-              </div>
-
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {Object.entries(personalityTraits)
-                  .filter(([trait]) => TRAIT_LABELS[trait])
-                  .sort(([a], [b]) => TRAIT_LABELS[a].localeCompare(TRAIT_LABELS[b], 'de'))
-                  .map(([trait, value]) => (
-                    <div
-                      key={trait}
-                      className="rounded-xl border px-2.5 py-2"
-                      style={{
-                        borderColor: 'var(--talea-border-soft)',
-                        background: 'var(--talea-surface-primary)',
-                      }}
-                    >
-                      <p className="text-[11px] uppercase tracking-[0.08em]" style={{ color: 'var(--talea-text-tertiary)' }}>
-                        {TRAIT_LABELS[trait]}
-                      </p>
-                      <p className="text-sm font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
-                        {Math.round(value)}
-                      </p>
-                    </div>
-                  ))}
-              </div>
+              <ul className="mt-4 space-y-2.5">
+                {Object.entries(TRAIT_LABELS).map(([trait, label]) => {
+                  const value = Math.round(personalityTraits[trait] ?? 0);
+                  return (
+                    <li key={trait} data-cloth={traitCloth(trait)} className="grid grid-cols-[6.6rem_minmax(0,1fr)_2rem] items-center gap-3 text-[15px]">
+                      <span style={{ color: 'var(--talea-text-primary)' }}>{label}</span>
+                      <span aria-hidden className="h-3.5 overflow-hidden rounded-[3px] bg-[color-mix(in_srgb,var(--cloth)_16%,transparent)]">
+                        <span className="block h-full bg-[var(--cloth)]" style={{ width: `${Math.min(100, value)}%` }} />
+                      </span>
+                      <span className="text-right font-semibold tabular-nums" style={{ color: 'var(--talea-text-primary)' }}>{value}</span>
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
           </aside>
         </div>

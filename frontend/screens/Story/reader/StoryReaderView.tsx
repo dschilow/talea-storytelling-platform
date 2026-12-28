@@ -11,7 +11,9 @@ import { StoryAlreadyReadNote } from '../../../components/story/StoryFinaleSheet
 import { ReaderChapter } from './ReaderChapter';
 import { ImageLightbox } from './ImageLightbox';
 import { estimateReadingMinutes, formatGenre } from './readerText';
-import { ReaderHeader, ReaderHeroBackdrop, ReaderProgress, ReaderSectionNav, useReaderScroll } from './ReaderChrome';
+import { clothFor } from '@/components/book/bookCloth';
+import { seriesIdOf } from '../library/storyShelves';
+import { ReaderHeader, ReaderProgress, ReaderSectionNav, useReaderScroll } from './ReaderChrome';
 import {
   clearChapterPosition,
   readSavedChapter,
@@ -139,6 +141,7 @@ export const StoryReaderView: React.FC<StoryReaderViewProps> = ({
   return (
     <div
       className="rd-root rd-scope"
+      data-cloth={clothFor(seriesIdOf(story) ?? story.id)}
       data-theme={isDark ? 'dark' : 'light'}
       style={{ '--rd-scale': scale } as React.CSSProperties}
     >
@@ -170,22 +173,22 @@ export const StoryReaderView: React.FC<StoryReaderViewProps> = ({
       <div ref={scrollerRef} className="rd-scroller">
         {/* ── Hero ── */}
         <section ref={heroRef} className="rd-hero">
-          <ReaderHeroBackdrop coverUrl={showCover ? coverUrl : null} />
-
           <motion.div
             className="rd-hero-inner"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.35 }}
           >
             {showCover && (
-              <img
+              <div className="rd-hero-plate"><img
                 src={coverUrl!}
                 alt={`Titelbild: ${story.title}`}
                 className="rd-hero-cover"
                 onError={() => setCoverFailed(true)}
-              />
+              /></div>
             )}
+
+            <div className="rd-hero-copy">
 
             <p className="rd-eyebrow">
               {eyebrow.map((part, i) => (
@@ -249,6 +252,7 @@ export const StoryReaderView: React.FC<StoryReaderViewProps> = ({
                 </div>
               </div>
             )}
+            </div>
           </motion.div>
         </section>
 
@@ -345,7 +349,7 @@ export const StoryReaderView: React.FC<StoryReaderViewProps> = ({
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Zurück zur Übersicht
             </button>
-            {completion.isRepeatRead && <StoryAlreadyReadNote isDark={isDark} />}
+            {completion.isRepeatRead && <StoryAlreadyReadNote />}
           </motion.div>
         </section>
       </div>

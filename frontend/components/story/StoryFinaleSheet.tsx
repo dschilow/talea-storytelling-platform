@@ -1,6 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Footprints, Gem, Sparkles, Star, X } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, BookOpen, Check, Gem, RotateCcw, Star } from 'lucide-react';
+
+import { PaperSheet, TreasureRound } from '@/components/book/PaperSheet';
+import { TaleaActionButton } from '@/components/talea/TaleaPastelPrimitives';
+import { traitCloth, type RibbonCloth } from '@/components/book/bookCloth';
 
 import type { UnlockedArtifact } from '../gamification/ArtifactCelebrationModal';
 import type { TreasureRewardsPayload } from '../gamification/TreasureRewardsOverlay';
@@ -39,6 +43,7 @@ export interface StoryCompletionResult {
 // ---------------------------------------------------------------------------
 
 interface GrowthTrait {
+  cloth: RibbonCloth;
   icon: string;
   label: string;
   change: number;
@@ -92,6 +97,7 @@ async function buildGrowthSteps(result: StoryCompletionResult): Promise<FinaleSt
         const isSubcategory = change.trait.includes('.');
         const subcategory = isSubcategory ? change.trait.split('.')[1] : '';
         return {
+          cloth: traitCloth(change.trait),
           icon: isSubcategory ? getSubcategoryIcon(subcategory) : getTraitIcon(change.trait),
           label: isSubcategory ? getSubcategoryLabel(subcategory, 'de') : getTraitLabel(change.trait, 'de'),
           change: change.change,
@@ -160,7 +166,6 @@ interface StoryFinaleSheetProps {
   /** markRead response; null keeps the sheet closed. */
   result: StoryCompletionResult | null;
   storyTitle: string;
-  isDark: boolean;
   onClose: () => void;
   /** Opens the avatar's treasury tab. */
   onOpenTreasury: (avatarId?: string) => void;
@@ -171,13 +176,13 @@ interface StoryFinaleSheetProps {
 const StoryFinaleSheet: React.FC<StoryFinaleSheetProps> = ({
   result,
   storyTitle,
-  isDark,
   onClose,
   onOpenTreasury,
   onNextStory,
 }) => {
   const [steps, setSteps] = useState<FinaleStep[] | null>(null);
   const [index, setIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     // A re-read earns nothing, so it gets no celebration at all.
@@ -216,220 +221,76 @@ const StoryFinaleSheet: React.FC<StoryFinaleSheetProps> = ({
     onClose();
   }, [onClose]);
 
-  const palette = useMemo(
-    () =>
-      isDark
-        ? {
-            backdrop: 'rgba(8, 10, 16, 0.86)',
-            card: 'linear-gradient(165deg, #1c2331 0%, #141a25 100%)',
-            border: 'rgba(255,255,255,0.10)',
-            title: '#f3ece2',
-            body: '#b9c2cf',
-            sub: '#7d8797',
-            chip: 'rgba(255,255,255,0.06)',
-          }
-        : {
-            backdrop: 'rgba(38, 30, 22, 0.62)',
-            card: 'linear-gradient(165deg, #fffdf9 0%, #fdf3e6 100%)',
-            border: 'rgba(196,120,50,0.16)',
-            title: '#2c2418',
-            body: '#5c4e3e',
-            sub: '#8c7e6e',
-            chip: 'rgba(196,120,50,0.08)',
-          },
-    [isDark]
-  );
-
   if (!steps || !step) return null;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        key="finale-sheet"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[110] flex items-end justify-center p-3 sm:items-center sm:p-6"
-        style={{ background: palette.backdrop, backdropFilter: 'blur(6px)' }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Belohnungen für die fertige Geschichte"
-      >
+    <PaperSheet open onClose={close} cloth="petrol" title="Geschafft!" subtitle={`Du hast „${storyTitle}“ zu Ende gelesen.`}>
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          initial={{ y: 60, scale: 0.96, opacity: 0 }}
-          animate={{ y: 0, scale: 1, opacity: 1, transition: { type: 'spring', damping: 22, stiffness: 220 } }}
-          exit={{ y: 40, opacity: 0 }}
-          className="relative w-full max-w-md overflow-hidden rounded-[28px] border shadow-2xl"
-          style={{ background: palette.card, borderColor: palette.border }}
+          key={index}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 28 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -28 }}
+          transition={{ duration: 0.22 }}
+          aria-live="polite"
         >
-          <button
-            type="button"
-            data-talea-android-back onClick={close}
-            className="absolute right-3 top-3 z-10 rounded-full p-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-            style={{ color: palette.sub }}
-            aria-label="Schließen"
-          >
-            <X className="h-5 w-5" />
-          </button>
-
-          {/* Header — stays constant so the child keeps their bearings */}
-          <div className="px-6 pt-7 text-center">
-            <motion.span
-              initial={{ scale: 0, rotate: -20 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', damping: 12, delay: 0.1 }}
-              className="inline-flex h-14 w-14 items-center justify-center rounded-2xl text-3xl"
-              style={{ background: palette.chip }}
-              aria-hidden
-            >
-              🎉
-            </motion.span>
-            <h2 className="mt-3 text-2xl font-bold" style={{ color: palette.title }}>
-              Geschafft!
-            </h2>
-            <p className="mt-1 line-clamp-2 text-sm" style={{ color: palette.sub }}>
-              Du hast „{storyTitle}" zu Ende gelesen.
-            </p>
-          </div>
-
-          {/* Step content */}
-          <div className="px-6 pb-2 pt-5">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={{ duration: 0.22 }}
-              >
-                <StepContent step={step} palette={palette} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Footer: progress + one single action */}
-          <div className="px-6 pb-6 pt-3">
-            {steps.length > 1 && (
-              <div className="mb-4 flex items-center justify-center gap-1.5" aria-hidden>
-                {steps.map((_, i) => (
-                  <span
-                    key={i}
-                    className="h-1.5 rounded-full transition-all"
-                    style={{
-                      width: i === index ? 20 : 6,
-                      background: i <= index ? '#e0a03c' : (isDark ? '#39414f' : '#e6dbc9'),
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-
-            {step.kind === 'outro' ? (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenTreasury(step.treasureAvatarId)}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-base font-bold text-white shadow-lg transition-transform active:scale-[0.98]"
-                >
-                  <Gem className="h-5 w-5" />
-                  Schatzkammer ansehen
-                </button>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={onNextStory}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl border py-3 text-sm font-bold transition-transform active:scale-[0.98]"
-                    style={{ borderColor: palette.border, background: palette.chip, color: palette.title }}
-                  >
-                    <BookOpen className="h-4 w-4" />
-                    Neue Geschichte
-                  </button>
-                  <button
-                    type="button"
-                    onClick={close}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl border py-3 text-sm font-bold transition-transform active:scale-[0.98]"
-                    style={{ borderColor: palette.border, color: palette.body }}
-                  >
-                    <Check className="h-4 w-4" />
-                    Fertig
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={advance}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-base font-bold text-white shadow-lg transition-transform active:scale-[0.98]"
-              >
-                Weiter
-                <Sparkles className="h-4 w-4" />
-              </button>
-            )}
-
-            {!isLast && (
-              <button
-                type="button"
-                onClick={close}
-                className="mt-2 w-full py-1.5 text-xs font-semibold underline-offset-2 hover:underline"
-                style={{ color: palette.sub }}
-              >
-                Überspringen
-              </button>
-            )}
-          </div>
+          <StepContent step={step} />
         </motion.div>
-      </motion.div>
-    </AnimatePresence>
+      </AnimatePresence>
+
+      <div className="mt-7">
+        {step.kind === 'outro' ? (
+          <div className="grid grid-cols-2 gap-2.5">
+            <TaleaActionButton onClick={() => onOpenTreasury(step.treasureAvatarId)} icon={<Gem className="h-5 w-5" aria-hidden />} className="col-span-2 min-h-13 text-[16.5px]">
+              Schatzkammer ansehen
+            </TaleaActionButton>
+            <TaleaActionButton variant="secondary" onClick={onNextStory} icon={<BookOpen className="h-5 w-5" aria-hidden />}>
+              Neue Geschichte
+            </TaleaActionButton>
+            <TaleaActionButton variant="secondary" onClick={close} icon={<Check className="h-5 w-5" aria-hidden />}>
+              Fertig
+            </TaleaActionButton>
+          </div>
+        ) : (
+          <TaleaActionButton onClick={advance} className="min-h-13 w-full text-[16.5px]">
+            <span className="inline-flex items-center gap-2">Weiter <ArrowRight className="h-5 w-5" aria-hidden /></span>
+          </TaleaActionButton>
+        )}
+        {!isLast ? (
+          <div className="mt-3 flex min-h-11 items-center justify-between gap-4">
+            <span className="text-[14.5px] tabular-nums">{index + 1} von {steps.length}</span>
+            <button type="button" onClick={close} className="min-h-11 rounded-xl px-2 text-[14.5px] font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
+              Überspringen
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </PaperSheet>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Step cards — one idea each, always with a sentence that says WHY it matters
+// Pages: one idea each, always with a sentence that says WHY it matters
 // ---------------------------------------------------------------------------
 
-interface StepPalette {
-  title: string;
-  body: string;
-  sub: string;
-  chip: string;
-  border: string;
-}
-
-const StepContent: React.FC<{ step: FinaleStep; palette: StepPalette }> = ({ step, palette }) => {
+const StepContent: React.FC<{ step: FinaleStep }> = ({ step }) => {
   switch (step.kind) {
     case 'growth':
       return (
         <div>
-          <p className="text-center text-sm font-bold uppercase tracking-[0.14em]" style={{ color: '#c98a2e' }}>
-            Das hat {step.avatarName} gelernt
-          </p>
-          <ul className="mt-4 space-y-2">
+          <p className="fin-lead">Das hat {step.avatarName} gelernt</p>
+          <ul className="mt-5 space-y-4">
             {step.traits.map((trait, i) => (
-              <motion.li
-                key={`${trait.label}-${i}`}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.12 }}
-                className="flex items-start gap-3 rounded-2xl border p-3"
-                style={{ borderColor: palette.border, background: palette.chip }}
-              >
-                <span className="text-2xl leading-none" aria-hidden>{trait.icon}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-base font-bold" style={{ color: palette.title }}>
-                      {trait.label}
-                    </span>
-                    <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
-                      {trait.change > 0 ? `+${trait.change}` : trait.change}
-                    </span>
-                  </div>
-                  {trait.reason && (
-                    <p className="mt-0.5 text-xs leading-snug" style={{ color: palette.sub }}>
-                      {trait.reason}
-                    </p>
-                  )}
-                </div>
-              </motion.li>
+              <li key={`${trait.label}-${i}`} className="fin-gain" data-cloth={trait.cloth} style={{ '--i': i } as React.CSSProperties}>
+                <span className="fin-gain-band">
+                  <span className="text-[1.6rem] leading-none" aria-hidden>{trait.icon}</span>
+                  <b>{trait.change > 0 ? `+${trait.change}` : trait.change}</b>
+                </span>
+                <span className="min-w-0 pt-1">
+                  <span className="block text-[17px] font-bold text-[var(--talea-text-primary)]">{trait.label}</span>
+                  {trait.reason ? <span className="mt-0.5 block">{trait.reason}</span> : null}
+                </span>
+              </li>
             ))}
           </ul>
         </div>
@@ -438,31 +299,12 @@ const StepContent: React.FC<{ step: FinaleStep; palette: StepPalette }> = ({ ste
     case 'artifact':
       return (
         <div className="text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.14em]" style={{ color: '#c98a2e' }}>
-            Du hast einen Schatz gefunden
-          </p>
-          <motion.div
-            initial={{ scale: 0.4, rotate: -8 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', damping: 13, delay: 0.15 }}
-            className="mx-auto mt-4 flex h-32 w-32 items-center justify-center rounded-3xl border p-2"
-            style={{ borderColor: palette.border, background: palette.chip }}
-          >
-            {step.artifact.imageUrl ? (
-              <img src={step.artifact.imageUrl} alt="" className="h-full w-full rounded-2xl object-contain" />
-            ) : (
-              <span className="text-6xl" aria-hidden>{step.artifact.emoji || '💎'}</span>
-            )}
-          </motion.div>
-          <h3 className="mt-4 text-xl font-bold" style={{ color: palette.title }}>
-            {step.artifact.name}
-          </h3>
-          <p className="mt-1 text-sm leading-snug" style={{ color: palette.body }}>
-            {step.artifact.description}
-          </p>
-          <p className="mt-3 rounded-2xl border p-3 text-xs leading-snug" style={{ borderColor: palette.border, color: palette.sub }}>
-            Er wartet ab jetzt in deiner Schatzkammer. Nimm ihn beim nächsten Abenteuer mit — dann
-            sammelt er Reisen und wird stärker.
+          <p className="fin-lead">Du hast einen Schatz gefunden</p>
+          <TreasureRound imageUrl={step.artifact.imageUrl} emoji={step.artifact.emoji || '💎'} cloth="mustard" />
+          <h3 className="text-[1.15rem] font-bold text-[var(--talea-text-primary)]">{step.artifact.name}</h3>
+          <p className="mt-1">{step.artifact.description}</p>
+          <p className="mt-4 border-t border-[var(--talea-border-soft)] pt-4 text-[14.5px]">
+            Er wartet jetzt in deiner Schatzkammer. Nimm ihn beim nächsten Abenteuer mit, dann sammelt er Reisen und wird stärker.
           </p>
         </div>
       );
@@ -470,49 +312,21 @@ const StepContent: React.FC<{ step: FinaleStep; palette: StepPalette }> = ({ ste
     case 'journey':
       return (
         <div className="text-center">
-          <p className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-[0.14em]" style={{ color: '#c98a2e' }}>
-            <Footprints className="h-4 w-4" />
-            {step.journey.leveledUp ? 'Dein Schatz ist aufgestiegen' : 'Dein Schatz war dabei'}
-          </p>
-          <motion.div
-            initial={{ scale: 0.5 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', damping: 13, delay: 0.15 }}
-            className="mx-auto mt-4 flex h-28 w-28 items-center justify-center rounded-3xl border p-2"
-            style={{ borderColor: palette.border, background: palette.chip }}
-          >
-            {step.journey.imageUrl ? (
-              <img src={step.journey.imageUrl} alt="" className="h-full w-full rounded-2xl object-contain" />
-            ) : (
-              <span className="text-5xl" aria-hidden>{step.journey.emoji || '🎒'}</span>
-            )}
-          </motion.div>
-          <h3 className="mt-3 text-lg font-bold" style={{ color: palette.title }}>
-            {step.journey.artifactName}
-          </h3>
-          <div className="mt-2 flex items-center justify-center gap-1">
+          <p className="fin-lead">{step.journey.leveledUp ? 'Dein Schatz ist aufgestiegen' : 'Dein Schatz war dabei'}</p>
+          <TreasureRound imageUrl={step.journey.imageUrl} emoji={step.journey.emoji || '🎒'} cloth="moss" />
+          <h3 className="text-[1.15rem] font-bold text-[var(--talea-text-primary)]">{step.journey.artifactName}</h3>
+          <div className="mt-2 flex items-center justify-center gap-1" aria-label={`Stufe ${step.journey.level}`}>
             {[...Array(Math.max(1, Math.min(5, step.journey.level)))].map((_, i) => (
-              <motion.span
-                key={i}
-                initial={{ scale: 0, rotate: -90 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ delay: 0.35 + i * 0.1 }}
-              >
-                <Star className="h-6 w-6 fill-current text-amber-400" />
-              </motion.span>
+              <Star key={i} className="h-6 w-6 fill-current text-[#dfa030]" aria-hidden />
             ))}
           </div>
-          <p className="mt-2 text-sm font-semibold" style={{ color: palette.title }}>
-            {step.journey.leveledUp
-              ? `Jetzt Stufe ${step.journey.level}!`
-              : `${step.journey.journeys}. Reise mit ${step.avatarName}`}
+          <p className="mt-2 font-semibold text-[var(--talea-text-primary)]">
+            {step.journey.leveledUp ? `Jetzt Stufe ${step.journey.level}!` : `${step.journey.journeys}. Reise mit ${step.avatarName}`}
           </p>
-          <p className="mt-1 text-xs" style={{ color: palette.sub }}>
+          <p className="mt-1 text-[14.5px]">
             {step.journey.journeysUntilNextLevel
-              ? `Noch ${step.journey.journeysUntilNextLevel} ${
-                  step.journey.journeysUntilNextLevel === 1 ? 'Reise' : 'Reisen'
-                } bis Stufe ${step.journey.nextLevel}.`
-              : 'Höchste Stufe erreicht — ein echter Reise-Veteran!'}
+              ? `Noch ${step.journey.journeysUntilNextLevel} ${step.journey.journeysUntilNextLevel === 1 ? 'Reise' : 'Reisen'} bis Stufe ${step.journey.nextLevel}.`
+              : 'Höchste Stufe erreicht. Mehr geht nicht!'}
           </p>
         </div>
       );
@@ -520,72 +334,29 @@ const StepContent: React.FC<{ step: FinaleStep; palette: StepPalette }> = ({ ste
     case 'crown':
       return (
         <div className="text-center">
-          <p className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-[0.14em]" style={{ color: '#c98a2e' }}>
-            <Crown className="h-4 w-4" />
-            Set vollendet
-          </p>
-          <motion.div
-            initial={{ scale: 0.4, rotate: -10 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', damping: 12, delay: 0.15 }}
-            className="mx-auto mt-4 flex h-32 w-32 items-center justify-center rounded-3xl border-2 p-2"
-            style={{ borderColor: '#d9b45c', background: 'rgba(217,180,92,0.14)' }}
-          >
-            {step.crown.imageUrl ? (
-              <img src={step.crown.imageUrl} alt="" className="h-full w-full rounded-2xl object-contain" />
-            ) : (
-              <span className="text-6xl" aria-hidden>{step.crown.emoji || '👑'}</span>
-            )}
-          </motion.div>
-          <h3 className="mt-4 text-xl font-bold" style={{ color: palette.title }}>
-            {step.crown.name}
-          </h3>
-          <p className="mt-1 text-sm leading-snug" style={{ color: palette.body }}>
-            {step.avatarName} hat alle Schätze aus „{step.setName}" gesammelt — dafür gibt es diesen
-            Kronen-Schatz.
-          </p>
+          <p className="fin-lead">Set vollendet</p>
+          <TreasureRound imageUrl={step.crown.imageUrl} emoji={step.crown.emoji || '👑'} cloth="mustard" />
+          <h3 className="text-[1.15rem] font-bold text-[var(--talea-text-primary)]">{step.crown.name}</h3>
+          <p className="mt-1">{step.avatarName} hat alle Schätze aus „{step.setName}“ gesammelt. Dafür gibt es diesen Kronen-Schatz.</p>
         </div>
       );
 
     case 'shards': {
+      const have = Math.min(step.needed, step.balance);
       const missing = Math.max(0, step.needed - step.balance);
       return (
         <div className="text-center">
-          <p className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-[0.14em]" style={{ color: '#c98a2e' }}>
-            <Gem className="h-4 w-4" />
-            {step.earned === 1 ? 'Ein Fundstück' : `${step.earned} Fundstücke`}
-          </p>
-          <motion.span
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', damping: 12, delay: 0.12 }}
-            className="mx-auto mt-4 flex h-24 w-24 items-center justify-center rounded-3xl text-5xl"
-            style={{ background: palette.chip }}
-            aria-hidden
-          >
-            💎
-          </motion.span>
-          <div
-            className="mt-4 flex items-center justify-center gap-2"
-            aria-label={`${Math.min(step.needed, step.balance)} von ${step.needed} Fundstücken`}
-          >
+          <p className="fin-lead">{step.earned === 1 ? 'Ein Fundstück' : `${step.earned} Fundstücke`}</p>
+          <TreasureRound emoji="💎" cloth="sky" />
+          <div className="flex items-center justify-center gap-2.5" role="img" aria-label={`${have} von ${step.needed} Fundstücken`}>
             {[...Array(step.needed)].map((_, i) => (
-              <motion.span
-                key={i}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.25 + i * 0.1 }}
-                className="h-4 w-4 rounded-full"
-                style={{ background: i < Math.min(step.needed, step.balance) ? '#e0a03c' : 'rgba(140,126,110,0.28)' }}
-              />
+              <span key={i} className="stamp" data-on={i < have || undefined} style={{ '--i': i } as React.CSSProperties}><Gem className="h-4 w-4" aria-hidden /></span>
             ))}
           </div>
-          <p className="mt-3 text-sm leading-snug" style={{ color: palette.body }}>
+          <p className="mt-4">
             {missing === 0
-              ? `${step.avatarName} hat genug gesammelt — du darfst dir jetzt einen Schatz aussuchen!`
-              : `Fundstücke sind Splitter von Schätzen. Sammle ${missing} ${
-                  missing === 1 ? 'weiteres' : 'weitere'
-                }, dann darfst du dir in der Schatzkammer einen Schatz aussuchen.`}
+              ? `${step.avatarName} hat genug gesammelt. Du darfst dir jetzt einen Schatz aussuchen!`
+              : `Fundstücke sind Splitter von Schätzen. Sammle ${missing} ${missing === 1 ? 'weiteres' : 'weitere'}, dann darfst du dir in der Schatzkammer einen Schatz aussuchen.`}
           </p>
         </div>
       );
@@ -593,14 +364,9 @@ const StepContent: React.FC<{ step: FinaleStep; palette: StepPalette }> = ({ ste
 
     case 'outro':
       return (
-        <div className="text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.14em]" style={{ color: '#c98a2e' }}>
-            Und jetzt?
-          </p>
-          <p className="mt-3 text-sm leading-relaxed" style={{ color: palette.body }}>
-            Alles ist gespeichert. Deine Helden nehmen mit, was sie erlebt haben — in die nächste
-            Geschichte.
-          </p>
+        <div>
+          <p className="fin-lead">Und jetzt?</p>
+          <p className="mt-2">Alles ist gespeichert. Deine Helden nehmen mit, was sie erlebt haben: in die nächste Geschichte.</p>
         </div>
       );
 
@@ -614,19 +380,14 @@ const StepContent: React.FC<{ step: FinaleStep; palette: StepPalette }> = ({ ste
  * old "0 Avatare entwickelt" toast: honest, friendly, and free of any reward
  * promise.
  */
-export const StoryAlreadyReadNote: React.FC<{ isDark: boolean }> = ({ isDark }) => (
+export const StoryAlreadyReadNote: React.FC = () => (
   <motion.p
     initial={{ opacity: 0, y: 8 }}
     animate={{ opacity: 1, y: 0 }}
-    className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold"
-    style={{
-      borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(196,120,50,0.2)',
-      background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(196,120,50,0.07)',
-      color: isDark ? '#b9c2cf' : '#5c4e3e',
-    }}
+    className="mx-auto mt-4 flex w-fit max-w-full items-center gap-2.5 rounded-2xl bg-[var(--talea-surface-inset)] px-4 py-2.5 text-[15px] font-medium text-[var(--talea-text-secondary)]"
   >
-    <span aria-hidden>🔁</span>
-    Diese Geschichte kennst du schon — schön, dass du sie nochmal gelesen hast!
+    <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />
+    Diese Geschichte kennst du schon. Schön, dass du sie nochmal gelesen hast!
   </motion.p>
 );
 

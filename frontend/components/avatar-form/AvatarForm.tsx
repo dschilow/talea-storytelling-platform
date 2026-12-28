@@ -429,7 +429,7 @@ export const AvatarForm: React.FC<AvatarFormProps> = ({
           type="text"
           value={formData.name}
           onChange={(event) => updateFormData({ name: event.target.value })}
-          placeholder="Wie soll dein Avatar heissen?"
+          placeholder="Wie soll dein Avatar heißen?"
           className="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors focus:ring-2 read-only:cursor-not-allowed read-only:opacity-80"
           style={{
             borderColor: 'var(--talea-border-soft)',

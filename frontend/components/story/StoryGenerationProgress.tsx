@@ -36,7 +36,7 @@ const STEP_CONFIG = {
     step: 2,
     icon: Brain,
     title: "Erinnerungen abrufen",
-    description: "Sammle Erlebnisse und Persoenlichkeitsentwicklung",
+    description: "Sammle Erlebnisse und Persönlichkeitsentwicklung",
     estimatedTime: "2-3 Sek",
   },
   text: {

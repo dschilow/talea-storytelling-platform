@@ -129,7 +129,7 @@ const ArtifactDetailModal: React.FC<ArtifactDetailModalProps> = ({
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em]" style={{ borderColor: 'var(--talea-border-soft)', color: 'var(--talea-text-tertiary)' }}>
+              <div className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[14px] font-semibold" style={{ borderColor: 'var(--talea-border-soft)', color: 'var(--talea-text-tertiary)' }}>
                 <TypeIcon className="h-3.5 w-3.5" />
                 {typeMeta.label}
               </div>
@@ -184,7 +184,7 @@ const ArtifactDetailModal: React.FC<ArtifactDetailModalProps> = ({
                     background: 'var(--talea-surface-primary)',
                   }}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--talea-text-tertiary)' }}>
+                  <p className="text-[14px] font-semibold" style={{ color: 'var(--talea-text-tertiary)' }}>
                     {t('artifact.origin', 'Gefunden in')}
                   </p>
                   <button
@@ -215,7 +215,7 @@ const InfoBlock: React.FC<{ label: string; text: string; isDark: boolean }> = ({
       background: 'var(--talea-surface-primary)',
     }}
   >
-    <p className="text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--talea-text-tertiary)' }}>
+    <p className="text-[14px] font-semibold" style={{ color: 'var(--talea-text-tertiary)' }}>
       {label}
     </p>
     <p className="mt-1.5 text-sm leading-relaxed" style={{ color: 'var(--talea-text-secondary)' }}>

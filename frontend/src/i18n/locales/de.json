@@ -882,7 +882,7 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "subtitle": "Passe deine Präferenzen an",
+    "subtitle": "Konto, Kinderprofile, Aussehen und Abo.",
     "account": "Konto",
     "profile": "Profil",
     "language": "Sprache",
@@ -1431,6 +1431,21 @@
   },
   "homeScreen": {
     "imagesSkipped": "Bilder übersprungen",
+    "book": {
+      "bookmarkHere": "Hier liegt dein Lesezeichen",
+      "freshlyPrinted": "Frisch gedruckt",
+      "fromYourShelf": "Aus deinem Regal",
+      "progress": "{{percent}} % gelesen",
+      "continue": "Weiterlesen",
+      "read": "Lesen",
+      "blankTitle": "Diese Seite ist noch leer.",
+      "blankText": "Was soll als Nächstes passieren? Du entscheidest, wer mitspielt.",
+      "belongsTo": "Dieses Buch gehört",
+      "pullHint": "Zieh am Bändchen!",
+      "region": "Dein Geschichtenbuch",
+      "previousPage": "Zurückblättern",
+      "nextPage": "Weiterblättern"
+    },
     "loadingTitle": "Deine Geschichtenwelt wird geladen",
     "loadingSubtitle": "Gleich sind eure Geschichten, Figuren und Wissenswelten bereit.",
     "greeting": {

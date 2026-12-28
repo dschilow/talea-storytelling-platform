@@ -1,8 +1,7 @@
-import React, { useEffect, useId, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth, useUser } from "@clerk/clerk-react";
-import { motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, ArrowLeft, BookOpen, Check, ChevronDown, Plus, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BookOpen, Check, ChevronDown, PenLine, Plus, RefreshCw, RotateCcw } from "lucide-react";
 
 import type { Story } from "../../types/story";
 import type { CharacterSeriesChoice } from "./wizard-steps/StepCharacterSeries";
@@ -15,9 +14,13 @@ import {
   taleaDisplayFont,
   taleaInsetSurfaceClass,
   taleaPageShellClass,
-  taleaSurfaceClass,
 } from "@/components/talea/TaleaPastelPrimitives";
 import { cn } from "@/lib/utils";
+import RevealImage from "@/components/common/RevealImage";
+import { clothButtonClass, useClothBand } from "@/components/book/AreaHeader";
+import { clothFor } from "@/components/book/bookCloth";
+import { useOpenBook } from "@/components/book/bookOpening";
+import { EpisodeVolume } from "../Library/components/EpisodeVolume";
 import { resetCharacterSeries } from "../../utils/characterSeriesApi";
 import { useCharacterSeriesCatalogue, useStoryActions, useStoryLibrary } from "./library/useStoryLibrary";
 import {
@@ -30,7 +33,7 @@ import {
   seriesStoryPath,
   type SeriesShelf,
 } from "./library/storyShelves";
-import { AvatarFaces, SeriesPortrait, StoryCoverMedia, formatStoryDate, storyPreviewText } from "./library/StoryLibraryParts";
+import { AvatarFaces, SeriesPortrait, formatStoryDate, storyPreviewText } from "./library/StoryLibraryParts";
 
 /**
  * One Figurenserie of this family, like the page of a Talea Original: the figure, every episode in reading order, who
@@ -39,6 +42,7 @@ import { AvatarFaces, SeriesPortrait, StoryCoverMedia, formatStoryDate, storyPre
 const CharacterSeriesScreen: React.FC = () => {
   const { seriesId = "" } = useParams<{ seriesId: string }>();
   const navigate = useNavigate();
+  const openBook = useOpenBook();
   const { isLoaded, isSignedIn } = useUser();
   const { stories, loading, loadError, load, cancel, removeStory, profileId } = useStoryLibrary();
   const { catalogue, reload: reloadCatalogue } = useCharacterSeriesCatalogue(Boolean(isSignedIn));
@@ -76,11 +80,15 @@ const CharacterSeriesScreen: React.FC = () => {
   }
 
   const restartPath = (story: Story) => seriesStoryPath({ seriesId, avatarIds: (story.config?.avatars ?? []).map((avatar) => avatar.id), genre: story.config?.genre });
-  const openStory = (story: Story) => navigate(story.status === "error" ? restartPath(story) : `/story-reader/${story.id}`);
+  const openStory = (story: Story, source?: HTMLElement | null) => {
+    if (story.status === "error") navigate(restartPath(story));
+    else openBook(`/story-reader/${story.id}`, source);
+  };
   const title = shelf?.title ?? entry?.title ?? "Figurenabenteuer";
 
   return (
     <CharacterSeriesView
+      seriesId={seriesId}
       shelf={shelf}
       entry={entry}
       now={now}
@@ -96,19 +104,22 @@ const CharacterSeriesScreen: React.FC = () => {
 
 /** The series page itself: everything it shows comes in as props (the screen above loads it). */
 const CharacterSeriesView: React.FC<{
+  seriesId: string;
   shelf?: SeriesShelf;
   entry?: CharacterSeriesChoice;
   now: number;
   loadError?: string | null;
   menuFor: (story: Story) => TaleaCardMenuAction[];
-  onOpenStory: (story: Story) => void;
+  onOpenStory: (story: Story, source?: HTMLElement | null) => void;
   onCreate: () => void;
   onBack: () => void;
   adminSlot?: React.ReactNode;
-}> = ({ shelf, entry, now, loadError, menuFor, onOpenStory: openStory, onCreate, onBack, adminSlot }) => {
-  const reduceMotion = useReducedMotion();
+}> = ({ seriesId, shelf, entry, now, loadError, menuFor, onOpenStory: openStory, onCreate, onBack, adminSlot }) => {
+  useClothBand();
+  const printRef = useRef<HTMLDivElement>(null);
   const episodesHeadingId = useId();
   const castHeadingId = useId();
+  const cloth = clothFor(shelf?.id ?? entry?.id ?? seriesId);
   const title = shelf?.title ?? entry?.title ?? "Figurenabenteuer";
   const portrait = shelf?.portraitUrl ?? entry?.imageUrl ?? undefined;
   const description = shelf?.description ?? entry?.description;
@@ -131,8 +142,8 @@ const CharacterSeriesView: React.FC<{
       type="button"
       onClick={onCreate}
       className={primary
-        ? "inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-[#24160e] transition hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        : "inline-flex min-h-12 items-center gap-2 rounded-full bg-white/18 px-5 text-[15px] font-semibold text-white backdrop-blur-md transition hover:bg-white/26 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"}
+        ? clothButtonClass
+        : "inline-flex min-h-12 items-center gap-2 rounded-2xl px-4 text-[15.5px] font-semibold ring-2 ring-inset ring-[color-mix(in_srgb,var(--on-cloth)_45%,transparent)] transition-colors hover:bg-[color-mix(in_srgb,var(--on-cloth)_12%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--on-cloth)]"}
     >
       <Plus className="h-5 w-5" aria-hidden="true" /> Folge {nextEpisode} erstellen
     </button>
@@ -140,92 +151,70 @@ const CharacterSeriesView: React.FC<{
 
   return (
     <div className="pb-12" style={{ fontFamily: taleaBodyFont }}>
-      {/* ── Hero ── */}
-      <section className="relative isolate overflow-hidden bg-[#1d140f] text-white">
-        {cover ? (
-          <motion.img
-            src={cover}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[50%_35%]"
-            initial={{ scale: reduceMotion ? 1 : 1.06, opacity: reduceMotion ? 1 : 0.6 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: reduceMotion ? 0 : 1.4, ease: "easeOut" }}
-          />
-        ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(185,81,52,0.55),transparent_60%)]" aria-hidden="true" />
-        )}
-        {/* Phones stack more text over the picture, so the scrim reaches higher there; wider screens darken the text side. */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,12,8,0.95)_0%,rgba(20,12,8,0.6)_40%,rgba(20,12,8,0.15)_75%)] max-sm:bg-[linear-gradient(to_top,rgba(20,12,8,0.96)_0%,rgba(20,12,8,0.8)_55%,rgba(20,12,8,0.45)_100%)]" />
-        <div className="absolute inset-0 hidden bg-[linear-gradient(to_right,rgba(20,12,8,0.72)_0%,rgba(20,12,8,0.38)_42%,rgba(20,12,8,0)_68%)] sm:block" aria-hidden="true" />
-        <div className={cn(taleaPageShellClass, "relative flex min-h-[30rem] flex-col justify-between gap-8 pb-8 pt-4 sm:min-h-[34rem] sm:pb-10")}>
+      <header className="ah" data-cloth={cloth}>
+        <div className="ah-cloth" aria-hidden />
+        <div className={cn(taleaPageShellClass, "text-[var(--on-cloth)]")}>
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-black/35 px-4 text-[14px] font-semibold backdrop-blur-md transition hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-white"
+            className="-ml-2 mt-1 inline-flex h-11 w-fit items-center gap-2 rounded-2xl px-2 text-[15px] font-semibold opacity-90 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-[var(--on-cloth)]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Meine Geschichten
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" /> Meine Geschichten
           </button>
-          <div className="flex max-w-2xl flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <SeriesPortrait src={portrait} size="lg" className="ring-white/80" />
-              <span className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#ffd9c4]">Figurenabenteuer · Eure Serie</span>
+          <div className="og-hero">
+            <div className="min-w-0">
+              {portrait && cover ? <SeriesPortrait src={portrait} size="lg" className="mb-4 ring-[#fffaf0]" /> : null}
+              <h1 className="ah-title">{title}</h1>
+              {description ? <p className="mt-5 max-w-xl text-[17px] leading-relaxed">{description}</p> : null}
+              <p className="mt-3 text-[14.5px] opacity-85">{meta}</p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {firstUnread ? (
+                  <button type="button" onClick={() => openStory(firstUnread, printRef.current)} className={clothButtonClass}>
+                    <BookOpen className="h-5 w-5" aria-hidden="true" /> {firstUnreadEpisode ? `Folge ${firstUnreadEpisode} lesen` : "Weiterlesen"}
+                  </button>
+                ) : null}
+                {createButton(!firstUnread)}
+                {shelf?.generating ? (
+                  <span className="inline-flex min-h-12 items-center gap-2 text-[15.5px] font-semibold">
+                    <PenLine className="h-5 w-5 motion-safe:animate-pulse" aria-hidden="true" /> {nextEpisode ? `Folge ${nextEpisode} wird geschrieben …` : "Neue Folge wird geschrieben …"}
+                  </span>
+                ) : null}
+              </div>
             </div>
-            <h1 className="text-[2.3rem] font-bold leading-[1.02] [text-wrap:balance] sm:text-[3.2rem]" style={{ fontFamily: taleaDisplayFont }}>
-              {title}
-            </h1>
-            {description ? <p className="text-[16px] leading-relaxed text-white/88">{description}</p> : null}
-            <p className="text-[13px] font-medium text-white/75">{meta}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2.5">
-              {firstUnread ? (
-                <button
-                  type="button"
-                  onClick={() => openStory(firstUnread)}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-[#24160e] transition hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <BookOpen className="h-5 w-5" aria-hidden="true" /> {firstUnreadEpisode ? `Folge ${firstUnreadEpisode} lesen` : "Weiterlesen"}
-                </button>
-              ) : null}
-              {createButton(!firstUnread)}
-              {shelf?.generating ? (
-                <span className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white/18 px-5 text-[15px] font-semibold text-white backdrop-blur-md">
-                  <Sparkles className="h-5 w-5 motion-safe:animate-pulse" aria-hidden="true" /> {nextEpisode ? `Folge ${nextEpisode} wird geschrieben …` : "Neue Folge wird geschrieben …"}
-                </span>
-              ) : null}
-            </div>
+            {cover ? (
+              <div ref={printRef} className="og-hero-print"><RevealImage src={cover} alt="" loading="eager" /></div>
+            ) : portrait ? (
+              <div className="og-hero-print bg-[#fffaf0]"><RevealImage src={portrait} alt="" loading="eager" className="!object-contain mix-blend-multiply" /></div>
+            ) : null}
           </div>
         </div>
-      </section>
+      </header>
 
-      <div className={cn(taleaPageShellClass, "mt-8 space-y-10")}>
+      <div className={cn(taleaPageShellClass, "mt-9 space-y-14")}>
         {/* ── Episodes ── */}
         <section aria-labelledby={episodesHeadingId}>
-          <h2 id={episodesHeadingId} className="px-1 text-[1.35rem] font-bold text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>
+          <h2 id={episodesHeadingId} className="growth-title" style={{ fontFamily: taleaDisplayFont }}>
             Folgen
           </h2>
           {loadError && shelf ? <p role="alert" className="mt-2 px-1 text-[14px] text-[var(--talea-text-secondary)]">{loadError}</p> : null}
-          <ol className="mt-4 flex flex-col gap-3">
+          <ol className="ep-grid mt-7">
             {(shelf?.episodes ?? []).map((story) => (
               <li key={story.id}>
-                <EpisodeRow story={story} episode={seriesEpisodeOf(story) ?? (story.status === "generating" ? nextEpisode : null)} menu={menuFor(story)} onOpen={() => openStory(story)} now={now} />
+                <EpisodeEntry seriesId={seriesId} story={story} episode={seriesEpisodeOf(story) ?? (story.status === "generating" ? nextEpisode : null)} menu={menuFor(story)} onOpen={(source) => openStory(story, source)} now={now} />
               </li>
             ))}
             {canCreate && nextEpisode ? (
               <li>
-                <button
-                  type="button"
-                  onClick={onCreate}
-                  className="group flex w-full items-center gap-3 rounded-[1.375rem] border-2 border-dashed border-[var(--talea-border-accent)] bg-[color-mix(in_srgb,var(--primary)_6%,transparent)] p-2.5 text-left transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_11%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] sm:gap-5 sm:p-3"
-                >
-                  <span className="flex aspect-[3/2] w-[38%] max-w-[15rem] shrink-0 items-center justify-center rounded-[12px] bg-[var(--talea-surface-primary)]">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[0_8px_20px_color-mix(in_srgb,var(--primary)_35%,transparent)] transition-transform duration-200 group-hover:scale-105 motion-reduce:group-hover:scale-100">
-                      <Plus className="h-6 w-6" aria-hidden="true" />
-                    </span>
+                <button type="button" onClick={onCreate} className="ep-hit ep-entry">
+                  {/* An empty volume: the next book of the series, still to be written. */}
+                  <span className="ep ep-blank" data-cloth={cloth}>
+                    <span className="ep-spine"><span>{nextEpisode}</span></span>
+                    <span className="ep-blank-page"><span className="ep-blank-plus"><Plus className="h-7 w-7" aria-hidden="true" /></span></span>
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1 py-1">
-                    <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--primary)]">Folge {nextEpisode}</span>
-                    <span className="text-[16px] font-semibold leading-snug text-[var(--talea-text-primary)] sm:text-[17px]">{shelf?.completeCount ? "Wie geht es weiter?" : "Eure erste Begegnung"}</span>
-                    <span className="text-[14px] leading-snug text-[var(--talea-text-secondary)]">
-                      {nextNames ? `Mit ${nextNames} die nächste Folge erzählen` : shelf?.completeCount ? "Die nächste Folge erzählen" : "Wählt eure Avatare und lernt die Figur kennen"}
+                  <span className="block min-w-0">
+                    <span className="ep-title block">{shelf?.completeCount ? "Wie geht es weiter?" : "Eure erste Begegnung"}</span>
+                    <span className="ep-meta mt-1.5 block">
+                      {nextNames ? `Mit ${nextNames} Folge ${nextEpisode} erzählen` : shelf?.completeCount ? `Folge ${nextEpisode} erzählen` : "Wählt eure Avatare und lernt die Figur kennen"}
                     </span>
                   </span>
                 </button>
@@ -247,10 +236,10 @@ const CharacterSeriesView: React.FC<{
               </span>
               <ChevronDown className="h-5 w-5 shrink-0 text-[var(--talea-text-secondary)] transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
             </summary>
-            <ol className="mt-4 flex flex-col gap-3">
+            <ol className="ep-grid mt-6">
               {shelf.earlier.map((story) => (
                 <li key={story.id}>
-                  <EpisodeRow story={story} episode={seriesEpisodeOf(story)} menu={menuFor(story)} onOpen={() => openStory(story)} now={now} />
+                  <EpisodeEntry seriesId={seriesId} story={story} episode={seriesEpisodeOf(story)} menu={menuFor(story)} onOpen={(source) => openStory(story, source)} now={now} />
                 </li>
               ))}
             </ol>
@@ -260,10 +249,10 @@ const CharacterSeriesView: React.FC<{
         {/* ── Cast ── */}
         {castStory ? (
           <section aria-labelledby={castHeadingId}>
-            <h2 id={castHeadingId} className="px-1 text-[1.35rem] font-bold text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>
+            <h2 id={castHeadingId} className="growth-title" style={{ fontFamily: taleaDisplayFont }}>
               Mit dabei
             </h2>
-            <p className="mt-1 px-1 text-[15px] text-[var(--talea-text-secondary)]">Eure Avatare und alle Figuren, die ihr in dieser Serie getroffen habt. Tippt auf eine Figur für ihr Profil.</p>
+            <p className="mt-2 max-w-2xl text-[15.5px] leading-relaxed text-[var(--talea-text-secondary)]">Eure Avatare und alle Figuren, die ihr in dieser Serie getroffen habt. Tippt auf eine Figur für ihr Profil.</p>
             <StoryParticipantsDialog story={castStory} maxVisible={12} className="mt-4" />
           </section>
         ) : null}
@@ -285,13 +274,14 @@ function castOf(shelf: SeriesShelf): Story | null {
   return { ...base, id: `series-${shelf.id}`, config: { ...base.config, avatars, characters: shelf.figures } };
 }
 
-const EpisodeRow: React.FC<{
+const EpisodeEntry: React.FC<{
+  seriesId: string;
   story: Story;
   episode: number | null;
   menu: TaleaCardMenuAction[];
-  onOpen: () => void;
+  onOpen: (source: HTMLElement) => void;
   now: number;
-}> = ({ story, episode, menu, onOpen, now }) => {
+}> = ({ seriesId, story, episode, menu, onOpen, now }) => {
   const read = isStoryRead(story);
   const fresh = isNewStory(story, now);
   const writing = story.status === "generating";
@@ -301,45 +291,34 @@ const EpisodeRow: React.FC<{
   const title = writing ? "Neue Folge entsteht" : story.title;
   const text = writing ? "Talea schreibt gerade die nächste Folge. Das dauert nur ein paar Minuten." : storyPreviewText(story);
   return (
-    <div className={cn(taleaSurfaceClass, "group flex gap-3 p-2.5 sm:gap-5 sm:p-3")}>
+    <div className="group relative">
       <button
         type="button"
-        onClick={onOpen}
-        className="flex min-w-0 flex-1 gap-3 rounded-[14px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] sm:gap-5"
+        onClick={(event) => onOpen(event.currentTarget)}
+        className="ep-hit ep-entry"
         aria-label={`${label}: ${title}${read ? " (gelesen)" : fresh ? " (neu)" : failed ? " (fehlgeschlagen, neu starten)" : ""}`}
       >
-        <span className="relative aspect-[3/2] w-[38%] max-w-[15rem] shrink-0 overflow-hidden rounded-[12px] bg-[var(--talea-media-skeleton)]">
-          {writing ? (
-            <span className="flex h-full w-full items-center justify-center [background:var(--talea-gradient-warm)] text-[var(--primary)]">
-              <Sparkles className="h-7 w-7 motion-safe:animate-pulse" aria-hidden="true" />
-            </span>
-          ) : (
-            <StoryCoverMedia src={story.coverImageUrl} alt="" rounded="rounded-none" fallbackIconClassName="h-9 w-9" />
-          )}
-          {failed ? <span className="absolute inset-0 bg-black/35" aria-hidden="true" /> : null}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-1 pr-11">
-          <span className="flex flex-wrap items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--talea-text-tertiary)]">
-            {label}
-            {fresh ? <span className="rounded-full bg-[var(--primary)] px-2 py-0.5 text-[10px] text-white">Neu</span> : null}
-          </span>
-          <span className="line-clamp-2 text-[16px] font-semibold leading-snug text-[var(--talea-text-primary)] sm:text-[17px]">{title}</span>
-          <span className="line-clamp-2 text-[14px] leading-snug text-[var(--talea-text-secondary)] max-sm:hidden">{text}</span>
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--talea-text-secondary)]">
-            {writing ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300">Wird gerade geschrieben …</span>
-            ) : failed ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-rose-700 dark:text-rose-300"><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Nicht fertig geworden · neu starten</span>
+        <EpisodeVolume
+          seriesSlug={seriesId}
+          card={{ episode, coverImageUrl: story.coverImageUrl, available: !writing, isNew: fresh && !writing, wrapLabel: "Wird geschrieben" }}
+          className={cn(failed && "saturate-[0.35]")}
+        />
+        <span className="block min-w-0 pr-11">
+          <span className="ep-title line-clamp-3">{title}</span>
+          <span className="ep-meta mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            {failed ? (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-rose-700 dark:text-rose-300"><AlertTriangle className="h-4 w-4" aria-hidden="true" /> Nicht fertig geworden · neu starten</span>
             ) : read ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300"><Check className="h-3.5 w-3.5" aria-hidden="true" /> Gelesen</span>
-            ) : (
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300"><Check className="h-4 w-4" aria-hidden="true" /> Gelesen</span>
+            ) : writing ? null : (
               <span>{formatStoryDate(story.createdAt)}</span>
             )}
             <AvatarFaces people={story.config?.avatars ?? []} />
           </span>
+          <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-[var(--talea-text-secondary)] max-sm:hidden">{text}</span>
         </span>
       </button>
-      <TaleaCardMenu actions={menu} label={`Aktionen für ${story.title}`} tone="surface" revealOnHover className="!absolute right-2.5 top-2.5" />
+      <TaleaCardMenu actions={menu} label={`Aktionen für ${story.title}`} tone="surface" revealOnHover className="!absolute right-0 top-0 sm:right-2 sm:top-2" />
     </div>
   );
 };

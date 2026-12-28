@@ -1,0 +1,410 @@
+/* The open picture book on the start page (see OpenBook.tsx). */
+
+.ob {
+  position: relative;
+  width: 100%;
+  --ob-gutter: rgba(62, 34, 18, 0.34);
+  /* Printed paper stays paper at night: colours inside the book do not follow the theme. */
+  --primary: #b34a2d;
+  --primary-foreground: #fffaf0;
+  --talea-surface-inset: #f1e4cf;
+  --talea-text-primary: var(--talea-book-ink);
+  --talea-text-secondary: var(--talea-book-ink-soft);
+}
+
+.ob-scene {
+  position: relative;
+  margin: 0 auto;
+  perspective: 2300px;
+  perspective-origin: 50% 38%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 1.15s cubic-bezier(0.5, 0.05, 0.16, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-scene { cursor: grab; }
+  .ob-scene:active { cursor: grabbing; }
+}
+
+/* Closed, only the right half of the book is there: keep it in the middle. */
+.ob[data-lid='closed'][data-mode='spread'] .ob-scene { transform: translateX(-25%); }
+
+/* Cover boards, one cloth, visible as an edge around the pages. */
+.ob-boards {
+  position: absolute;
+  inset: -11px -12px -13px;
+  border-radius: 9px;
+  background-color: var(--cloth);
+  background-image: linear-gradient(to right, transparent 48.4%, rgba(0, 0, 0, 0.42) 49.6%, rgba(0, 0, 0, 0.42) 50.4%, transparent 51.6%), var(--talea-linen);
+  background-size: auto, 256px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 44px 60px -26px rgba(24, 12, 5, 0.72),
+    0 16px 22px -10px rgba(24, 12, 5, 0.42);
+}
+
+.ob[data-mode='single'] .ob-boards {
+  left: -6px;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.44), transparent 10px), var(--talea-linen);
+}
+
+/* The rest of the page block: a few sheets that stick out under the open ones. */
+.ob-block {
+  position: absolute;
+  inset: 0 -5px -5px;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(to right, #f5e9d6 0 1px, #cdb999 1px 2px) left / 5px 100% no-repeat,
+    repeating-linear-gradient(to right, #f5e9d6 0 1px, #cdb999 1px 2px) right / 5px 100% no-repeat,
+    repeating-linear-gradient(to bottom, #f5e9d6 0 1px, #cdb999 1px 2px) bottom / 100% 5px no-repeat;
+}
+
+.ob[data-mode='single'] .ob-block { left: 0; }
+
+.ob-page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+}
+
+.ob-page--left { left: 0; border-radius: 4px 0 0 4px; }
+.ob-page--right { right: 0; border-radius: 0 4px 4px 0; }
+.ob-page--only { left: 0; width: 100%; border-radius: 0 4px 4px 0; }
+
+/* Paper dips into the binding. */
+.ob-page::after,
+.ob-slice::after,
+.ob-lid-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ob-page--left::after,
+.ob-face--back .ob-slice::after,
+.ob-lid-back::after {
+  background: linear-gradient(to left, var(--ob-gutter) 0, rgba(62, 34, 18, 0.13) 3.4%, rgba(62, 34, 18, 0.03) 9%, transparent 17%);
+}
+
+.ob-page--right::after,
+.ob-page--only::after,
+.ob-face:not(.ob-face--back) .ob-slice::after {
+  background: linear-gradient(to right, var(--ob-gutter) 0, rgba(62, 34, 18, 0.15) 3%, rgba(255, 246, 230, 0.12) 7%, transparent 15%);
+}
+
+/* ── Text page ── */
+.ob-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 3.4vw, 2.9rem) clamp(1.9rem, 4vw, 3.4rem) clamp(1.6rem, 3vw, 2.4rem) clamp(1.5rem, 3.4vw, 2.9rem);
+  color: var(--talea-book-ink);
+  text-align: left;
+}
+
+/* ── Picture page ── the square cover is printed whole ── */
+.ob-plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ob-plate img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ── One page on a phone: picture above, text below ── */
+.ob-single { position: absolute; inset: 0; display: block; }
+.ob-single-picture { position: absolute; inset: 0 0 auto; aspect-ratio: 1; display: block; }
+.ob-single-text { position: absolute; inset: auto 0 0; top: calc(100cqw); display: block; }
+.ob[data-mode='single'] .ob-scene { container-type: inline-size; }
+.ob[data-mode='single'] .ob-single-text .ob-text,
+.ob[data-mode='single'] .ob-text { position: absolute; padding: 1.05rem 1.35rem 1.25rem 1.6rem; }
+
+/* ── The page in the air ── */
+.ob-leaf {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.ob-strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ob-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background-color: var(--talea-book-paper);
+}
+
+.ob-face--back { transform: rotateY(180deg); }
+.ob-slice { position: absolute; top: 0; bottom: 0; display: block; overflow: hidden; }
+
+.ob-shade { position: absolute; inset: 0; }
+.ob-shade--front { background: linear-gradient(to right, rgb(42 22 11 / var(--fa, 0)), rgb(42 22 11 / var(--fb, 0))); }
+.ob-shade--behind { background: linear-gradient(to left, rgb(42 22 11 / var(--ba, 0)), rgb(42 22 11 / var(--bb, 0))); }
+
+/* What the lifted page throws on the pages below. */
+.ob-cast {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(var(--lift, 0) * 0.62);
+  background: linear-gradient(
+    to right,
+    transparent calc(50% - var(--turned, 0) * 50%),
+    rgba(35, 18, 8, 0.5) calc(50% - var(--turned, 0) * 20%),
+    rgba(35, 18, 8, 0.6) 50%,
+    rgba(35, 18, 8, 0.42) calc(50% + (1 - var(--turned, 0)) * 26%),
+    transparent calc(50% + (1 - var(--turned, 0)) * 50%)
+  );
+}
+
+.ob[data-mode='single'] .ob-cast { background: linear-gradient(to right, rgba(35, 18, 8, 0.6), transparent calc((1 - var(--turned, 0)) * 100%)); }
+
+/* ── Cover, opens once per visit ── */
+.ob-lid {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  bottom: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transition: transform 1.2s cubic-bezier(0.5, 0.05, 0.16, 1);
+}
+
+.ob-lid-front,
+.ob-lid-back { position: absolute; backface-visibility: hidden; }
+
+.ob-lid-front {
+  inset: -11px -12px -13px -6px;
+  overflow: hidden;
+  border-radius: 4px 9px 9px 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.ob-lid-front::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7%;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.15) 24%, transparent 58%, rgba(0, 0, 0, 0.36) 82%, rgba(255, 255, 255, 0.12));
+}
+
+.ob-lid-back { inset: 0; transform: rotateY(180deg); box-shadow: 0 0 0 11px var(--cloth); }
+.ob[data-lid='opening'] .ob-lid { transform: rotateY(-180deg); }
+.ob[data-mode='single'][data-lid='opening'] .ob-lid { opacity: 0; transition: transform 1.2s cubic-bezier(0.5, 0.05, 0.16, 1), opacity 0.3s 0.75s; }
+
+.ob[data-lid][data-mode='spread'] .ob-page--left { visibility: hidden; }
+.ob[data-lid][data-mode='spread'] .ob-boards { clip-path: inset(-90px -90px -110px 50%); }
+.ob[data-lid][data-mode='spread'] .ob-block { clip-path: inset(0 0 0 50%); }
+
+/* ── Corner to turn the page, and the way back ── */
+.ob-corner {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  width: 86px;
+  height: 86px;
+  cursor: pointer;
+}
+
+/* The folded paper corner itself. */
+.ob-corner::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--fold, 46px);
+  height: var(--fold, 46px);
+  border-radius: 7px 0 0 0;
+  background:
+    linear-gradient(135deg, #fffaf0 0, #f1e2ca 38%, #d2b993 49%, rgba(60, 32, 16, 0.55) 50%, var(--talea-book-paper-shade) 51%);
+  box-shadow: -4px -4px 10px -3px rgba(44, 22, 10, 0.4);
+  transition: width 0.3s var(--book-ease), height 0.3s var(--book-ease);
+}
+
+.ob-corner-arrow {
+  position: absolute;
+  right: 20px;
+  bottom: 21px;
+  width: 17px;
+  height: 17px;
+  color: var(--talea-book-ink);
+  transform: rotate(-0deg);
+  transition: transform 0.3s var(--book-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-corner:hover { --fold: 66px; }
+  .ob-corner:hover .ob-corner-arrow { transform: translate(-9px, -9px) scale(1.15); }
+}
+
+.ob-corner:focus-visible { outline: 3px solid var(--primary); outline-offset: -4px; border-radius: 8px; }
+
+.ob-return {
+  position: absolute;
+  z-index: 5;
+  left: -11px;
+  bottom: 26px;
+  display: grid;
+  width: 44px;
+  height: 48px;
+  place-items: center;
+  border-radius: 0 12px 12px 0;
+  background: var(--talea-book-paper-shade);
+  color: var(--talea-book-ink);
+  box-shadow: 0 8px 16px -9px rgba(44, 22, 10, 0.7);
+  transition: transform 0.25s var(--book-ease), background-color 0.2s;
+}
+
+.ob-return:hover { background: var(--talea-book-paper); transform: translateX(-3px); }
+.ob-return:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ob[data-mode='single'] .ob-return { left: -6px; bottom: auto; top: 14px; }
+
+/* ── Ribbon ── */
+.ob-ribbon { position: absolute; z-index: 5; pointer-events: none; }
+.ob-ribbon-svg { display: block; overflow: visible; filter: drop-shadow(1px 4px 4px rgba(40, 18, 8, 0.4)); }
+.ob-ribbon-body { pointer-events: auto; cursor: grab; touch-action: none; }
+.ob-ribbon-body:active { cursor: grabbing; }
+
+@keyframes ob-hint-in { from { opacity: 0; transform: translateX(-8px) rotate(-3deg); } }
+
+.ob-ribbon-hint {
+  position: absolute;
+  width: max-content;
+  max-width: 15rem;
+  font-size: 15px;
+  color: var(--band-ink, #fff7ec);
+  transform: rotate(-3deg);
+  animation: ob-hint-in 0.6s 1.6s var(--book-ease) both;
+}
+
+/* ── The band the book lies on ── */
+.hb {
+  position: relative;
+  isolation: isolate;
+  margin-top: calc((4rem + env(safe-area-inset-top)) * -1);
+  padding-top: calc(4rem + env(safe-area-inset-top) + 0.6rem);
+  padding-bottom: 5.6rem;
+  --band-ink: #fff7ec;
+}
+
+.hb[data-cloth='mustard'] { --band-ink: #3e281f; }
+
+@media (min-width: 768px) {
+  .hb {
+    margin-top: calc((3.5rem + env(safe-area-inset-top)) * -1);
+    padding-top: calc(3.5rem + env(safe-area-inset-top) + 0.9rem);
+    padding-bottom: 6.4rem;
+  }
+}
+
+.hb-cloth {
+  position: absolute;
+  z-index: -1;
+  inset: -20rem 0 0;
+  overflow: hidden;
+  background-color: var(--cloth);
+  background-image:
+    radial-gradient(62rem 30rem at 50% calc(100% - 23rem), rgba(255, 236, 200, 0.24), transparent 72%),
+    linear-gradient(to bottom, transparent 45%, color-mix(in srgb, var(--cloth-deep) 78%, transparent)),
+    var(--talea-linen);
+  background-size: auto, auto, 256px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-scene, .ob-lid { transition: none; }
+}
+
+/* One page at a time: the greeting moves onto the cloth, the second button below the book. */
+.hb-inner { container-type: inline-size; }
+.hb-new { display: flex; }
+@container (min-width: 680px) {
+  .hb-greeting, .hb-new { display: none; }
+}
+.ob[data-mode='single'] :is(.ob-greeting, .ob-only-spread) { display: none; }
+.ob-only-spread { display: block; }
+
+/* A printed paragraph with an initial, like in the book the child is about to open. */
+.ob-story-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+.ob-story-text::first-letter {
+  float: left;
+  margin: 0.07em 0.09em 0 0;
+  font-family: var(--talea-font-display);
+  font-size: 3.15em;
+  line-height: 0.78;
+  color: var(--primary);
+}
+.ob-folio {
+  position: absolute;
+  bottom: 1.3rem;
+  right: 3rem;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: #a08a78;
+}
+.ob[data-mode='single'] .ob-folio { display: none; }
+
+/* Bookplate on the closed cover. */
+.ob-exlibris {
+  position: absolute;
+  top: 50%;
+  left: 53%;
+  width: min(66%, 19rem);
+  padding: 1.4rem 1rem 1.2rem;
+  transform: translate(-50%, -58%);
+  border-radius: 3px;
+  background: #fffaf0 var(--talea-paper-grain);
+  background-size: 256px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 5px #fffaf0, inset 0 0 0 6px color-mix(in srgb, var(--cloth) 60%, transparent);
+  color: #5c4336;
+  text-align: center;
+}
+
+/* While the page loads the closed book already lies there. */
+.hb-waiting {
+  position: relative;
+  width: min(100%, 430px);
+  height: 560px;
+  margin: 0 auto;
+  border-radius: 4px 10px 10px 4px;
+  background: color-mix(in srgb, var(--cloth-deep) 60%, var(--cloth)) var(--talea-linen);
+  background-size: 256px;
+  box-shadow: 0 44px 60px -26px rgba(24, 12, 5, 0.6);
+}
+@container (min-width: 680px) { .hb-waiting { height: 540px; } }
+
+.ob .ob-greeting .talea-hand, .hb-greeting .talea-hand, .ob-exlibris .talea-hand { font-weight: 400; }
+/* On a phone the note stands left of the ribbon, inside the screen. */
+.ob[data-mode='single'] .ob-ribbon-hint { left: auto !important; right: calc(50% + 20px); transform: rotate(2deg); }

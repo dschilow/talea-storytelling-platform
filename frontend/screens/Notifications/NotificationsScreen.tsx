@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   Archive, ArchiveRestore, ArrowUpRight, Bell, BellOff, Check, CheckCheck,
   ChevronDown, Inbox, LoaderCircle, MailCheck, Pin, Plus, RefreshCw, Search, SlidersHorizontal, Trash2, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { AreaHeader } from '@/components/book/AreaHeader';
 import { useBackend } from '@/hooks/useBackend';
 import { useNotifications } from '@/contexts/NotificationsContext';
 import { useOptionalUserAccess } from '@/contexts/UserAccessContext';
@@ -95,7 +95,6 @@ export default function NotificationsScreen() {
   const navigate = useNavigate();
   const profiles = useOptionalChildProfiles();
   const { isAdmin } = useOptionalUserAccess();
-  const reducedMotion = useReducedMotion();
   const [feed, setFeed] = useState<ListNotificationsResponse | null>(null);
   const [kind, setKind] = useState<NotificationKind | undefined>();
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -191,32 +190,11 @@ export default function NotificationsScreen() {
   };
   const clearFilters = () => { setSearch(''); setQuery(''); setKind(undefined); setUnreadOnly(false); };
   const allDisabled = preferences && !Object.values(preferences).some(Boolean);
-  const personalCount = summary?.counts.sharing ?? 0;
-  const contentCount = (summary?.counts.audio ?? 0) + (summary?.counts.character ?? 0);
 
   return (
+    <>
+    <AreaHeader icon="notifications" title="Mitteilungen" meta="Neue Folgen, neue Figuren und was andere mit euch teilen." />
     <div className="notifications-page">
-      <motion.header className="notification-hero" initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-        <div>
-          <span className="notification-eyebrow"><span className="notification-live-dot" /> NEUES AUS DEINER TALEA-WELT</span>
-          <h1>Mitteilungen<span className="notification-heading-dot">.</span></h1>
-          <p>Schau, was neu ist! Hier warten frische Audio-Dokus,<br className="hidden sm:block" /> neue Charaktere und kleine Überraschungen auf dich.</p>
-        </div>
-        <div className="notification-hero-mark" aria-hidden="true"><span className="notification-stamp-label">TALEA POST</span><Bell size={43} strokeWidth={1.15} /><span className="notification-stamp-line" /><span>FÜR DICH</span></div>
-      </motion.header>
-
-      <div className="notification-overview" aria-label="Übersicht">
-        <button type="button" onClick={() => { setArchived(false); setKind(undefined); setUnreadOnly(true); }} className="notification-overview-item">
-          <span className="notification-overview-icon"><Inbox size={18} /></span><div><strong>{summary ? summary.unreadCount : '–'}</strong><span>Ungelesen</span></div><ArrowUpRight size={16} />
-        </button>
-        <button type="button" onClick={() => { setArchived(false); setKind('sharing'); setUnreadOnly(false); }} className="notification-overview-item">
-          <span className="notification-overview-icon"><MailCheck size={18} /></span><div><strong>{summary ? personalCount : '–'}</strong><span>Mit dir geteilt · neu</span></div><ArrowUpRight size={16} />
-        </button>
-        <div className="notification-overview-item">
-          <span className="notification-overview-icon"><Bell size={18} /></span><div><strong>{summary ? contentCount : '–'}</strong><span>Neue Inhalte</span></div>
-        </div>
-      </div>
-
       <div className="notification-layout">
         <section className="notification-inbox" aria-label="Mitteilungseingang">
           <div className="notification-inbox-heading">
@@ -303,5 +281,6 @@ export default function NotificationsScreen() {
         </DialogContent>
       </Dialog>
     </div>
+    </>
   );
 }

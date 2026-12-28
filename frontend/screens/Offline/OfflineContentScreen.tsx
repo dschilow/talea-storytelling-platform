@@ -353,7 +353,6 @@ const OfflineContentScreen: React.FC = () => {
           <TaleaLoadingState
             title="Offline-Bibliothek wird geladen"
             subtitle="Gespeicherte Inhalte werden vorbereitet"
-            icon={<BookOpen className="h-9 w-9" />}
           />
         ) : totalItems === 0 ? (
           <EmptyState

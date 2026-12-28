@@ -196,7 +196,7 @@ const ParticipantProfile: React.FC<{ participant: StoryParticipant }> = ({ parti
 
           {participant.backstory && participant.backstory !== participant.description ? (
             <section className="mt-6 border-t border-[var(--talea-border-light)] pt-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--talea-text-tertiary)]">Vorgeschichte</p>
+              <p className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">Vorgeschichte</p>
               <p className="mt-2 text-sm leading-6 text-[var(--talea-text-secondary)]">{participant.backstory}</p>
             </section>
           ) : null}
@@ -205,13 +205,13 @@ const ParticipantProfile: React.FC<{ participant: StoryParticipant }> = ({ parti
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {participant.dominantPersonality ? (
                 <section className="rounded-2xl border border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--talea-text-tertiary)]">Persönlichkeit</p>
+                  <p className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">Persönlichkeit</p>
                   <p className="mt-2 font-semibold text-[var(--talea-text-primary)]">{humanize(participant.dominantPersonality)}</p>
                 </section>
               ) : null}
               {participant.quirk || participant.species ? (
                 <section className="rounded-2xl border border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--talea-text-tertiary)]">Besonderheit</p>
+                  <p className="text-[14px] font-semibold text-[var(--talea-text-tertiary)]">Besonderheit</p>
                   <p className="mt-2 text-sm font-medium leading-6 text-[var(--talea-text-secondary)]">{participant.quirk || participant.species}</p>
                 </section>
               ) : null}
@@ -353,7 +353,7 @@ export function StoryParticipantsDialog({ story, maxVisible = 4, className }: St
                     <ParticipantPortrait participant={participant} decorative className="h-9 w-9 rounded-xl" />
                     <span>
                       <span className="block max-w-[150px] truncate text-xs font-bold">{participant.name}</span>
-                      <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide opacity-70">{participant.roleLabel}</span>
+                      <span className="mt-0.5 block text-[14px] font-semibold opacity-70">{participant.roleLabel}</span>
                     </span>
                   </button>
                 );
