@@ -93,6 +93,8 @@
   box-shadow: none !important;
   padding: 0 !important;
 }
+/* Clerk's box clips with a rounded corner; without a card around it that cut the first label and the focus ring. */
+.auth-clerk-wrap :where(.cl-card, .cl-cardBox) { border-radius: 0 !important; overflow: visible !important; }
 .auth-clerk-wrap .cl-footer { background: transparent !important; border: none !important; box-shadow: none !important; }
 .auth-clerk-wrap .cl-formFieldInput {
   min-height: 48px !important;
