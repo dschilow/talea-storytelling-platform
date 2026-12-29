@@ -55,10 +55,10 @@ export const Billboard: React.FC<{
             aria-hidden="true"
             className="og-board-print"
             onClick={open}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 90, rotate: 5 }}
-            animate={{ opacity: 1, x: 0, rotate: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -50, rotate: -4 }}
-            transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.22, 0.9, 0.24, 1] }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.07 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 1.1, ease: [0.22, 0.9, 0.24, 1] }}
           >
             {current.coverImageUrl ? <img src={current.coverImageUrl} alt="" draggable={false} /> : null}
           </motion.button>

@@ -1,0 +1,38 @@
+/* Cut-paper scenery on the lower edge of a header. */
+.pv {
+  --px: 0;
+  position: absolute;
+  bottom: 0;
+  aspect-ratio: 1800 / 1200;
+  pointer-events: none;
+  perspective: 1100px;
+  perspective-origin: 50% 20%;
+}
+.pv-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(-86deg);
+  opacity: 0;
+}
+.pv[data-up] .pv-sheet {
+  transform: translate3d(calc(var(--px) * var(--depth, 0) * 1px), 0, 0);
+  opacity: 1;
+  transition: transform 1.05s var(--book-spring) var(--late, 0s), opacity 0.2s linear var(--late, 0s);
+}
+.pv canvas { display: block; width: 100%; height: auto; }
+.pv-back { --depth: -7; --late: 0.05s; filter: drop-shadow(5px 9px 9px rgba(18, 8, 2, 0.34)); }
+.pv-cast { --depth: 5; --late: 0.3s; display: flex; inset: auto 6% 3%; align-items: flex-end; justify-content: center; gap: 0; height: 58%; filter: drop-shadow(5px 6px 5px rgba(18, 8, 2, 0.36)); }
+.pv-front { --depth: 12; --late: 0.18s; filter: drop-shadow(3px 4px 5px rgba(18, 8, 2, 0.32)); }
+
+.pv-figure { display: block; height: calc(100% - var(--at) * 7%); margin-inline: -1.5%; }
+.pv-figure:nth-child(even) { order: -1; }
+.pv-figure img { display: block; width: auto; height: 100%; max-width: none; }
+
+/* A photo cannot be cut out: it stands there as an arched card. */
+.pv-figure img.pv-photo { height: 88%; aspect-ratio: 3 / 4; border: 0.3rem solid #fffdf7; border-radius: 99rem 99rem 0.3rem 0.3rem; object-fit: cover; object-position: 50% 15%; }
+.pv-figure:has(.pv-photo) { display: flex; align-items: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-sheet, .pv[data-up] .pv-sheet { transform: none; transition: opacity 0.2s; }
+}

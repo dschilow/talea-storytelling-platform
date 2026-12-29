@@ -44,7 +44,7 @@ import StepBookFormat, { readStoredHeroRelation, type ExperienceForm } from './w
 import { StoryWizardIcon, type StoryWizardIconName } from './wizard-steps/StoryWizardIcon';
 import { followChapterBook, type BookWaitStep } from './chapterBookProgress';
 import { WizardStepBar } from './wizard-steps/wizardChoices';
-import { useClothBand } from '@/components/book/AreaHeader';
+import { useClothBand, ClothBackdrop } from '@/components/book/AreaHeader';
 import { BookInTheMaking } from '@/components/book/BookInTheMaking';
 import { HeroStage } from '@/components/book/HeroStage';
 import {
@@ -255,7 +255,7 @@ const WizardCloth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   useClothBand();
   return (
     <header className="ah" data-cloth="petrol">
-      <div className="ah-cloth" aria-hidden />
+      <ClothBackdrop />
       <div className={cn(taleaPageShellClass, 'max-w-3xl pb-7 text-[var(--on-cloth)]')}>{children}</div>
     </header>
   );

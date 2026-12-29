@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Check, LockKeyhole } from 'lucide-react';
 
 import { traitCloth } from '@/components/book/bookCloth';
-import { formatTraitLabel, getSubcategoryIcon, getTraitIcon } from '../../constants/traits';
+import { formatTraitLabel, getSubcategoryIcon } from '../../constants/traits';
+import { TraitIcon } from './TraitIcon';
 import type { AvatarMemory, AvatarProgression, AvatarQuest } from '../../types/avatar';
 import ConceptHelp from './ConceptHelp';
 
@@ -266,7 +267,7 @@ const AvatarGrowthDashboard: React.FC<AvatarGrowthDashboardProps> = ({ avatarNam
                   >
                     <span className="rib-label">{card.label}</span>
                     <span className="rib-band">
-                      <span aria-hidden className="rib-emoji">{getTraitIcon(card.id)}</span>
+                      <TraitIcon id={card.id} className="rib-icon" />
                       <span aria-hidden className="rib-value">{card.value}</span>
                     </span>
                   </button>
@@ -299,7 +300,7 @@ const AvatarGrowthDashboard: React.FC<AvatarGrowthDashboardProps> = ({ avatarNam
               return (
                 <li key={talent.id} className="flex items-start gap-4">
                   <span aria-hidden className="talent-patch" data-locked={!talent.unlocked || undefined} data-cloth={traitCloth(base)}>
-                    {talent.unlocked ? getTraitIcon(base) : <LockKeyhole className="h-5 w-5" />}
+                    {talent.unlocked ? <TraitIcon id={base} className="h-[78%] w-[78%]" /> : <LockKeyhole className="h-5 w-5" />}
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-[1.15rem] leading-tight text-[var(--talea-text-primary)] [font-family:var(--talea-font-display)]">{germanize(talent.title)}</h3>
@@ -351,7 +352,8 @@ const TraitDetail: React.FC<{
   return (
     <article className="rib-page" data-cloth={traitCloth(card.id)} aria-live="polite">
       <header className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
+        <span className="rib-mark"><TraitIcon id={card.id} /></span>
+        <div className="min-w-0 flex-1">
           <h3 className="text-[clamp(1.8rem,1.4rem+1.4vw,2.6rem)] leading-[1.02] tracking-[-0.02em] text-[var(--talea-text-primary)] [font-family:var(--talea-font-display)]">{card.label}</h3>
           <p className="mt-1.5 text-[15px] text-[var(--talea-text-secondary)]">{card.value > 0 ? card.rankName : 'Noch unentdeckt'}</p>
         </div>

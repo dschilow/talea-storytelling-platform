@@ -19,7 +19,7 @@ export function bandFor(hour: number): { band: BookCloth; binding: BookCloth } {
   return { band: 'midnight', binding: 'mustard' };
 }
 
-const isReading = (story: Story) => {
+export const isReading = (story: Story) => {
   const state = story.profileState;
   return state?.completionState === 'in_progress' || (!!state && state.completionState !== 'completed' && state.progressPct > 0);
 };
@@ -49,7 +49,7 @@ const EmptyPage: React.FC = () => (
   </span>
 );
 
-interface HomeBookProps {
+export interface HomeBookProps {
   greeting: string;
   name: string;
   dateLocale: string;

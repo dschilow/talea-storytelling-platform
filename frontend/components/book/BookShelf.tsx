@@ -15,18 +15,26 @@ export const BookShelf: React.FC<{ children: React.ReactNode; className?: string
     >
       {children}
     </ul>
-    <div aria-hidden className="talea-board mx-3 -mt-px md:mx-4 lg:mx-6" />
+    <div aria-hidden className="talea-board mx-3 md:mx-4 lg:mx-6" />
   </div>
 );
 
-/** A bound but still empty book: the way to a new story at the end of a shelf. */
-export const BlankBook: React.FC<{ label: string; onClick: () => void; className?: string }> = ({ label, onClick, className }) => (
-  <button type="button" onClick={onClick} className={cn('tb-hit tb-blank block w-full text-left', className)}>
-    <span className="tb">
+/** A bound but still undyed and empty book: the way to a new story at the end of a shelf. */
+export const BlankBook: React.FC<{ label: string; note?: string; ariaLabel?: string; onClick: () => void; className?: string }> = ({ label, note, ariaLabel, onClick, className }) => (
+  <button type="button" onClick={onClick} aria-label={ariaLabel} className={cn('tb-hit tb-blank block w-full text-left', className)}>
+    <span className="tb tb-raw">
+      <span aria-hidden className="tb-shadow" />
       <span className="tb-body">
-        <span className="tb-blank-cover">
-          <NavIcon name="newStory" active className="h-9 w-9" />
-          <span className="text-balance text-[1.05rem] leading-tight" style={{ fontFamily: 'var(--talea-font-display)' }}>{label}</span>
+        <span aria-hidden className="tb-back" />
+        <span aria-hidden className="tb-fore" />
+        <span aria-hidden className="tb-top" />
+        <span aria-hidden className="tb-leaf" />
+        <span className="tb-cover">
+          <span aria-hidden className="tb-inside" />
+          <span className="tb-front">
+            <span className="tb-plate"><NavIcon name="newStory" active className="tb-raw-glyph" /></span>
+            <span className="tb-panel"><span className="tb-title" style={{ '--tb-title-size': '10.5cqi' } as React.CSSProperties}>{label}</span>{note ? <span className="tb-imprint !whitespace-normal">{note}</span> : null}</span>
+          </span>
         </span>
       </span>
     </span>

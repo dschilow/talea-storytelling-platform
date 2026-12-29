@@ -25,7 +25,9 @@ import {
 import { TaleaCardMenu, type TaleaCardMenuAction } from "@/components/talea/TaleaCardMenu";
 import { AreaHeader, clothButtonClass } from "@/components/book/AreaHeader";
 import { HeroStage } from "@/components/book/HeroStage";
-import { getTraitIcon, getTraitLabel, TRAIT_CATEGORIES } from "../../constants/traits";
+import { getTraitLabel, TRAIT_CATEGORIES } from "../../constants/traits";
+import { TraitIcon } from "../../components/avatar/TraitIcon";
+import { PaperStage } from "../../components/book/PaperStage";
 import { IconTabs, iconTabId } from "@/components/navigation/IconTabs";
 
 type AvatarContentTab = "avatars" | "characters";
@@ -67,12 +69,7 @@ const SelfCard: React.FC<{ avatar: Avatar; onView: () => void; onEdit: () => voi
   return (
     <article className="self-card" data-cloth="mustard">
       <button type="button" onClick={onView} aria-label={`Profil von ${avatar.name} öffnen`} className="hero-hit self-card-stage">
-        <span className="hero-stage-set">
-          <span aria-hidden className="hero-stage-floor" />
-          {avatar.imageUrl
-            ? <img src={avatar.imageUrl} alt="" draggable={false} className={cn("hero-stage-figure", avatar.creationType === "photo-upload" && "hero-stage-photo")} />
-            : <span className="hero-stage-figure grid place-items-center text-[var(--cloth-deep)]"><User className="h-1/3 w-1/3" strokeWidth={1.2} aria-hidden /></span>}
-        </span>
+        <PaperStage id={avatar.id} imageUrl={avatar.imageUrl} photo={avatar.creationType === "photo-upload"} size={900} />
       </button>
       <div className="flex min-w-0 flex-col justify-center p-6 sm:p-9 lg:p-12">
         <h2 id="child-avatar-heading" className="text-[1.5rem] leading-tight tracking-[-0.015em] text-[var(--talea-text-primary)] sm:text-[1.9rem]" style={{ fontFamily: headingFont }}>Das bin ich:</h2>
@@ -80,8 +77,8 @@ const SelfCard: React.FC<{ avatar: Avatar; onView: () => void; onEdit: () => voi
         {strengths.length ? (
           <ul className="mt-4 max-w-md space-y-3.5" aria-label="Größte Stärken">
             {strengths.map((entry, index) => (
-              <li key={entry.id} className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-3">
-                <span aria-hidden className="text-[1.45rem] leading-none">{getTraitIcon(entry.id)}</span>
+              <li key={entry.id} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-3">
+                <TraitIcon id={entry.id} className="h-11 w-11" />
                 <span className="min-w-0">
                   <span className="block text-[15px] font-semibold leading-tight text-[var(--talea-text-primary)]">{getTraitLabel(entry.id)}</span>
                   <span aria-hidden className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[var(--talea-surface-inset)]">
@@ -321,6 +318,15 @@ const TaleaAvatarsScreen: React.FC = () => {
     ? linkedChildAvatar
     : null;
   const filteredCompanions = filteredAvatars.filter((avatar) => avatar.id !== linkedChildAvatar?.id);
+  // The family stands in the scenery of the header, the child in the middle.
+  const headerFigures = useMemo(
+    () => [...avatars]
+      .sort((a, b) => Number(b.id === linkedChildAvatar?.id) - Number(a.id === linkedChildAvatar?.id))
+      .filter((avatar) => avatar.imageUrl && avatar.creationType !== "photo-upload")
+      .slice(0, 5)
+      .map((avatar) => ({ id: avatar.id, imageUrl: avatar.imageUrl })),
+    [avatars, linkedChildAvatar?.id]
+  );
   return (
     <div className="relative min-h-screen overflow-x-clip pb-28 text-[var(--talea-text-primary)]" style={{ fontFamily: bodyFont }}>
       <AvatarsBackground isDark={isDark} />
@@ -356,6 +362,7 @@ const TaleaAvatarsScreen: React.FC = () => {
               Neuer Begleiter
             </button>
           ) : null}
+          figures={contentTab === "avatars" ? headerFigures : undefined}
           tabs={
             <IconTabs
               variant="index"

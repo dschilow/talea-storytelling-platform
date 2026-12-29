@@ -1,0 +1,115 @@
+/* The family in one landscape of cut paper. */
+.family {
+  --fs-h: 15.5rem;
+  position: relative;
+  overflow: hidden;
+  margin-inline: -1rem;
+  background: linear-gradient(to bottom, #f8d891, #fdeec9 72%);
+  box-shadow: inset 0 1px 0 rgba(90, 50, 10, 0.12);
+}
+.family::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--talea-paper-grain);
+  background-size: 256px;
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.family-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.family-scene g { filter: drop-shadow(0 -1.2px 0 rgba(255, 253, 240, 0.5)) drop-shadow(0 4px 5px rgba(84, 58, 14, 0.3)); }
+.fs-sun { fill: #fff7dd; }
+.fs-cloud { fill: #fffaf0; }
+.fs-far { fill: #dccb84; }
+.fs-trees { fill: #aeb463; }
+.fs-firs { fill: #83964a; }
+.fs-mid { fill: #6e8438; }
+.family-grass { position: absolute; z-index: 2; inset: auto 0 0; width: 100%; height: 3.9rem; fill: #48601f; pointer-events: none; filter: drop-shadow(0 -1.2px 0 rgba(232, 240, 190, 0.45)) drop-shadow(0 -3px 5px rgba(40, 52, 10, 0.3)); }
+
+.family-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 2.6rem 1.25rem 0.95rem;
+  scrollbar-width: none;
+}
+.family-row::-webkit-scrollbar { display: none; }
+.family-member { position: relative; flex: none; scroll-snap-align: center; }
+.family-member:first-child { margin-left: auto; }
+.family-member:last-child { margin-right: auto; }
+
+.family-hit { display: flex; min-width: 6.6rem; flex-direction: column; align-items: center; outline: none; }
+.family-figure { display: flex; height: var(--fs-h); align-items: flex-end; justify-content: center; }
+.family-figure img, .family-gap {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: auto;
+  height: calc(var(--fs-h) * var(--h));
+  max-width: 13.5rem;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.family-photo { height: calc(var(--fs-h) * 0.78) !important; aspect-ratio: 3 / 4; border: 0.4rem solid #fffdf7; border-bottom-width: 0.6rem; border-radius: 99rem 99rem 0.5rem 0.5rem; object-fit: cover !important; object-position: 50% 15% !important; filter: drop-shadow(4px 5px 4px rgba(30, 14, 4, 0.34)); }
+
+.family-tag {
+  position: relative;
+  z-index: 3;
+  max-width: 9.5rem;
+  margin-top: 0.15rem;
+  overflow: hidden;
+  padding: 0.28rem 0.85rem 0.34rem;
+  border-radius: 0.3rem;
+  background: #fffaf0;
+  color: #3e281f;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(60, 36, 10, 0.28), 0 7px 10px -5px rgba(26, 36, 4, 0.6);
+  rotate: calc((mod(var(--i), 3) - 1) * 1.1deg);
+  transition: transform 0.25s var(--book-ease);
+}
+.family-tag--new { background: #b34a2d; color: #fff7ec; font-size: 15px; font-weight: 700; }
+.family-hit:focus-visible .family-tag { outline: 3px solid #b34a2d; outline-offset: 3px; }
+
+.family-gap { overflow: visible; fill: rgba(255, 250, 235, 0.42); stroke: #fffaf0; stroke-width: 3; stroke-dasharray: 9 7; stroke-linecap: round; transition: fill 0.25s; }
+.family-gap .family-plus { fill: none; stroke: #b34a2d; stroke-width: 9; stroke-dasharray: none; transform-origin: 60px 114px; transition: transform 0.4s var(--book-spring); }
+.family-menu { z-index: 3; right: 0.2rem; top: 0; }
+/* On a touch screen the menu would always be there; the avatar page has it as well. */
+@media (hover: none) { .family-menu { display: none; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .family-hit:hover .family-tag { transform: translateY(-3px); }
+  .family-hit:hover .family-gap { fill: rgba(255, 250, 235, 0.66); }
+  .family-hit:hover .family-plus { transform: rotate(90deg); }
+}
+
+@media (min-width: 768px) {
+  .family { --fs-h: 18.5rem; margin-inline: 0; border-radius: 1.8rem; box-shadow: inset 0 0 0 1px rgba(90, 50, 10, 0.1), 0 26px 34px -28px rgba(74, 44, 24, 0.7); }
+  .family-row { gap: 1rem; padding: 2.8rem 2rem 1.1rem; }
+  .family-tag { font-size: 1.15rem; }
+}
+
+.dark .family { background: linear-gradient(to bottom, #2c3560, #4d4f74 72%); }
+.dark .fs-sun { fill: #fff0c8; }
+.dark .fs-cloud { fill: #8088b4; }
+.dark .fs-far { fill: #4a5a72; }
+.dark .fs-trees { fill: #3f5a5c; }
+.dark .fs-firs { fill: #324c4a; }
+.dark .fs-mid { fill: #2a4339; }
+.dark .family-grass { fill: #182a20; filter: drop-shadow(0 -1.2px 0 rgba(170, 200, 180, 0.25)); }
+.dark .family-scene g { filter: drop-shadow(0 -1px 0 rgba(214, 224, 255, 0.2)) drop-shadow(0 4px 5px rgba(4, 8, 24, 0.5)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .family-tag, .family-plus { transition: none; }
+}

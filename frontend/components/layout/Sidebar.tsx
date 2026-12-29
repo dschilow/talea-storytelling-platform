@@ -122,7 +122,8 @@ const Sidebar: React.FC = () => {
     const unread = item.path === "/mitteilungen" ? unreadCount : 0;
     const Icon = item.icon;
     // The five areas are bound in their own cloth; tools and settings use the house colour.
-    const cloth = typeof Icon === "string" && Icon in AREA_CLOTH ? AREA_CLOTH[Icon as AppArea] : "brick";
+    // The start page takes undyed linen, so its marker does not compete with the red key above it.
+    const cloth = Icon === "home" ? "raw" : typeof Icon === "string" && Icon in AREA_CLOTH ? AREA_CLOTH[Icon as AppArea] : "brick";
 
     const className = cn(
       "group relative flex h-12 w-full items-center rounded-[14px] px-2.5 text-left transition-colors duration-150",

@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, useReducedMotion, type HTMLMotionProps, type MotionProps } from "framer-motion";
-import { Check, ChevronRight, Sparkles } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { NavIcon, type NavIconName } from "@/components/navigation/NavIcon";
@@ -192,7 +192,7 @@ export const TaleaActionButton: React.FC<TaleaActionButtonProps> = ({
 export const TaleaSectionHeading: React.FC<{
   eyebrow?: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   actionLabel?: string;
   onAction?: () => void;
   /** The navigation picture of the area this section belongs to, so it reads without text. */
@@ -203,11 +203,11 @@ export const TaleaSectionHeading: React.FC<{
     {eyebrow ? <span className={taleaChipClass}>{eyebrow}</span> : null}
     <div className="mt-0.5 flex items-center justify-between gap-4">
       <h2
-        className="flex min-w-0 items-center gap-2 text-[1.6rem] leading-[1.1] tracking-[-0.015em] text-[var(--talea-text-primary)] md:text-[2.1rem]"
+        className="flex min-w-0 items-center gap-2.5 text-[1.75rem] leading-[1.1] tracking-[-0.02em] text-[var(--talea-text-primary)] md:gap-3.5 md:text-[2.6rem]"
         style={{ fontFamily: taleaDisplayFont }}
       >
         {icon && icon in AREA_CLOTH ? (
-          <span className="talea-patch mr-1.5 text-[0.86em]" data-cloth={AREA_CLOTH[icon as AppArea]}><NavIcon name={icon} active className="h-[1em] w-[1em]" /></span>
+          <span className="talea-glyph" data-cloth={AREA_CLOTH[icon as AppArea]}><NavIcon name={icon} active className="h-[1.02em] w-[1.02em]" /></span>
         ) : icon ? <NavIcon name={icon} active className="h-[1.2em] w-[1.2em] text-[var(--primary)]" /> : null}
         <span className="min-w-0">{title}</span>
       </h2>
@@ -225,7 +225,7 @@ export const TaleaSectionHeading: React.FC<{
         </button>
       ) : null}
     </div>
-    <p className="mt-1 max-w-2xl text-[15px] leading-snug text-[var(--talea-text-secondary)]">{subtitle}</p>
+    {subtitle ? <p className="mt-1 max-w-2xl text-[15px] leading-snug text-[var(--talea-text-secondary)]">{subtitle}</p> : null}
   </div>
 );
 

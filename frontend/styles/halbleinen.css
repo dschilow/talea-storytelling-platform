@@ -39,6 +39,10 @@
 }
 
 /* ── Material ─────────────────────────────────────────────────────────────── */
+/* Straight figures: in Young Serif's old-style ones a child reads 41 as 4I. */
+body { font-variant-numeric: lining-nums; }
+.tabular-nums { font-variant-numeric: lining-nums tabular-nums; }
+
 :root {
   --talea-font-hand: 'Playwrite DE Grund', 'Young Serif', cursive;
   --talea-linen: url('/textures/book/linen.webp');
@@ -64,6 +68,9 @@
 /* The bindings. A story keeps its cloth for good (see bookCloth.ts), so a child
    finds "the green one" again. */
 [data-cloth='brick'] { --cloth: #b34a2d; --cloth-deep: #84321a; --on-cloth: #fff7ec; }
+/* Undyed linen: the start page's marker beside the red key for a new story. */
+[data-cloth='raw'] { --cloth: #e8d6b6; --cloth-deep: #c2a47a; --on-cloth: #3e281f; --talea-foil: #b34a2d; }
+.dark [data-cloth='raw'] { --cloth: #5d4936; --cloth-deep: #38291c; --on-cloth: #fff1dc; }
 [data-cloth='petrol'] { --cloth: #1d5363; --cloth-deep: #10343f; --on-cloth: #fff7ec; }
 /* `--cloth-ink`: the cloth as a text colour on paper, only mustard needs a darker one. */
 [data-cloth] { --cloth-ink: var(--cloth); }
@@ -162,9 +169,9 @@
 }
 
 /* ═══ The bound book ══════════════════════════════════════════════════════════
-   The eye sits up and to the right (perspective-origin), so the cover itself
-   stays flat and its type crisp while head and fore-edge of the page block
-   show. Square covers are printed whole: no head is ever cropped.
+   The eye sits a little up and to the right (perspective-origin), so the cover
+   itself stays flat and its type crisp while a thin strip of the page block
+   shows. The picture is tipped into a hollow in the cloth. Square covers are printed whole: no head is ever cropped.
    ═══════════════════════════════════════════════════════════════════════════ */
 .tb {
   --tb-depth: 30px;
@@ -174,7 +181,7 @@
   aspect-ratio: 100 / 137;
   container-type: inline-size;
   perspective: 1100px;
-  perspective-origin: 420% -130%;
+  perspective-origin: 255% -52%;
 }
 
 .tb-body {
@@ -197,12 +204,14 @@
 }
 
 .tb-back {
-  inset: 0;
+  inset: 0 0 0 -6.4%;
   transform: translateZ(calc(var(--tb-depth) * -1));
-  background: var(--cloth-deep);
+  background: color-mix(in srgb, var(--cloth-deep) 82%, #000);
   border-radius: 2px 5px 5px 2px;
   backface-visibility: visible;
+  box-shadow: 0.5rem 0.35rem 1.1rem -0.1rem var(--tb-wall, rgba(74, 44, 24, 0.36));
 }
+.dark .tb-back { --tb-wall: rgba(0, 0, 0, 0.6); }
 
 .tb-fore {
   top: 1.4%;
@@ -255,7 +264,7 @@
   background-image: var(--talea-linen);
   background-size: 256px;
   color: var(--on-cloth);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset -1px 0 0 rgba(255, 255, 255, 0.16), inset 0 -1.5px 0 rgba(0, 0, 0, 0.28);
 }
 
 .tb-inside {
@@ -285,27 +294,39 @@
   );
 }
 
-/* Light that glides over the cover when it moves. */
+/* Daylight from the upper left at rest; under the pointer the light follows it. */
 .tb-front::after {
   content: '';
   position: absolute;
   z-index: 4;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(108deg, transparent 38%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0.05) 56%, transparent 64%);
-  transform: translateX(-70%);
-  transition: transform 0.9s var(--book-ease);
+  background:
+    radial-gradient(70cqi 70cqi at calc(var(--lx, 0.2) * 100%) calc(var(--ly, 0.05) * 100%), rgba(255, 248, 226, 0.42), transparent 72%),
+    linear-gradient(150deg, rgba(255, 246, 222, 0.14), transparent 42%, rgba(30, 12, 2, 0.16));
+  opacity: 0.55;
+  transition: opacity 0.4s;
 }
 
 .tb-plate {
   position: relative;
   flex: none;
-  width: 91.5%;
-  margin-left: 8.5%;
+  width: 85.5%;
+  margin: 3cqi 0 0 11.5%;
   aspect-ratio: 1;
   overflow: hidden;
+  border-radius: 1.5px;
   background: var(--cloth-deep);
 }
+/* The hollow: the upper edge throws a fine shadow, the lower one catches light. */
+.tb-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 2.5px rgba(20, 8, 0, 0.6), inset 1px 0 1.5px rgba(20, 8, 0, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+}
+.tb-plate { outline: 1px solid color-mix(in srgb, var(--cloth-deep) 42%, transparent); }
 
 .tb-plate img {
   position: absolute;
@@ -323,23 +344,11 @@
   flex-direction: column;
   justify-content: center;
   gap: 1.6cqi;
-  padding: 2cqi 5cqi 2.6cqi 13.5cqi;
+  padding: 1.6cqi 5cqi 3cqi 12.5cqi;
 }
 
-/* Foil line between picture and title. */
-.tb-panel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 8.5cqi;
-  right: 0;
-  height: max(1px, 0.9cqi);
-  background: var(--talea-foil);
-  opacity: 0.85;
-}
-
-.tb[data-layout='title-first'] .tb-plate { order: 2; }
-.tb[data-layout='title-first'] .tb-panel::before { top: auto; bottom: 0; }
+.tb[data-layout='title-first'] .tb-plate { order: 2; margin-block: 0 3cqi; }
+.tb[data-layout='title-first'] .tb-panel { padding-block: 3cqi 1.6cqi; }
 
 .tb-title {
   font-family: var(--talea-font-display);
@@ -353,7 +362,16 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
+  /* Stamped in foil: pale at rest, gold where the light hits it. */
+  color: transparent;
+  background-image: linear-gradient(104deg, var(--on-cloth) 42%, var(--tb-gleam, #ffd98f) 50%, var(--on-cloth) 58%);
+  background-size: 320% 100%;
+  background-position: calc(100% - var(--lx, 0) * 100%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
 }
+[data-cloth='mustard'] .tb-title { --tb-gleam: #a8562a; }
+@media (forced-colors: active) { .tb-title { color: CanvasText; background: none; } }
 
 .tb-imprint {
   font-family: var(--talea-font-ui);
@@ -444,9 +462,9 @@
 .tb-draft i:nth-child(4) { animation-delay: 1.05s; width: 52%; }
 
 @media (hover: hover) and (pointer: fine) {
-  .tb-hit:hover .tb-body { transform: translateY(-3.5%) rotateY(-3deg); }
-  .tb-hit:hover .tb-cover { transform: rotateY(-27deg); }
-  .tb-hit:hover .tb-front::after { transform: translateX(70%); }
+  .tb-hit:hover .tb-body { transform: translateY(-3.5%) rotateX(calc((0.5 - var(--ly, 0.5)) * 9deg)) rotateY(calc((var(--lx, 0.5) - 0.7) * 11deg)); transition-duration: 0.3s; }
+  .tb-hit:hover .tb-cover { transform: rotateY(-20deg); }
+  .tb-hit:hover .tb-front::after { opacity: 1; }
   .tb-hit:hover .tb-shadow { opacity: 0.7; transform: scaleX(1.05); }
   .tb-hit:hover .tb-ribbon { height: 17cqi; }
 }
@@ -468,18 +486,31 @@
   animation-delay: calc(var(--i, 0) * 65ms);
 }
 
-/* ── The board the books stand on ─────────────────────────────────────────── */
+/* ── The board the books stand on ───────────────────────────────────────────
+   Oak: a lit upper face the books stand on, a rounded front edge with its grain
+   and the shadow the board throws on the wall. */
 .talea-board {
   position: relative;
-  height: 11px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, #e9d3b4 0 3px, #cfae84 3px 100%);
-  box-shadow: 0 12px 16px -10px rgba(62, 40, 31, 0.42), 0 2px 0 rgba(62, 40, 31, 0.14);
+  height: 1.45rem;
+  margin-top: -0.4rem;
+  border-radius: 1.5px 1.5px 4px 4px;
+  background:
+    linear-gradient(to bottom, rgba(255, 241, 212, 0.62) 0 0.42rem, rgba(255, 244, 220, 0.85) 0.42rem calc(0.42rem + 1.5px), transparent calc(0.42rem + 1.5px) 60%, rgba(70, 34, 10, 0.3)),
+    url('/textures/book/oak.webp') 0 0 / 41rem 6rem repeat-x,
+    #d2a873;
+  box-shadow:
+    0 1px 0 rgba(74, 40, 16, 0.42),
+    0 0.55rem 0.55rem -0.3rem rgba(74, 44, 24, 0.34),
+    0 1.6rem 1.7rem -0.9rem rgba(74, 44, 24, 0.4);
 }
 
 .dark .talea-board {
-  background: linear-gradient(to bottom, #6d503a 0 3px, #4b3526 3px 100%);
-  box-shadow: 0 14px 18px -10px rgba(0, 0, 0, 0.7);
+  background:
+    linear-gradient(to bottom, rgba(255, 214, 160, 0.16) 0 0.42rem, rgba(255, 220, 170, 0.34) 0.42rem calc(0.42rem + 1px), rgba(16, 7, 2, 0.5) calc(0.42rem + 1px) 60%, rgba(10, 4, 0, 0.72)),
+    linear-gradient(rgba(32, 15, 6, 0.58), rgba(32, 15, 6, 0.58)),
+    url('/textures/book/oak.webp') 0 0 / 41rem 6rem repeat-x,
+    #5b3f29;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 1.6rem 1.7rem -0.9rem rgba(0, 0, 0, 0.8);
 }
 
 /* ═══ Area header: the cover of the area ══════════════════════════════════════
@@ -507,14 +538,84 @@
   inset: -20rem 0 0;
   overflow: hidden;
   background-color: var(--cloth);
-  background-image:
-    radial-gradient(70rem 26rem at 12% 20rem, rgba(255, 255, 255, 0.16), transparent 75%),
-    linear-gradient(to bottom, transparent 55%, color-mix(in srgb, var(--cloth-deep) 46%, transparent)),
-    var(--talea-linen);
-  background-size: auto, auto, 256px;
+  background-image: linear-gradient(to bottom, transparent 62%, color-mix(in srgb, var(--cloth-deep) 40%, transparent)), var(--talea-linen);
+  background-size: auto, 256px;
+}
+
+/* Light through a window with leaves in front of it, the same as on the start page. */
+.ah-light {
+  position: absolute;
+  inset: -14% -5%;
+  background: url('/textures/book/window-light.webp') 0 0 / 100% 100% no-repeat;
+  opacity: 0.44;
+  animation: ah-sway 11s ease-in-out infinite alternate;
+}
+.ah-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 90% at 46% 30%, rgba(255, 244, 214, 0.5), transparent 72%);
+}
+/* Dark lettering on yellow: brighter cloth, deeper ink, softer shadows, nothing half transparent. */
+.ah[data-cloth='mustard'] { --cloth: #e7ad3a; --on-cloth: #2c180d; }
+.ah[data-cloth='mustard'] .ah-light { opacity: 0.17; }
+.ah[data-cloth='mustard'] :is(.opacity-80, .opacity-85, .opacity-90) { opacity: 1; }
+@keyframes ah-sway {
+  from { transform: translate3d(-0.7%, -0.4%, 0) skewX(-0.5deg); }
+  to { transform: translate3d(0.7%, 0.9%, 0) skewX(0.9deg); }
+}
+
+/* Entering an area: its cloth rolls out across the table, then the title is set on it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-unroll] .ah-cloth { animation: ah-unroll 0.62s cubic-bezier(0.5, 0.05, 0.2, 1) backwards; }
+  [data-unroll] .ah-stampbox::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 2.6rem;
+    margin-left: -2.6rem;
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--cloth-deep) 78%, transparent) 16%, color-mix(in srgb, var(--cloth) 70%, #fff) 46%, var(--cloth) 66%, var(--cloth-deep) 94%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    animation: ah-roll 0.62s cubic-bezier(0.5, 0.05, 0.2, 1);
+  }
+  [data-unroll] .ah-light { animation: ah-sway 11s ease-in-out infinite alternate, ah-lit 0.6s 0.46s ease-out backwards; }
+  [data-unroll] .ah-vista { animation: ah-lit 0.3s 0.46s ease-out backwards; }
+  [data-unroll] .ah > div:last-child { animation: ah-lit 0.4s 0.16s ease-out backwards; }
+  [data-unroll] .ah-title { animation: ah-set 0.6s 0.2s var(--book-ease) backwards; }
+  [data-unroll] .og-hero-art { animation: ah-lit 0.8s 0.36s ease-out backwards; }
+}
+@keyframes ah-unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes ah-roll { from { left: 0; opacity: 1; } 88% { opacity: 1; } to { left: calc(100% + 2.6rem); opacity: 1; } }
+@keyframes ah-lit { from { opacity: 0; } }
+@keyframes ah-set { from { opacity: 0; transform: translateY(0.55em); } }
+
+.ah .ah-meta { max-width: 19rem; }
+.ah .ah-vista { right: clamp(-3rem, 1.5vw, 3rem); width: clamp(18rem, 36vw, 33rem); }
+/* One figure alone stands big in front of the trees. */
+.ah-vista--solo .pv-cast { height: 74%; }
+@media (min-width: 768px) {
+  .ah--vista .ah-title { font-size: clamp(2.8rem, 4.5vw, 4.9rem); }
+  .ah--vista > .mx-auto { min-height: 19.5rem; display: flex; flex-direction: column; justify-content: flex-end; }
+}
+@media (max-width: 767px) {
+  .ah .ah-vista { right: -2.7rem; width: 13.6rem; }
+  .ah .ah-vista--solo { right: -3.6rem; width: 15.5rem; }
+  /* Without tabs the header is low: a smaller world, none at all behind the long titles of sub pages. */
+  .ah--vista:not(.ah--tabs) .ah-vista { width: 11.6rem; right: -2.2rem; }
+  .ah--sub .ah-vista { display: none; }
+  /* The words keep to the left column, the paper world to the right one. */
+  .ah-lead { flex-direction: column; align-items: flex-start; }
+  .ah--tabs .ah-vista { bottom: 3.35rem; }
+  /* The scenery stands behind the index tabs, so these are solid cloth. */
+  .ah--vista .ah-tab { background: color-mix(in srgb, var(--cloth-deep) 52%, var(--cloth)); }
+  .ah--vista .ah-tab[aria-selected='true'] { background: none; }
+  .ah .ah-meta { max-width: 11.8rem; font-size: 14px; }
 }
 
 .ah-stampbox { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .ah-light { animation: none; } }
 [data-band] .notifications-notice { position: relative; z-index: 20; }
 
 .ah-stamp {
@@ -542,6 +643,7 @@
   line-height: 0.98;
   letter-spacing: -0.028em;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 /* Index tabs: the active one is cut from the same sheet as the page. */
@@ -699,24 +801,19 @@
   .dark[data-band] .talea-topbar-logo img:first-child { display: block; }
 }
 
-/* The blank dummy at the end of a shelf. */
-.tb-blank-cover {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  padding: 0.9rem;
-  border: 2px dashed color-mix(in srgb, var(--primary) 48%, transparent);
-  border-radius: 3px 7px 7px 3px;
-  background: color-mix(in srgb, var(--primary) 7%, var(--talea-surface-primary));
-  color: var(--primary);
-  text-align: center;
-  transition: background-color 0.2s;
+/* The undyed, empty book at the end of a shelf. */
+.tb-raw { --cloth: #e3d0b0; --cloth-deep: #b99a70; --on-cloth: #6b3a25; --tb-gleam: #c5532e; }
+.dark .tb-raw { --cloth: #6d5843; --cloth-deep: #40301f; --on-cloth: #ffe9cd; }
+.tb-raw .tb-plate {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--cloth-deep) 24%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--on-cloth) 46%, transparent);
+  outline-offset: -2.4cqi;
 }
-.tb-blank:hover .tb-blank-cover { background: color-mix(in srgb, var(--primary) 13%, var(--talea-surface-primary)); }
+.tb-raw .tb-plate::after { box-shadow: inset 0 1px 3px rgba(60, 30, 8, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.4); }
+.tb-raw-glyph { width: 36%; height: 36%; color: var(--primary); transition: transform 0.5s var(--book-spring); }
+.tb-hit:hover .tb-raw-glyph { transform: translate(6%, -8%) rotate(-10deg); }
 
 /* ── A figure on its stage ────────────────────────────────────────────────── */
 .hero-stage {
@@ -742,26 +839,38 @@
 
 .dark .hero-stage-set { filter: brightness(0.9); }
 
-.hero-stage-floor {
-  position: absolute;
-  inset: auto -8% 0;
-  height: 21%;
-  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
-  background: color-mix(in srgb, var(--cloth) 58%, #fffaf0);
-}
+/* Scenery cut from paper in the figure's own colour. */
+.ps { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ps--front { z-index: 2; pointer-events: none; }
+.ps g { filter: drop-shadow(0 -1.2px 0 rgba(255, 252, 238, 0.42)) drop-shadow(0 3px 4px color-mix(in srgb, var(--cloth-deep) 46%, transparent)); }
+.ps-sun { fill: color-mix(in srgb, var(--cloth) 12%, #fff6dd); }
+.ps-far { fill: color-mix(in oklab, var(--cloth) 34%, #f4ecd2); }
+.ps-wood { fill: color-mix(in oklab, var(--cloth) 58%, #b9bf8b); }
+.ps-mid { fill: color-mix(in oklab, var(--cloth) 72%, #8d9b56); }
+.ps-near { fill: color-mix(in oklab, var(--cloth-deep) 72%, #41521f); }
+.ps .ps-petal { fill: #fff4dc; }
+.ps .ps-eye { fill: #e2a02f; }
+[data-cloth='mustard'] .ps-petal { fill: #d2603f; }
+[data-cloth='mustard'] .ps-eye { fill: #fff4dc; }
 
 .hero-stage-figure {
   position: absolute;
+  z-index: 1;
   inset: 5% 0 auto;
   width: 100%;
-  height: 92%;
+  height: 90%;
   object-fit: contain;
   object-position: 50% 100%;
-  mix-blend-mode: multiply;
   transform-origin: 50% 100%;
 }
+.hero-stage-print { mix-blend-mode: multiply; }
+.hero-stage-cut { filter: drop-shadow(4px 5px 4px rgba(30, 14, 4, 0.34)); animation: hero-rise 0.6s var(--book-spring) both; }
+@keyframes hero-rise {
+  from { transform: perspective(700px) rotateX(-84deg); opacity: 0; }
+  30% { opacity: 1; }
+}
 
-.hero-stage-photo { inset: 0; height: 100%; object-fit: cover; object-position: 50% 20%; mix-blend-mode: normal; }
+.hero-stage-photo { inset: 0; height: 100%; object-fit: cover; object-position: 50% 20%; }
 
 .hero-stage-label {
   position: relative;
@@ -816,8 +925,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-hit .hero-stage-figure { animation: none !important; }
+  .hero-stage-figure { animation: none !important; }
 }
+
+/* The area's picture beside a section title, in the colour of its cloth. */
+.talea-glyph { flex: none; color: var(--cloth); }
+.dark .talea-glyph { color: color-mix(in oklab, var(--cloth) 58%, #fff1dc); }
+
+/* The nine strengths as stickers: a cream border and a fine shadow. */
+.trait-icon { display: block; flex: none; overflow: visible; filter: drop-shadow(0 1px 1.2px rgba(40, 18, 6, 0.4)); }
+.trait-icon-edge :is(path, circle, rect) { stroke: #fffaf0; stroke-width: 5; stroke-linejoin: round; fill: #fffaf0; }
+.trait-icon-edge path[fill='none'] { stroke-width: 9; fill: none; }
 
 /* The app's own chrome keeps the house colour in every area. */
 .talea-house { --primary: #b34a2d; --ring: #b34a2d; }
@@ -846,7 +964,7 @@
 
 .shelf-cell { position: relative; min-width: 0; }
 .shelf-cell > .tb-shelve, .shelf-cell > div:first-child { z-index: 1; }
-.shelf-board { margin-top: -1px; border-radius: 0; }
+.shelf-board { border-radius: 0; }
 /* A row that is not full still gets its whole board. */
 .shelf-cell:last-child .shelf-board { width: 600%; }
 
@@ -854,6 +972,8 @@
 .lib-hero { position: relative; }
 
 .lib-hero-row {
+  position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
   gap: 1.5rem;
@@ -861,7 +981,8 @@
 
 .lib-hero-book { width: min(62vw, 15.5rem); }
 .lib-hero-book .tb { --tb-depth: 44px; }
-.lib-hero-copy { width: 100%; padding-inline: 0.25rem; }
+.lib-hero-copy { width: 100%; padding-inline: 0.25rem; container-type: inline-size; }
+.lib-hero-title { font-size: min(clamp(2rem, 1.2rem + 2.9vw, 3.9rem), calc(100cqi / (var(--word, 10) * 0.66))); overflow-wrap: break-word; }
 .lib-hero-board { display: none; }
 
 .lib-hero-print {
@@ -895,7 +1016,7 @@
   .lib-hero-row { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: clamp(2.5rem, 5vw, 5rem); padding-left: clamp(0.5rem, 3vw, 3rem); }
   .lib-hero-book { width: clamp(15rem, 21vw, 18.5rem); align-self: end; }
   .lib-hero-copy { padding-block: 1.5rem 2.5rem; }
-  .lib-hero-board { display: block; margin-top: -1px; }
+  .lib-hero-board { display: block; }
   .lib-hero-print { width: clamp(20rem, 36vw, 29rem); margin-block: 1rem 0.5rem; }
 }
 
@@ -911,7 +1032,7 @@
   .lib-hero:has(.lib-hero-book) h2 { font-size: clamp(1.4rem, 0.9rem + 2.6vw, 2.4rem); line-height: 1.08; margin-top: 0.4rem; }
   .lib-hero:has(.lib-hero-book) .lib-hero-copy > p { display: none; }
   .lib-hero:has(.lib-hero-book) .lib-hero-copy > div:last-child { margin-top: 1rem; }
-  .lib-hero:has(.lib-hero-book) .lib-hero-board { display: block; margin-top: -1px; }
+  .lib-hero:has(.lib-hero-book) .lib-hero-board { display: block; }
   .lib-hero:has(.lib-hero-book) button:not(.lib-hero-book) { min-height: 2.9rem; padding-inline: 1rem; font-size: 15px; }
 }
 @media (min-width: 640px) and (max-width: 899px) { .lib-hero:has(.lib-hero-book) .lib-hero-copy > p { display: -webkit-box; } }
@@ -931,7 +1052,7 @@
 }
 .self-card-stage { display: block; width: 100%; }
 .self-card-stage .hero-stage-set { height: 100%; aspect-ratio: 1.1; }
-.self-card-stage .hero-stage-figure { inset: 4% 0 auto; height: 91%; }
+.self-card-stage .hero-stage-figure { inset: 6% 0 auto; height: 88%; }
 @media (min-width: 860px) {
   .self-card { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
   .self-card-stage .hero-stage-set { aspect-ratio: auto; min-height: 27rem; }
@@ -992,6 +1113,69 @@
 }
 .doku-hit:focus-visible { outline: none; }
 .doku-hit:focus-visible .doku-frame { outline: 3px solid var(--primary); outline-offset: 5px; }
+
+/* Prints on the start page: four in a row, on a phone they are pushed along. */
+.doku-pins { display: flex; gap: 1.1rem; margin-inline: -1rem; padding: 1.1rem 1rem 1.8rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: none; }
+.doku-pins::-webkit-scrollbar { display: none; }
+.doku-pins > * { flex: 0 0 min(66vw, 15rem); scroll-snap-align: start; }
+@media (min-width: 900px) { .doku-pins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8rem; margin-inline: 0; padding-inline: 0.2rem; overflow: visible; } }
+.doku-pins .doku-frame::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -0.72rem;
+  left: 50%;
+  width: 4.6rem;
+  height: 1.35rem;
+  transform: translateX(-50%) rotate(calc(var(--tilt) * -2.4));
+  background: color-mix(in srgb, #8fa353 46%, #fbeecb);
+  opacity: 0.88;
+  clip-path: polygon(0 8%, 3% 0, 6% 9%, 94% 0, 97% 8%, 100% 0, 100% 92%, 97% 100%, 94% 91%, 6% 100%, 3% 92%, 0 100%);
+}
+.doku-blank .doku-picture { display: grid; place-items: center; background: color-mix(in srgb, #566b2c 15%, var(--talea-surface-inset)); outline: 1.5px dashed color-mix(in srgb, #566b2c 48%, transparent); outline-offset: -0.7rem; }
+.doku-blank-glyph { width: 34%; height: 34%; color: #566b2c; transition: transform 0.5s var(--book-spring); }
+.dark .doku-blank-glyph { color: #b9cf8a; }
+.doku-blank:hover .doku-blank-glyph { transform: scale(1.12) rotate(6deg); }
+
+/* The two kinds of stories in the wizard, each as a little paper stage. */
+.kind-stage { position: relative; display: block; height: 8.6rem; overflow: hidden; background-color: var(--cloth); background-image: var(--talea-linen); background-size: 256px; }
+.kind-stage .kind-vista { left: 50%; width: 11.4rem; margin-left: -5.7rem; }
+.kind-stage .pv-cast { height: 60%; }
+@media (min-width: 640px) { .kind-stage { height: 13rem; } .kind-stage .kind-vista { width: 18.5rem; margin-left: -9.25rem; } }
+
+/* ── The way into the Lernkosmos ──────────────────────────────────────────── */
+.cosmos-home {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  min-height: 27rem;
+  align-items: flex-start;
+  overflow: hidden;
+  border-radius: 1.8rem;
+  background-color: var(--cloth);
+  background-image: linear-gradient(to bottom, transparent 60%, color-mix(in srgb, var(--cloth-deep) 55%, transparent)), var(--talea-linen);
+  background-size: auto, 256px;
+  color: var(--on-cloth);
+  text-align: left;
+  box-shadow: 0 26px 34px -28px var(--cloth-deep);
+}
+.cosmos-home:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.cosmos-home:active { transform: scale(0.992); }
+.cosmos-home-sky { position: absolute; z-index: -1; inset: 0; }
+.cosmos-home .cosmos-home-vista { right: -2.6rem; bottom: 0; width: 20.5rem; }
+.cosmos-home-copy { display: flex; flex-direction: column; align-items: flex-start; padding: 1.7rem 1.5rem; }
+.cosmos-home-title { font-family: var(--talea-font-display); font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3.5rem); line-height: 1; letter-spacing: -0.022em; }
+.cosmos-home-line { margin-top: 0.7rem; font-size: 16px; font-weight: 600; opacity: 0.92; }
+.cosmos-home-worlds { display: flex; min-height: 3rem; align-items: center; gap: 0.5rem; margin-top: 0.9rem; }
+.cosmos-home-worlds i { width: var(--s); height: var(--s); border-radius: 50%; background: color-mix(in oklab, var(--c) 58%, #d3a874); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset -3px -4px 6px rgba(10, 12, 40, 0.28), 0 3px 5px rgba(6, 8, 30, 0.45); }
+.cosmos-home-worlds i[data-new] { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 247, 232, 0.55); }
+.cosmos-home-key { display: inline-flex; min-height: 3.1rem; align-items: center; gap: 0.6rem; margin-top: 1rem; padding: 0 1.4rem; border-radius: 1rem; font-size: 16px; font-weight: 700; }
+@media (min-width: 768px) {
+  .cosmos-home { min-height: 21rem; align-items: center; }
+  .cosmos-home .cosmos-home-vista { right: 2.5rem; width: min(52%, 31rem); }
+  .cosmos-home-copy { padding: 2.6rem 3.2rem; }
+}
 
 /* ── Game boxes ───────────────────────────────────────────────────────────── */
 .game-box {
@@ -1194,12 +1378,15 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 0 0 var(--cloth-deep), 0 30px 44px -28px rgba(50, 26, 12, 0.7);
   transition: background-color 0.8s ease;
 }
-.og-board-picture { position: relative; margin: 1.1rem 1.1rem 0; aspect-ratio: 3 / 2; }
-.og-board-print { position: absolute; inset: 0; display: block; padding: 0; background: #fffaf0; box-shadow: 0 22px 36px -20px rgba(18, 8, 3, 0.85); border: 7px solid #fffaf0; cursor: pointer; }
+/* The picture is printed onto the cloth and fades into it, the weave runs through both. */
+.og-board-picture { position: relative; aspect-ratio: 3 / 2.1; }
+.og-board-print { position: absolute; inset: 0; display: block; width: 100%; padding: 0; cursor: pointer; }
 .og-board-print img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.og-board-print, .og-hero-art { -webkit-mask-image: linear-gradient(to top, transparent, #000 46%); mask-image: linear-gradient(to top, transparent, #000 46%); }
+.og-board-print::after, .og-hero-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(255, 238, 200, 0.16), transparent 45%), var(--talea-linen); background-size: auto, 256px; opacity: 0.5; mix-blend-mode: soft-light; pointer-events: none; }
 .og-board-print:focus-visible { outline: 3px solid var(--on-cloth); outline-offset: 3px; }
-.og-board-copy { display: flex; flex-direction: column; padding: 1.2rem 1.3rem 1.5rem; }
-.og-board-title { font-family: var(--talea-font-display); font-size: clamp(2.2rem, 1.3rem + 3.1vw, 4.2rem); line-height: 0.98; letter-spacing: -0.028em; text-wrap: balance; }
+.og-board-copy { position: relative; display: flex; flex-direction: column; margin-top: -4.2rem; padding: 0 1.3rem 1.5rem; }
+.og-board-title { font-family: var(--talea-font-display); font-size: clamp(2.2rem, 1.3rem + 3.1vw, 4.2rem); line-height: 0.98; letter-spacing: -0.028em; text-wrap: balance; overflow-wrap: break-word; }
 .og-board-pick { display: flex; gap: 0.7rem; }
 .og-board-pick button { position: relative; width: 4.6rem; aspect-ratio: 3 / 2; padding: 0; border: 3px solid transparent; filter: brightness(0.78); cursor: pointer; transition: filter 0.25s, border-color 0.25s, transform 0.35s var(--book-ease); }
 .og-board-pick button[aria-selected='true'] { border-color: #fffaf0; filter: none; transform: translateY(-3px) rotate(-1.5deg); }
@@ -1208,20 +1395,37 @@
 .og-board-pick img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 @media (min-width: 900px) {
-  .og-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); align-items: center; gap: 0; }
-  .og-board-picture { order: 2; margin: 2.2rem 2.4rem 2.2rem 0; }
-  .og-board-print { border-width: 10px; }
-  .og-board-copy { padding: 2.4rem clamp(2rem, 4vw, 3.8rem); }
+  .og-board { min-height: 33rem; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr); align-items: center; gap: 0; }
+  .og-board-picture { position: absolute; inset: 0 0 0 auto; width: 68%; aspect-ratio: auto; }
+  .og-board-print { -webkit-mask-image: linear-gradient(to right, transparent 12%, rgba(0, 0, 0, 0.42) 27%, #000 46%); mask-image: linear-gradient(to right, transparent 12%, rgba(0, 0, 0, 0.42) 27%, #000 46%); }
+  .og-board-copy { margin: 0; padding: 2.4rem 0 2.4rem clamp(2rem, 4vw, 3.8rem); }
 }
 
 /* The series page: its cloth runs behind the top bar like the area headers. */
 .og-hero { display: grid; gap: 1.6rem; padding-block: 0.6rem 2rem; }
 .og-hero-print { position: relative; aspect-ratio: 3 / 2; border: 7px solid #fffaf0; box-shadow: 0 26px 44px -22px rgba(18, 8, 3, 0.85); }
 .og-hero-print img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 899px) { .og-hero-print { order: -1; } }
+.og-hero-art { position: relative; }
+.og-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 899px) {
+  .og-hero-print, .og-hero-art { order: -1; }
+  .og-hero-art { z-index: -1; aspect-ratio: 1 / 0.86; margin: calc(-7.8rem - env(safe-area-inset-top)) -1rem -5.6rem; }
+  .ah[data-cloth='mustard']:has(.og-hero-art) button:has(> .lucide-arrow-left) { background: #fff7ec; }
+  .ah:has(.og-hero-art) button:has(> .lucide-arrow-left) { margin-left: -0.35rem; padding-inline: 0.7rem 0.9rem; background: color-mix(in srgb, var(--cloth-deep) 78%, transparent); opacity: 1; }
+}
 @media (min-width: 900px) {
   .og-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: clamp(2rem, 4vw, 4.5rem); padding-block: 1rem 2.6rem; }
   .og-hero-print { border-width: 10px; }
+  .ah:has(.og-hero-art) > div:last-child { position: static; }
+  .og-hero:has(.og-hero-art) { min-height: 26rem; }
+  .og-hero-art {
+    position: absolute;
+    z-index: -1;
+    inset: calc(-3.5rem - env(safe-area-inset-top)) 0 0 auto;
+    width: 66%;
+    -webkit-mask-image: linear-gradient(to right, transparent 11%, rgba(0, 0, 0, 0.42) 28%, #000 47%);
+    mask-image: linear-gradient(to right, transparent 11%, rgba(0, 0, 0, 0.42) 28%, #000 47%);
+  }
 }
 
 .ep-grid { display: grid; gap: 1.6rem; }
@@ -1246,22 +1450,16 @@
 [data-cloth='rose'] { --cloth: #c4657a; --cloth-deep: #96445a; --on-cloth: #fff7ec; }
 [data-cloth='umber'] { --cloth: #82603d; --cloth-deep: #5d4226; --on-cloth: #fff7ec; }
 
-.who { display: grid; grid-template-columns: minmax(0, 1fr) 40%; align-items: end; gap: 0.5rem; }
+.who { padding-right: 38%; }
 .who-copy { padding-block: 0.5rem 1.6rem; }
 .who-name { width: fit-content; max-width: 100%; font-weight: 400; line-height: 1.5; padding-right: 0.2em; }
-/* A doorway of light paper: drawn figures are printed onto it, photos fill it. */
-.who-figure { position: relative; align-self: end; height: clamp(12rem, 50vw, 15rem); overflow: hidden; border-radius: 50vw 50vw 0 0; background: #fffaf0; color: var(--cloth-deep); }
-.who-figure::before { content: ''; position: absolute; inset: auto -10% 0; height: 17%; border-radius: 50% 50% 0 0 / 40% 40% 0 0; background: color-mix(in srgb, var(--cloth) 42%, #fffaf0); }
-.who-figure img { position: absolute; inset: 9% 0 auto; width: 100%; height: 87%; object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; transform-origin: 50% 100%; animation: hero-hop 0.62s 0.35s cubic-bezier(0.3, 0, 0.3, 1); }
-.who-figure img.who-photo { inset: 0; height: 100%; object-fit: cover; object-position: 50% 20%; mix-blend-mode: normal; animation: none; }
 .who-stats { display: flex; flex-wrap: wrap; gap: 0.6rem 1.9rem; }
 .who-stats dd { font-family: var(--talea-font-display); font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem); line-height: 1; }
 .who-stats dt { margin-top: 0.3rem; font-size: 13.5px; line-height: 1.2; }
-@media (max-width: 639px) { .who-text { display: none; } .who-stats { gap: 0.6rem 1.2rem; } }
+@media (max-width: 639px) { .who-text { display: none; } .who-stats { display: grid; width: fit-content; grid-template-columns: auto auto; gap: 0.9rem 1.7rem; } }
 @media (min-width: 900px) {
-  .who { grid-template-columns: minmax(0, 1fr) clamp(16rem, 24vw, 20rem); gap: 3rem; margin-top: -1.5rem; }
-  .who-copy { padding-block: 1.5rem 2.8rem; }
-  .who-figure { height: clamp(21rem, 30vw, 25rem); margin-bottom: -3.75rem; margin-right: clamp(0rem, 4vw, 4rem); }
+  .who { padding-right: 40%; }
+  .who-copy { padding-block: 0.5rem 2.8rem; }
 }
 
 .growth-title { font-family: var(--talea-font-display); font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.9rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--talea-text-primary); text-wrap: balance; }
@@ -1286,8 +1484,8 @@
 }
 @keyframes rib-roll-x { from { width: 5.4rem; } }
 .rib-band { animation: rib-roll-x 0.8s calc(var(--i) * 55ms) var(--book-ease) backwards; }
-.rib-emoji { font-size: 1.35rem; line-height: 1; }
-.rib-value { font-family: var(--talea-font-display); font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.rib-icon { width: 2rem; height: 2rem; }
+.rib-value { font-family: var(--talea-font-display); font-size: 1.25rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 .rib[aria-pressed='true'] .rib-label { color: var(--primary); }
 .rib:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
 
@@ -1295,11 +1493,25 @@
   --rib-ink: var(--cloth);
   margin-block: 0.7rem 1.2rem;
   padding: 1.35rem 1.25rem 1.5rem;
-  border-radius: 4px 12px 12px 4px;
+  position: relative;
+  border-radius: 10px;
   background: var(--talea-surface-primary);
-  box-shadow: inset 7px 0 0 0 var(--cloth), 0 0 0 1px rgba(62, 40, 31, 0.07), 0 22px 34px -28px rgba(62, 40, 31, 0.6);
+  box-shadow: 0 0 0 1px rgba(62, 40, 31, 0.07), 0 22px 34px -28px rgba(62, 40, 31, 0.6);
   animation: rib-page-in 0.4s var(--book-ease) backwards;
 }
+/* The ribbon of this strength hangs into the page like a bookmark and carries its sticker. */
+.rib-mark { position: relative; display: grid; flex: none; width: 4.4rem; margin-top: -1.35rem; padding: 1.1rem 0 1.5rem; place-items: center; filter: drop-shadow(0 6px 5px rgba(62, 40, 31, 0.22)); }
+.rib-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, color-mix(in srgb, var(--cloth) 80%, #000), var(--cloth) 16%, color-mix(in srgb, var(--cloth) 84%, #fff) 48%, var(--cloth) 80%, color-mix(in srgb, var(--cloth) 80%, #000));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.95rem), 0 100%);
+  transform-origin: 50% 0;
+  animation: rib-mark-in 0.6s 0.1s var(--book-ease) backwards;
+}
+.rib-mark > svg { position: relative; width: 3.1rem; height: 3.1rem; }
+@keyframes rib-mark-in { from { transform: scaleY(0.2); } }
 @keyframes rib-page-in { from { opacity: 0; transform: translateY(10px); } }
 [data-cloth='mustard'].rib-page { --rib-ink: #855608; }
 .dark .rib-page { --rib-ink: color-mix(in oklab, var(--cloth) 45%, #fff1dc); }
@@ -1346,11 +1558,12 @@
     transition: height 0.5s var(--book-ease), transform 0.5s var(--book-spring);
   }
   .rib-band { animation: rib-roll-y 0.9s calc(0.1s + var(--i) * 60ms) var(--book-ease) backwards; }
-  .rib-emoji { font-size: 1.75rem; }
+  .rib-icon { width: 2.6rem; height: 2.6rem; }
   .rib-value { font-size: 1.45rem; }
   .rib[aria-pressed='true'] .rib-band { height: calc(8.4rem + 19rem * var(--v)); }
   .rib:hover .rib-band { transform: rotate(2.2deg); }
-  .rib-page { margin: 2.6rem 0 0; padding: 1.9rem 2rem 2.1rem 2.2rem; }
+  .rib-page { margin: 2.6rem 0 0; padding: 1.9rem 2rem 2.1rem; }
+  .rib-mark { margin-top: -1.9rem; padding-top: 1.6rem; }
 }
 
 .talent-patch { display: grid; width: 3.3rem; height: 3.3rem; flex: none; place-items: center; border-radius: 50%; background-color: var(--cloth); background-image: var(--talea-linen); background-size: 150px; font-size: 1.5rem; line-height: 1; box-shadow: inset 0 0 0 3px var(--cloth), inset 0 0 0 4px color-mix(in srgb, var(--on-cloth) 60%, transparent); }
@@ -1361,7 +1574,7 @@
 @keyframes stamp-in { from { opacity: 0; transform: scale(1.9); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .rib-band, .rib-page, .stamp[data-on], .who-figure img { animation: none; }
+  .rib-band, .rib-page, .rib-mark::before, .stamp[data-on] { animation: none; }
   .rib-band { transition: none; }
 }
 
@@ -1394,8 +1607,9 @@
 
 /* ── The next volume of a series: cloth spine, empty page, a plus ── */
 .ep-blank { display: grid; grid-template-columns: 8.5% minmax(0, 1fr); border-radius: 2px 5px 5px 2px; overflow: hidden; box-shadow: 0 16px 22px -16px rgba(50, 26, 12, 0.55); }
-.ep-blank-page { display: grid; aspect-ratio: 3 / 2; place-items: center; background: #fffaf0; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cloth) 28%, transparent); }
-.ep-blank-plus { display: grid; width: 3.6rem; height: 3.6rem; place-items: center; border-radius: 50%; background: var(--cloth); color: var(--on-cloth); transition: transform 0.45s var(--book-ease); }
+.ep-blank-page { display: grid; aspect-ratio: 3 / 2; place-items: center; background: linear-gradient(140deg, rgba(255, 250, 236, 0.35), transparent 60%), var(--talea-linen) 0 0 / 256px, #e3d0b0; box-shadow: inset 7px 0 6px -5px rgba(70, 40, 15, 0.35); }
+.dark .ep-blank-page { background: linear-gradient(140deg, rgba(255, 250, 236, 0.1), transparent 60%), var(--talea-linen) 0 0 / 256px, #6d5843; }
+.ep-blank-plus { display: grid; width: 3.6rem; height: 3.6rem; place-items: center; border-radius: 50%; background: var(--cloth); color: var(--on-cloth); box-shadow: 0 0 0 5px rgba(90, 55, 20, 0.12), inset 0 1px 3px rgba(40, 18, 4, 0.35); transition: transform 0.45s var(--book-ease); }
 .ep-hit:hover .ep-blank-plus { transform: rotate(90deg) scale(1.06); }
 
 /* ── Loading: a small book that leafs through itself ── */

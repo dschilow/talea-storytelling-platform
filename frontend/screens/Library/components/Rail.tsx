@@ -119,7 +119,7 @@ export const Rail: React.FC<{
       >
         {children}
       </div>
-      {board ? <div aria-hidden className="talea-board -mx-1 -mt-px" /> : null}
+      {board ? <div aria-hidden className="talea-board -mx-1" /> : null}
     </section>
   );
 };

@@ -17,7 +17,7 @@ import {
 } from "@/components/talea/TaleaPastelPrimitives";
 import { cn } from "@/lib/utils";
 import RevealImage from "@/components/common/RevealImage";
-import { clothButtonClass, useClothBand } from "@/components/book/AreaHeader";
+import { clothButtonClass, useClothBand, ClothBackdrop } from "@/components/book/AreaHeader";
 import { clothFor } from "@/components/book/bookCloth";
 import { useOpenBook } from "@/components/book/bookOpening";
 import { EpisodeVolume } from "../Library/components/EpisodeVolume";
@@ -152,7 +152,7 @@ const CharacterSeriesView: React.FC<{
   return (
     <div className="pb-12" style={{ fontFamily: taleaBodyFont }}>
       <header className="ah" data-cloth={cloth}>
-        <div className="ah-cloth" aria-hidden />
+        <ClothBackdrop />
         <div className={cn(taleaPageShellClass, "text-[var(--on-cloth)]")}>
           <button
             type="button"
@@ -182,7 +182,7 @@ const CharacterSeriesView: React.FC<{
               </div>
             </div>
             {cover ? (
-              <div ref={printRef} className="og-hero-print"><RevealImage src={cover} alt="" loading="eager" /></div>
+              <div ref={printRef} className="og-hero-art"><RevealImage src={cover} alt="" loading="eager" /></div>
             ) : portrait ? (
               <div className="og-hero-print bg-[#fffaf0]"><RevealImage src={portrait} alt="" loading="eager" className="!object-contain mix-blend-multiply" /></div>
             ) : null}

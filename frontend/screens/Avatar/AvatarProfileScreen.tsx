@@ -19,7 +19,8 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useBackend } from '../../hooks/useBackend';
 import { useOptionalChildProfiles } from '../../contexts/ChildProfilesContext';
 import type { Avatar, AvatarMemory, AvatarProgression } from '../../types/avatar';
-import { useClothBand, clothIconButtonClass } from '@/components/book/AreaHeader';
+import { useClothBand, clothIconButtonClass, ClothBackdrop, AREA_VISTA } from '@/components/book/AreaHeader';
+import { PaperVista, type VistaFigure } from '@/components/popup/PaperVista';
 import { IconTabs, iconTabId, type IconTabItem } from '@/components/navigation/IconTabs';
 import { cn } from '@/lib/utils';
 
@@ -311,11 +312,10 @@ const AvatarProfileScreen: React.FC = () => {
     ['Schätze', inventoryCount],
     ['Reisestufe', progression?.overallLevel || 1],
   ];
-  const drawn = avatar.creationType !== 'photo-upload';
 
   return (
     <div className="min-h-screen overflow-x-clip pb-24">
-      <ProfileCloth>
+      <ProfileCloth figure={{ id: avatar.id, imageUrl: avatar.imageUrl }}>
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -358,9 +358,6 @@ const AvatarProfileScreen: React.FC = () => {
                 </div>
               ))}
             </dl>
-          </div>
-          <div className="who-figure">
-            {avatar.imageUrl ? <img src={avatar.imageUrl} alt={avatar.name} className={drawn ? undefined : 'who-photo'} /> : <User className="mx-auto h-1/2 w-1/2" strokeWidth={1.1} aria-hidden="true" />}
           </div>
         </div>
 
@@ -436,11 +433,12 @@ const AvatarProfileScreen: React.FC = () => {
 };
 
 /** The avatars' cloth from edge to edge, behind the top bar like the header of an area. */
-const ProfileCloth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const ProfileCloth: React.FC<{ figure?: VistaFigure; children: React.ReactNode }> = ({ figure, children }) => {
+  const figures = useMemo(() => (figure?.imageUrl ? [{ id: figure.id, imageUrl: figure.imageUrl }] : undefined), [figure?.id, figure?.imageUrl]);
   useClothBand();
   return (
-    <header className="ah" data-cloth="mustard">
-      <div className="ah-cloth" aria-hidden />
+    <header className="ah ah--vista ah--tabs" data-cloth="mustard" data-vista-field>
+      <ClothBackdrop><PaperVista {...AREA_VISTA.avatars} figures={figures} className="ah-vista ah-vista--solo" /></ClothBackdrop>
       <div className="mx-auto w-full max-w-[1280px] px-4 text-[var(--on-cloth)] md:px-6 lg:px-8">{children}</div>
     </header>
   );

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { TraitIcon } from '../avatar/TraitIcon';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, BookOpen, Check, Gem, RotateCcw, Star } from 'lucide-react';
 
@@ -44,7 +45,7 @@ export interface StoryCompletionResult {
 
 interface GrowthTrait {
   cloth: RibbonCloth;
-  icon: string;
+  id: string;
   label: string;
   change: number;
   reason?: string;
@@ -77,9 +78,7 @@ const humanizeReason = (raw?: string): string | undefined => {
 };
 
 async function buildGrowthSteps(result: StoryCompletionResult): Promise<FinaleStep[]> {
-  const { getTraitLabel, getTraitIcon, getSubcategoryLabel, getSubcategoryIcon } = await import(
-    '../../constants/traits'
-  );
+  const { getTraitLabel, getSubcategoryLabel } = await import('../../constants/traits');
 
   const steps: FinaleStep[] = [];
   for (const avatarChange of result.personalityChanges || []) {
@@ -98,7 +97,7 @@ async function buildGrowthSteps(result: StoryCompletionResult): Promise<FinaleSt
         const subcategory = isSubcategory ? change.trait.split('.')[1] : '';
         return {
           cloth: traitCloth(change.trait),
-          icon: isSubcategory ? getSubcategoryIcon(subcategory) : getTraitIcon(change.trait),
+          id: change.trait,
           label: isSubcategory ? getSubcategoryLabel(subcategory, 'de') : getTraitLabel(change.trait, 'de'),
           change: change.change,
           reason: humanizeReason(change.description),
@@ -283,7 +282,7 @@ const StepContent: React.FC<{ step: FinaleStep }> = ({ step }) => {
             {step.traits.map((trait, i) => (
               <li key={`${trait.label}-${i}`} className="fin-gain" data-cloth={trait.cloth} style={{ '--i': i } as React.CSSProperties}>
                 <span className="fin-gain-band">
-                  <span className="text-[1.6rem] leading-none" aria-hidden>{trait.icon}</span>
+                  <TraitIcon id={trait.id} className="h-10 w-10" />
                   <b>{trait.change > 0 ? `+${trait.change}` : trait.change}</b>
                 </span>
                 <span className="min-w-0 pt-1">

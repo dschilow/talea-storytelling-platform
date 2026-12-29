@@ -10,6 +10,7 @@ import ProgressiveImage from "@/components/common/ProgressiveImage";
 import { TaleaCardMenu, type TaleaCardMenuAction } from "@/components/talea/TaleaCardMenu";
 import { taleaDisplayFont } from "@/components/talea/TaleaPastelPrimitives";
 import { cn } from "@/lib/utils";
+import { BlankBook } from "@/components/book/BookShelf";
 import { StoryBook } from "@/components/book/StoryBook";
 import { HeroStage } from "@/components/book/HeroStage";
 import { clothFor } from "@/components/book/bookCloth";
@@ -199,6 +200,8 @@ export const LibraryHero: React.FC<{
   secondary?: LibraryHeroAction;
 }> = ({ ariaLabel = "Weiterlesen", bookId, bookTitle, bookImprint, inProgress, imageUrl, eyebrow, title, text, meta, portraitUrl, primary, secondary }) => {
   const mediaRef = React.useRef<HTMLButtonElement>(null);
+  // "Glühwürmchen" has to fit its column in one piece: the longest word limits the size of the title.
+  const longestWord = Math.max(8, ...title.split(/[\s\-–]+/).map((word) => word.length));
   return (
     <section aria-label={ariaLabel} className="lib-hero" data-cloth={bookId ? clothFor(bookId) : undefined}>
       <div className="lib-hero-row">
@@ -214,7 +217,7 @@ export const LibraryHero: React.FC<{
             {portraitUrl ? <SeriesPortrait src={portraitUrl} size="sm" /> : null}
             <span className="text-[14.5px] font-semibold text-[var(--primary)]">{eyebrow}</span>
           </div>
-          <h2 className="mt-2.5 line-clamp-4 text-[clamp(2rem,1.2rem+2.9vw,3.9rem)] leading-[1] tracking-[-0.028em] text-[var(--talea-text-primary)] [text-wrap:balance]" style={{ fontFamily: taleaDisplayFont }}>{title}</h2>
+          <h2 className="lib-hero-title mt-2.5 line-clamp-4 leading-[1] tracking-[-0.028em] text-[var(--talea-text-primary)] [text-wrap:balance]" style={{ fontFamily: taleaDisplayFont, "--word": longestWord } as React.CSSProperties}>{title}</h2>
           {text ? <p className="mt-4 line-clamp-4 max-w-[34rem] text-[16px] leading-relaxed text-[var(--talea-text-secondary)] sm:text-[17px]">{text}</p> : null}
           {meta ? <p className="mt-2.5 text-[14px] text-[var(--talea-text-tertiary)]">{meta}</p> : null}
           <div className="mt-6 flex flex-wrap gap-3">
@@ -284,17 +287,12 @@ export const SeriesNextTile: React.FC<{ episode: number; avatarNames: string[]; 
   const names = joinNames(avatarNames);
   return (
     <div className={tileWidth}>
-      <button type="button" onClick={onCreate} className="tb-hit tb-blank block w-full text-left" aria-label={`Folge ${episode} erstellen${names ? ` mit ${names}` : ""}`}>
-        <span className="tb">
-          <span className="tb-body">
-            <span className="tb-blank-cover">
-              <Plus className="h-9 w-9" strokeWidth={1.6} aria-hidden="true" />
-              <span className="text-[1.45rem] leading-none" style={{ fontFamily: taleaDisplayFont }}>Folge {episode}</span>
-              <span className="text-[13px] leading-snug text-[var(--talea-text-secondary)]">{names ? `Mit ${names} weitererzählen` : "Wie geht es weiter?"}</span>
-            </span>
-          </span>
-        </span>
-      </button>
+      <BlankBook
+        label={`Folge ${episode}`}
+        note={names ? `Mit ${names} weitererzählen` : "Wie geht es weiter?"}
+        ariaLabel={`Folge ${episode} erstellen${names ? ` mit ${names}` : ""}`}
+        onClick={onCreate}
+      />
     </div>
   );
 };

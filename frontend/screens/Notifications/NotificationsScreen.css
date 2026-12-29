@@ -66,7 +66,7 @@
 .dark .notification-kind-sharing { --notification-kind-color: #dc9b8f; }
 .dark .notification-kind-tip { --notification-kind-color: #d2b373; }
 .notification-card { display: flex; align-items: flex-start; gap: 17px; background: var(--notification-bg); border: 1px solid var(--notification-line); border-radius: 16px; padding: 21px; margin-bottom: 10px; transition: border-color .15s, box-shadow .15s; }
-.notification-card.is-unread { border-left: 3px solid var(--notification-kind-color); padding-left: 19px; }
+.notification-card.is-unread { border-color: color-mix(in srgb, var(--notification-kind-color) 38%, var(--notification-line)); box-shadow: 0 14px 22px -20px var(--notification-kind-color); }
 .notification-card:hover { border-color: color-mix(in srgb, var(--notification-kind-color) 28%, var(--notification-line)); box-shadow: var(--talea-shadow-soft); }
 .notification-card-visual { width: 55px; height: 63px; border-radius: 12px; background: color-mix(in srgb, var(--notification-kind-color) 9%, transparent); color: var(--notification-kind-color); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .notification-card-visual img { width: 100%; height: 100%; object-fit: cover; }
@@ -152,7 +152,7 @@
 .notification-form-fields .notification-checkbox { display: flex; flex-direction: row; align-items: center; gap: 9px; min-height: 40px; }
 .notification-preview { border-radius: 14px; padding: 18px; background: var(--talea-surface-inset); align-self: start; }
 .notification-preview > .notification-eyebrow { font-size: 13px; }
-.notification-preview-card { margin: 17px 0 15px; padding: 20px; background: var(--talea-surface-primary); border-radius: 12px; border: 1px solid var(--talea-border-light); border-left: 3px solid var(--notification-kind-color); }
+.notification-preview-card { margin: 17px 0 15px; padding: 20px; background: var(--talea-surface-primary); border-radius: 12px; border: 1px solid color-mix(in srgb, var(--notification-kind-color) 38%, var(--talea-border-light)); }
 .notification-preview-card h3 { font-family: var(--talea-font-display); font-size: 17px; font-weight: 650; line-height: 1.5; margin: 12px 0 8px; overflow-wrap: anywhere; }
 .notification-preview-card p { font-size: 15px; color: var(--talea-text-secondary); line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
 .notification-preview-card .notification-pin { margin-top: 9px; }

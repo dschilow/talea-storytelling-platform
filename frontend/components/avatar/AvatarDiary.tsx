@@ -14,7 +14,8 @@ import {
 import { traitCloth } from '@/components/book/bookCloth';
 import ConceptHelp from './ConceptHelp';
 import type { AvatarMemory } from '../../types/avatar';
-import { formatTraitLabel, getTraitIcon } from '../../constants/traits';
+import { formatTraitLabel } from '../../constants/traits';
+import { TraitIcon } from './TraitIcon';
 
 type DiaryFilter = 'all' | 'story' | 'doku';
 
@@ -169,7 +170,7 @@ const AvatarDiary: React.FC<AvatarDiaryProps> = ({
                       <ul className="mt-[1.9rem] flex flex-wrap gap-x-3 gap-y-[0.55rem]" aria-label="Dabei gewachsen">
                         {memory.personalityChanges.map((change, index) => (
                           <li key={`${memory.id}-${change.trait}-${index}`} className="diary-gain" data-cloth={traitCloth(change.trait)}>
-                            <span aria-hidden="true">{getTraitIcon(change.trait.split('.')[0])}</span>
+                            <TraitIcon id={change.trait} className="h-6 w-6" />
                             <b>{change.change >= 0 ? '+' : ''}{change.change}</b> {formatTraitLabel(change.trait)}
                           </li>
                         ))}

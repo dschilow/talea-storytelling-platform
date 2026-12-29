@@ -33,7 +33,7 @@ const GameHubScreen: React.FC = () => {
   return (
     <div className="relative min-h-screen overflow-x-clip pb-28">
       <AreaHeader area="game" title="Spielezimmer" meta="Rätseln, raten, lachen: zusammen am Tisch oder allein mit dem Quiz." />
-      <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-8 px-4 md:px-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 md:px-6 lg:px-8">
         {/* Two game boxes: the open one stands in front. */}
         <div className="relative z-10 -mt-3 grid grid-cols-2 gap-3.5 sm:gap-7" role="tablist" aria-label="Spiele">
           {TABS.map((t) => {

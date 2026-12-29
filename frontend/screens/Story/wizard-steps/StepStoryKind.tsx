@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 
+import type { BookCloth } from '@/components/book/bookCloth';
+import { PaperVista } from '@/components/popup/PaperVista';
 import { TaleaSelectedBadge } from '@/components/talea/TaleaPastelPrimitives';
 import { cn } from '@/lib/utils';
 import {
@@ -11,7 +13,7 @@ import {
 } from '@/types/story';
 import { joinNames } from '../library/storyShelves';
 import type { CharacterSeriesChoice } from './StepCharacterSeries';
-import { StoryWizardIcon, type StoryWizardIconName } from './StoryWizardIcon';
+import type { StoryWizardIconName } from './StoryWizardIcon';
 import { ChoiceTile, TONE, WizardStepHeading, idleTileClass, selectedTileClass } from './wizardChoices';
 
 /** "Eigene Geschichte" (Talea-Folge) or "Figurenabenteuer" (Figurenserie): the two kinds families choose between. */
@@ -50,19 +52,21 @@ export default function StepStoryKind({ kind, onKindChange, series, isAdmin, lan
       ? `${series.length} Figuren warten auf euch`
       : 'Figuren mit eigener Welt';
 
+  const figures = useMemo(() => series.filter((entry) => entry.imageUrl).slice(0, 4).map((entry) => ({ id: entry.id, imageUrl: entry.imageUrl })), [series]);
+
   return (
     <div className="space-y-7">
       <WizardStepHeading title="Was möchtet ihr erleben?" subtitle="Eine Geschichte nur für euch oder eine Serie mit einer Talea-Figur." />
 
-      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Art der Geschichte">
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Art der Geschichte">
         <KindCard
           selected={kind === 'story'}
           onSelect={() => onKindChange('story')}
           title="Eigene Geschichte"
           text="Ein neues Abenteuer, frei erfunden für eure Avatare. Ihr wählt Welt, Länge und Gefühl."
           fact="Eure Avatare sind die Helden"
-          background="var(--talea-gradient-warm)"
-          art={<StoryArt />}
+          cloth="midnight"
+          art={<PaperVista world="castle" seed="wizard" className="kind-vista" />}
         />
         <KindCard
           selected={kind === 'series'}
@@ -70,8 +74,8 @@ export default function StepStoryKind({ kind, onKindChange, series, isAdmin, lan
           title="Figurenabenteuer"
           text="Trefft eine Talea-Figur und erlebt mit ihr eine Serie. Jede Folge erzählt eure Geschichte weiter."
           fact={seriesFact}
-          background="var(--talea-gradient-ocean)"
-          art={<SeriesArt series={series} />}
+          cloth="fir"
+          art={<PaperVista world="forest" seed="wizard" figures={figures} className="kind-vista" />}
         />
       </div>
 
@@ -86,9 +90,9 @@ const KindCard: React.FC<{
   title: string;
   text: string;
   fact: string;
-  background: string;
+  cloth: BookCloth;
   art: React.ReactNode;
-}> = ({ selected, onSelect, title, text, fact, background, art }) => {
+}> = ({ selected, onSelect, title, text, fact, cloth, art }) => {
   const reduceMotion = useReducedMotion();
   return (
     <motion.button
@@ -102,71 +106,19 @@ const KindCard: React.FC<{
         selected ? selectedTileClass : idleTileClass,
       )}
     >
-      <span className="relative flex h-32 items-center justify-center sm:h-36" style={{ background }} aria-hidden="true">
+      <span className="kind-stage" data-cloth={cloth} data-vista-field aria-hidden="true">
+        <span className="ah-light" />
         {art}
       </span>
-      <span className="flex flex-1 flex-col gap-1 px-4 pb-4 pt-3.5">
-        <span className="text-[1.25rem] font-bold leading-tight text-[var(--talea-text-primary)]" style={{ fontFamily: 'var(--talea-font-display)' }}>
+      <span className="flex flex-1 flex-col gap-1 px-3 pb-3.5 pt-3 sm:px-4 sm:pb-4 sm:pt-3.5">
+        <span className="text-[clamp(0.9rem,4vw,1.25rem)] font-bold leading-tight hyphens-auto text-[var(--talea-text-primary)]" style={{ fontFamily: 'var(--talea-font-display)' }}>
           {title}
         </span>
-        <span className="text-[14px] leading-snug text-[var(--talea-text-secondary)]">{text}</span>
+        <span className="text-[14px] leading-snug text-[var(--talea-text-secondary)] max-sm:sr-only">{text}</span>
         <span className="mt-auto pt-2 text-[13px] font-semibold text-[var(--primary)]">{fact}</span>
       </span>
       <AnimatePresence>{selected && <TaleaSelectedBadge label={title} className="right-3 top-3 h-7 w-7" />}</AnimatePresence>
     </motion.button>
-  );
-};
-
-/** An open book in the middle, three of the worlds around it: any world, made up for you. */
-const StoryArt: React.FC = () => {
-  const worlds: Array<{ icon: StoryWizardIconName; tone: string; place: string }> = [
-    { icon: 'castle', tone: TONE.rose, place: 'left-[18%] top-4' },
-    { icon: 'rocket', tone: TONE.sky, place: 'right-[18%] top-5' },
-    { icon: 'fox', tone: TONE.mint, place: 'bottom-4 right-[24%]' },
-  ];
-  return (
-    <>
-      {worlds.map((world) => (
-        <span
-          key={world.icon}
-          className={cn('absolute flex h-10 w-10 items-center justify-center rounded-full shadow-[0_6px_14px_rgba(62,40,31,0.10)]', world.place)}
-          style={{ background: `color-mix(in srgb, ${world.tone} 16%, var(--talea-surface-primary))`, color: world.tone }}
-        >
-          <StoryWizardIcon name={world.icon} className="h-7 w-7" tint={0.25} />
-        </span>
-      ))}
-      <span
-        className="flex h-20 w-20 items-center justify-center rounded-[1.4rem] shadow-[0_10px_24px_rgba(62,40,31,0.14)]"
-        style={{ background: `color-mix(in srgb, ${TONE.terracotta} 16%, var(--talea-surface-primary))`, color: TONE.terracotta }}
-      >
-        <StoryWizardIcon name="openBook" className="h-14 w-14" tint={0.3} />
-      </span>
-    </>
-  );
-};
-
-/** The figures themselves, side by side: the series are about them. */
-const SeriesArt: React.FC<{ series: CharacterSeriesChoice[] }> = ({ series }) => {
-  const portraits = series.filter((entry) => entry.imageUrl).slice(0, 4);
-  if (!portraits.length) {
-    return (
-      <span className="flex h-20 w-20 items-center justify-center rounded-[1.4rem]" style={{ background: `color-mix(in srgb, ${TONE.mint} 16%, var(--talea-surface-primary))`, color: TONE.mint }}>
-        <StoryWizardIcon name="books3" className="h-14 w-14" tint={0.3} />
-      </span>
-    );
-  }
-  return (
-    <span className="flex -space-x-4">
-      {portraits.map((entry, index) => (
-        <span
-          key={entry.id}
-          className="h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full bg-white shadow-[0_8px_18px_rgba(40,20,10,0.16)] ring-[3px] ring-[var(--talea-surface-primary)] sm:h-20 sm:w-20"
-          style={{ transform: `translateY(${index % 2 ? 6 : -4}px)` }}
-        >
-          <img src={entry.imageUrl || undefined} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-        </span>
-      ))}
-    </span>
   );
 };
 

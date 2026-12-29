@@ -7,7 +7,7 @@ import { useOptionalChildProfiles } from "@/contexts/ChildProfilesContext";
 import { TaleaLoadingState, taleaDisplayFont, taleaInsetSurfaceClass, taleaPageShellClass } from "@/components/talea/TaleaPastelPrimitives";
 import { cn } from "@/lib/utils";
 import RevealImage from "@/components/common/RevealImage";
-import { clothButtonClass, useClothBand } from "@/components/book/AreaHeader";
+import { clothButtonClass, useClothBand, ClothBackdrop } from "@/components/book/AreaHeader";
 import { clothFor } from "@/components/book/bookCloth";
 import { useOpenBook } from "@/components/book/bookOpening";
 import { HeroStage } from "@/components/book/HeroStage";
@@ -125,7 +125,7 @@ const OriginalsSeriesScreen: React.FC = () => {
             </div>
           </div>
           {series.coverImageUrl ? (
-            <div ref={printRef} className="og-hero-print"><RevealImage src={series.coverImageUrl} alt="" loading="eager" /></div>
+            <div ref={printRef} className="og-hero-art"><RevealImage src={series.coverImageUrl} alt="" loading="eager" /></div>
           ) : null}
         </div>
         <IconTabs items={views} value={view} onChange={setView} label="Bereiche der Reihe" idBase="series" panelId={() => "series-panel"} variant="index" />
@@ -175,7 +175,7 @@ const SeriesHeader: React.FC<{ cloth: string; children: React.ReactNode }> = ({ 
   useClothBand();
   return (
     <header className="ah" data-cloth={cloth}>
-      <div className="ah-cloth" aria-hidden />
+      <ClothBackdrop />
       <div className={cn(taleaPageShellClass, "text-[var(--on-cloth)]")}>{children}</div>
     </header>
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ClothBackdrop } from '@/components/book/AreaHeader';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
@@ -131,7 +132,7 @@ export default function ParentalOnboardingScreen() {
   return (
     <div className="min-h-screen pb-16 text-[var(--talea-text-primary)]" style={{ background: 'var(--talea-page)' }}>
       <header className="ah" data-cloth="brick">
-        <div className="ah-cloth" aria-hidden />
+        <ClothBackdrop />
         <div className="mx-auto w-full max-w-3xl px-5 pb-9 pt-10 text-[var(--on-cloth)] sm:pt-14">
           <h1 className="ah-title">Für Eltern</h1>
           <p className="mt-4 max-w-xl text-[17px] leading-relaxed">

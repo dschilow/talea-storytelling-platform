@@ -4,6 +4,9 @@ import { BookOpen } from 'lucide-react';
 import RevealImage from '@/components/common/RevealImage';
 import { cn } from '@/lib/utils';
 import { clothFor, coverTitleSize, type BookCloth } from './bookCloth';
+import { installBookTilt } from './bookTilt';
+
+installBookTilt();
 
 export interface StoryBookProps {
   /** Decides the cloth; pass the series id for episodes so a series is bound alike. */

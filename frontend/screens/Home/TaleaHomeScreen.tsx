@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import {
-  ArrowRight, Bookmark, BookmarkCheck, BookOpen, Clock3, ImageOff,
-  Library, LogIn, Plus, RefreshCw, Sparkles, Trash2, UserPlus,
+  ArrowRight, Bookmark, BookmarkCheck, BookOpen, Clock3,
+  Library, LogIn, RefreshCw, Sparkles, Trash2, UserPlus,
 } from "lucide-react";
 
 import { useBackend } from "../../hooks/useBackend";
@@ -21,18 +21,19 @@ import CosmosHomeCard from "../Cosmos/CosmosHomeCard";
 import { useCosmosState } from "../Cosmos/useCosmosState";
 import { useOffline } from "@/contexts/OfflineStorageContext";
 import {
-  TaleaActionButton, TaleaHeadingSkeleton, TaleaPageBackground, TaleaSectionHeading, TaleaShelfSkeleton, TaleaSkeletonBlock,
+  TaleaActionButton, TaleaHeadingSkeleton, TaleaPageBackground, TaleaSectionHeading, TaleaShelfSkeleton,
   taleaBodyFont, taleaDisplayFont, taleaPageShellClass, taleaSurfaceClass,
 } from "@/components/talea/TaleaPastelPrimitives";
 import { TaleaCardMenu, type TaleaCardMenuAction } from "@/components/talea/TaleaCardMenu";
 import { NavIcon } from "@/components/navigation/NavIcon";
 import { StoryBook } from "@/components/book/StoryBook";
 import { BlankBook, BookShelf } from "@/components/book/BookShelf";
-import { HeroStage } from "@/components/book/HeroStage";
 import { useClothBand } from "@/components/book/AreaHeader";
 import { useOpenBook } from "@/components/book/bookOpening";
 import { isNewStory, seriesIdOf } from "../Story/library/storyShelves";
-import { bandFor, HomeBook } from "./HomeBook";
+import { DAYLIGHT, daypartFor } from "@/components/popup/daylight";
+import { HomeHero } from "./HomeHero";
+import { FamilyStage } from "./FamilyStage";
 import RevealImage from "@/components/common/RevealImage";
 
 interface Avatar {
@@ -76,27 +77,23 @@ const containerVariants: Variants = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.06 } },
 };
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: enterEase } },
-};
 
 const KidsAppBackground: React.FC<{ isDark: boolean }> = ({ isDark }) => <TaleaPageBackground isDark={isDark} />;
 
-/** The start page's own outline while it loads: the closed book on its cloth, then the first shelves. */
-const LoadingState: React.FC = () => {
+/** The start page's own outline while it loads: the table in the light of the hour, then the first shelf. */
+const LoadingState: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const { t } = useTranslation();
   useClothBand();
+  const part = isDark ? "night" : daypartFor(new Date().getHours());
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">{t("homeScreen.loadingTitle")}</span>
-      <div aria-hidden className="hb" data-cloth={bandFor(new Date().getHours()).band}>
-        <div className="hb-cloth" />
-        <div className="hb-inner mx-auto w-full max-w-[1280px] px-5 md:px-9 lg:px-12"><div className="hb-waiting"><span className="tb-draft"><i /><i /><i /><i /></span></div></div>
-      </div>
-      <div aria-hidden className={cn(taleaPageShellClass, "space-y-10 pt-10")}>
-        <TaleaHeadingSkeleton />
-        <TaleaShelfSkeleton tileClassName="w-[9.4rem] sm:w-[10.6rem]" coverClassName="aspect-[100/137] rounded-md" />
+      <div aria-hidden className="ph ph--waiting" data-part={part} style={{ "--ph-ground": DAYLIGHT[part].ground, "--ph-ink": DAYLIGHT[part].ink } as React.CSSProperties} />
+      <div aria-hidden className="ph-over">
+        <div className={cn(taleaPageShellClass, "space-y-10 pt-12")}>
+          <TaleaHeadingSkeleton />
+          <TaleaShelfSkeleton tileClassName="w-[9.4rem] sm:w-[10.6rem]" coverClassName="aspect-[100/137] rounded-md" />
+        </div>
       </div>
     </div>
   );
@@ -154,43 +151,29 @@ const StoryCard: React.FC<{
   );
 };
 
-const AvatarTile: React.FC<{ avatar: Avatar; onOpen: () => void; onDelete: () => void; index: number }> = ({ avatar, onOpen, onDelete, index }) => {
-  const { t } = useTranslation();
-  return (
-    <motion.article variants={itemVariants} className="group relative w-40 shrink-0 snap-start sm:w-44" style={{ "--i": index } as React.CSSProperties}>
-      <button type="button" onClick={onOpen} className="hero-hit block w-full text-left">
-        <HeroStage
-          id={avatar.id}
-          name={avatar.name}
-          imageUrl={avatar.imageUrl}
-          cutout={avatar.creationType === "ai-generated"}
-          note={t(avatar.avatarRole === "child" ? "homeScreen.childProfileLabel" : avatar.creationType === "ai-generated" ? "homeScreen.aiFigureLabel" : "homeScreen.photoFigureLabel")}
-        />
-      </button>
-      <TaleaCardMenu actions={[{ label: t("homeScreen.deleteAvatar"), icon: <Trash2 className="h-4 w-4" />, onSelect: onDelete, destructive: true }]} label={`${t("common.actions", "Aktionen")}: ${avatar.name}`} tone="surface" revealOnHover className="!absolute right-1 top-1" />
-    </motion.article>
-  );
-};
-
-const DokuBentoTicket: React.FC<{ doku: Doku; onRead: (source: HTMLElement) => void; onDelete: () => void }> = ({ doku, onRead, onDelete }) => {
+/** A documentary as a print pinned to the wall. */
+const DokuPrint: React.FC<{ doku: Doku; onRead: (source: HTMLElement) => void; onDelete: () => void }> = ({ doku, onRead, onDelete }) => {
   const { t, i18n } = useTranslation();
+  const date = formatDate(doku.createdAt, getDateLocale(i18n.language));
   return (
-    <motion.article variants={itemVariants} className="group relative min-w-0">
-      <button type="button" onClick={(event) => onRead(event.currentTarget)} className={cn("flex h-full min-h-36 w-full items-stretch overflow-hidden rounded-[1.1rem] bg-[var(--talea-surface-primary)] text-left shadow-[0_0_0_1px_var(--talea-border-light),0_18px_28px_-24px_rgba(62,40,31,0.6)] transition-shadow duration-300 hover:shadow-[0_0_0_1px_color-mix(in_srgb,#566b2c_55%,transparent),0_22px_32px_-22px_rgba(62,40,31,0.7)]", focusClass)}>
-        <span data-open-from className="relative w-36 shrink-0 overflow-hidden bg-[var(--talea-surface-inset)] sm:w-44">
-          {doku.coverImageUrl ? <RevealImage src={doku.coverImageUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--book-ease)] motion-safe:group-hover:scale-[1.05]" /> : <NavIcon name="dokus" className="absolute inset-0 m-auto h-12 w-12 text-[#566b2c]" />}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center py-4 pl-5 pr-11">
-          <span role="heading" aria-level={3} className="line-clamp-3 text-[1.2rem] leading-[1.14] tracking-[-0.01em] text-[var(--talea-text-primary)] sm:text-[1.35rem]" style={{ fontFamily: headingFont }}>{doku.title}</span>
-          {doku.topic && doku.topic !== doku.title && <span className="mt-1.5 line-clamp-1 text-sm text-[var(--talea-text-secondary)]">{doku.topic}</span>}
-          <span className="mt-2 text-xs text-[var(--talea-text-secondary)]">
-            {doku.status !== "complete" && <span className={doku.status === "error" ? "font-semibold text-[var(--talea-danger)]" : "font-semibold"}>{t(`homeScreen.status.${doku.status}`)} · </span>}
-            {formatDate(doku.createdAt, getDateLocale(i18n.language))}
+    <article className="group doku-item doku-item--print relative min-w-0">
+      <button type="button" onClick={(event) => onRead(event.currentTarget)} className="doku-hit block w-full text-left">
+        <span className="doku-frame">
+          <span data-open-from className="doku-picture">
+            {doku.coverImageUrl ? <RevealImage src={doku.coverImageUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <NavIcon name="dokus" className="absolute inset-0 m-auto h-12 w-12 text-[#566b2c]" />}
+          </span>
+          <span className="doku-caption">
+            <span role="heading" aria-level={3} className="line-clamp-3 text-[1.2rem] leading-[1.14] tracking-[-0.01em] text-[var(--talea-text-primary)] sm:text-[1.3rem]" style={{ fontFamily: headingFont }}>{doku.title}</span>
+            <span className="mt-1.5 block text-[13px] leading-snug text-[var(--talea-text-secondary)]">
+              {doku.status !== "complete"
+                ? <span className={doku.status === "error" ? "font-semibold text-[var(--talea-danger)]" : "font-semibold"}>{t(`homeScreen.status.${doku.status}`)}</span>
+                : [doku.topic && doku.topic !== doku.title ? doku.topic : null, date].filter(Boolean).join(" · ")}
+            </span>
           </span>
         </span>
       </button>
-      <TaleaCardMenu actions={[{ label: t("homeScreen.deleteDoku"), icon: <Trash2 className="h-4 w-4" />, onSelect: onDelete, destructive: true }]} label={`${t("common.actions", "Aktionen")}: ${doku.title}`} tone="surface" revealOnHover className="!absolute right-2 top-2" />
-    </motion.article>
+      <TaleaCardMenu actions={[{ label: t("homeScreen.deleteDoku"), icon: <Trash2 className="h-4 w-4" />, onSelect: onDelete, destructive: true }]} label={`${t("common.actions", "Aktionen")}: ${doku.title}`} tone="surface" revealOnHover className="!absolute right-2 top-2 z-10" />
+    </article>
   );
 };
 
@@ -272,7 +255,9 @@ const HomeSignedInContent: React.FC<HomeSignedInContentProps> = ({
   const all = (label: string, count: number) => (count > 0 ? `${label} (${count})` : label);
   return (
     <>
-      <HomeBook
+      <HomeHero
+        avatars={avatars}
+        isDark={isDark}
         greeting={greeting}
         name={userName || t("homeScreen.defaultUser")}
         dateLocale={getDateLocale(i18n.language)}
@@ -280,9 +265,10 @@ const HomeSignedInContent: React.FC<HomeSignedInContentProps> = ({
         onRead={(story, source) => openBook(`/story-reader/${story.id}`, source)}
         onNewStory={() => goTo("/story")}
       />
-      <motion.div variants={containerVariants} initial={reduceMotion ? false : "hidden"} animate="show" className={cn(taleaPageShellClass, "space-y-14 pt-10 sm:space-y-20 sm:pt-14")}>
+      <motion.div variants={containerVariants} initial={reduceMotion ? false : "hidden"} animate="show" className="ph-over">
+      <div className={cn(taleaPageShellClass, "space-y-16 pb-16 pt-12 sm:space-y-24 sm:pt-16")}>
         <motion.section {...reveal}>
-          <TaleaSectionHeading title={t("homeScreen.yourStories")} subtitle={t("homeScreen.yourStoriesSubtitle")} actionLabel={all(t("homeScreen.allStories"), storiesTotal)} onAction={() => goTo("/stories")} icon="stories" />
+          <TaleaSectionHeading title={t("homeScreen.yourStories")} actionLabel={all(t("homeScreen.allStories"), storiesTotal)} onAction={() => goTo("/stories")} icon="stories" />
           {stories.length === 0 ? <div className="mt-5"><EmptyStateContainer title={t("homeScreen.noStoriesTitle")} description={t("homeScreen.noStoriesDesc")} icon={<NavIcon name="stories" active className="h-8 w-8" />} actionLabel={t("homeScreen.createFirstStory")} onAction={() => goTo("/story")} /></div> : (
             <BookShelf label={t("homeScreen.yourStories")}>
               {stories.slice(0, 8).map((story, index) => <StoryCard key={story.id} story={story} index={index} onRead={(source) => (story.status === "complete" ? openBook(`/story-reader/${story.id}`, source) : goTo(`/story-reader/${story.id}`))} onDelete={() => onDeleteStory(story.id, story.title)} canSaveOffline={canUseOffline} isSavedOffline={isStorySaved(story.id)} isSavingOffline={isSaving(story.id)} onToggleOffline={() => toggleStory(story.id)} />)}
@@ -292,30 +278,44 @@ const HomeSignedInContent: React.FC<HomeSignedInContentProps> = ({
         </motion.section>
 
         <motion.section {...reveal} className="space-y-6">
-          <TaleaSectionHeading title={t("homeScreen.yourAvatars")} subtitle={t("homeScreen.yourAvatarsSubtitle")} actionLabel={all(t("homeScreen.allAvatars"), avatars.length)} onAction={() => goTo("/avatar")} icon="avatars" />
+          <TaleaSectionHeading title={t("homeScreen.yourAvatars")} actionLabel={all(t("homeScreen.allAvatars"), avatars.length)} onAction={() => goTo("/avatar")} icon="avatars" />
           {avatars.length === 0 ? <EmptyStateContainer title={t("homeScreen.noAvatarsTitle")} description={t("homeScreen.noAvatarsDesc")} icon={<NavIcon name="avatars" active className="h-8 w-8" />} actionLabel={t("homeScreen.createAvatar")} onAction={() => goTo(createAvatarPath)} /> : (
-            <div className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-5 pt-1 [scrollbar-width:none] md:-mx-6 md:scroll-px-6 md:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
-              {avatars.map((avatar, index) => <AvatarTile key={avatar.id} avatar={avatar} index={index} onOpen={() => goTo(`/avatar/edit/${avatar.id}`)} onDelete={() => onDeleteAvatar(avatar)} />)}
-              <button type="button" onClick={() => goTo(createAvatarPath)} className={cn("flex w-40 shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-[1.1rem] border-2 border-dashed border-[#d9a441] bg-[color-mix(in_srgb,#e2a02f_9%,transparent)] px-3 text-center text-[#7a4f07] transition-colors hover:bg-[color-mix(in_srgb,#e2a02f_18%,transparent)] dark:text-[#ebc06d] sm:w-44", focusClass)}><Plus className="h-9 w-9" strokeWidth={1.6} aria-hidden /><span className="text-[1.1rem] leading-tight" style={{ fontFamily: headingFont }}>{t("homeScreen.newHero")}</span></button>
-            </div>
+            <FamilyStage
+              avatars={avatars}
+              label={t("homeScreen.yourAvatars")}
+              newLabel={t("homeScreen.newHero")}
+              deleteLabel={t("homeScreen.deleteAvatar")}
+              actionsLabel={t("common.actions", "Aktionen")}
+              onOpen={(avatar) => goTo(`/avatar/edit/${avatar.id}`)}
+              onDelete={onDeleteAvatar}
+              onCreate={() => goTo(createAvatarPath)}
+            />
           )}
         </motion.section>
 
         <motion.section {...reveal} className="space-y-6">
-          <TaleaSectionHeading title={t("homeScreen.yourDokus")} subtitle={t("homeScreen.yourDokusSubtitle")} actionLabel={all(t("homeScreen.allDokus"), dokusTotal)} onAction={() => goTo("/doku")} icon="dokus" />
+          <TaleaSectionHeading title={t("homeScreen.yourDokus")} actionLabel={all(t("homeScreen.allDokus"), dokusTotal)} onAction={() => goTo("/doku")} icon="dokus" />
           {dokus.length === 0 ? <EmptyStateContainer title={t("homeScreen.noDokusTitle")} description={t("homeScreen.noDokusDesc")} icon={<NavIcon name="dokus" active className="h-8 w-8" />} actionLabel={t("homeScreen.createFirstDoku")} onAction={() => goTo("/doku/create")} /> : (
-            <div className="grid gap-4 md:grid-cols-2 lg:gap-5">
-              {dokus.slice(0, 3).map((doku) => <DokuBentoTicket key={doku.id} doku={doku} onRead={(source) => (doku.status === "complete" ? openBook(`/doku-reader/${doku.id}`, source) : goTo(`/doku-reader/${doku.id}`))} onDelete={() => onDeleteDoku(doku.id, doku.title)} />)}
-              <button type="button" onClick={() => goTo("/doku/create")} className={cn("group flex min-h-36 items-center gap-5 rounded-[1.1rem] border-2 border-dashed border-[#9dae72] bg-[color-mix(in_srgb,#566b2c_7%,transparent)] px-6 text-left text-[#4d6328] transition-colors hover:bg-[color-mix(in_srgb,#566b2c_14%,transparent)] dark:text-[#b9cf8a]", focusClass)}><Plus className="h-9 w-9 shrink-0" strokeWidth={1.6} aria-hidden /><span className="flex-1 text-[1.3rem] leading-tight" style={{ fontFamily: headingFont }}>{t("homeScreen.knowledgeJourney")}</span><ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden /></button>
+            <div className="doku-pins">
+              {dokus.slice(0, 3).map((doku) => <DokuPrint key={doku.id} doku={doku} onRead={(source) => (doku.status === "complete" ? openBook(`/doku-reader/${doku.id}`, source) : goTo(`/doku-reader/${doku.id}`))} onDelete={() => onDeleteDoku(doku.id, doku.title)} />)}
+              <div className="doku-item doku-item--print">
+                <button type="button" onClick={() => goTo("/doku/create")} className="doku-hit doku-blank block w-full text-left">
+                  <span className="doku-frame">
+                    <span className="doku-picture"><NavIcon name="dokus" active className="doku-blank-glyph" /></span>
+                    <span className="doku-caption"><span className="block text-[1.2rem] leading-[1.14] text-[var(--talea-text-primary)] sm:text-[1.3rem]" style={{ fontFamily: headingFont }}>{t("homeScreen.knowledgeJourney")}</span></span>
+                  </span>
+                </button>
+              </div>
             </div>
           )}
         </motion.section>
 
-        <motion.section {...reveal} className="overflow-hidden rounded-[1.4rem]"><CosmosHomeCard isDark={isDark} cosmosState={cosmosState} /></motion.section>
+        <motion.section {...reveal}><CosmosHomeCard cosmosState={cosmosState} explorer={avatars.find((avatar) => avatar.avatarRole === "child" && avatar.imageUrl) ?? avatars.find((avatar) => avatar.imageUrl)} /></motion.section>
 
         <div className="flex justify-center">
           <button type="button" onClick={onRefresh} disabled={refreshing} aria-busy={refreshing} className={cn("group/refresh inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-[var(--talea-text-secondary)] transition-colors hover:bg-[var(--talea-surface-inset)] disabled:opacity-50", focusClass)}><RefreshCw className={cn("h-4 w-4 transition-transform duration-500 motion-safe:group-hover/refresh:rotate-180", refreshing && "motion-safe:animate-spin")} aria-hidden />{t("common.refresh")}</button>
         </div>
+      </div>
       </motion.div>
     </>
   );
@@ -536,7 +536,7 @@ const TaleaHomeScreen: React.FC = () => {
     return (
       <div className="relative min-h-screen">
         <KidsAppBackground isDark={isDark} />
-        <LoadingState />
+        <LoadingState isDark={isDark} />
       </div>
     );
   }
