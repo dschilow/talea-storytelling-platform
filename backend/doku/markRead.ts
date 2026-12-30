@@ -38,6 +38,35 @@ async function releaseDokuProgressionClaim(avatarId: string, dokuId: string): Pr
   `;
 }
 
+/** The doku counts as read for these children, with or without an avatar that grew. */
+async function saveDokuCompleted(profileIds: string[], dokuId: string): Promise<void> {
+  for (const profileId of profileIds) {
+    await dokuDB.exec`
+      INSERT INTO doku_profile_state (
+        profile_id,
+        doku_id,
+        progress_pct,
+        completion_state,
+        last_played_at,
+        updated_at
+      )
+      VALUES (
+        ${profileId},
+        ${dokuId},
+        100,
+        'completed',
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+      )
+      ON CONFLICT (profile_id, doku_id) DO UPDATE
+      SET progress_pct = GREATEST(doku_profile_state.progress_pct, 100),
+          completion_state = 'completed',
+          last_played_at = CURRENT_TIMESTAMP,
+          updated_at = CURRENT_TIMESTAMP
+    `;
+  }
+}
+
 interface MarkDokuReadRequest {
   dokuId: string;
   dokuTitle: string;
@@ -235,8 +264,9 @@ export const markRead = api<MarkDokuReadRequest, MarkDokuReadResponse>(
     const dokuOwner = await dokuDB.queryRow<{
       user_id: string;
       is_public: boolean;
+      status: string;
     }>`
-      SELECT user_id, is_public
+      SELECT user_id, is_public, status
       FROM dokus
       WHERE id = ${req.dokuId}
       LIMIT 1
@@ -246,6 +276,10 @@ export const markRead = api<MarkDokuReadRequest, MarkDokuReadResponse>(
     }
     if (dokuOwner && dokuOwner.user_id !== userId && auth.role !== "admin" && !dokuOwner.is_public) {
       throw APIError.permissionDenied("You do not have permission to update this doku.");
+    }
+    // A failed doku opens without pages; finishing it must not hand out knowledge nobody read.
+    if (dokuOwner.status !== "complete") {
+      throw APIError.failedPrecondition("Diese Doku ist nicht fertig geworden. Punkte gibt es nur für gelesene Dokus.");
     }
     const participantRows = dokuOwner.user_id === userId
       ? await dokuDB.queryAll<{ profile_id: string; avatar_ids: unknown }>`
@@ -325,6 +359,7 @@ export const markRead = api<MarkDokuReadRequest, MarkDokuReadResponse>(
     }
 
     if (userAvatars.length === 0) {
+      await saveDokuCompleted(targetProfileIds, req.dokuId);
       return {
         success: true,
         updatedAvatars: 0,
@@ -511,31 +546,7 @@ export const markRead = api<MarkDokuReadRequest, MarkDokuReadResponse>(
       };
     }
 
-    for (const profileId of targetProfileIds) {
-      await dokuDB.exec`
-        INSERT INTO doku_profile_state (
-          profile_id,
-          doku_id,
-          progress_pct,
-          completion_state,
-          last_played_at,
-          updated_at
-        )
-        VALUES (
-          ${profileId},
-          ${req.dokuId},
-          100,
-          'completed',
-          CURRENT_TIMESTAMP,
-          CURRENT_TIMESTAMP
-        )
-        ON CONFLICT (profile_id, doku_id) DO UPDATE
-        SET progress_pct = GREATEST(doku_profile_state.progress_pct, 100),
-            completion_state = 'completed',
-            last_played_at = CURRENT_TIMESTAMP,
-            updated_at = CURRENT_TIMESTAMP
-      `;
-    }
+    await saveDokuCompleted(targetProfileIds, req.dokuId);
 
     return {
       success: true,

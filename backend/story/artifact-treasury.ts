@@ -17,6 +17,7 @@ import type { ArtifactTemplate } from "./types";
 import { rowToArtifactTemplate } from "./artifact-matcher";
 import { buildArtifactInventoryItem, appendArtifactReward } from "./artifact-reward-utils";
 import { extractPoolIdFromInventoryItem, parseInventory } from "./artifact-treasury-utils";
+import { selectRewardArtifacts } from "./storybook/cast-selection";
 
 // Pure helpers (level track, shard constants, inventory-id parsing) live in
 // artifact-treasury-utils.ts so they stay unit-testable without the Encore
@@ -94,6 +95,54 @@ export async function loadArtifactTemplateById(artifactId: string): Promise<Arti
     console.warn("[artifact-treasury] Failed to load artifact:", { artifactId, error });
     return null;
   }
+}
+
+/**
+ * Avatars that already got their reward for this story: a treasure found in it
+ * (the inventory entry carries the story id) or its Fundstück. One reward per
+ * avatar and story, so finishing the story again adds nothing. Throws when the
+ * lookup fails: no reward now is repaired by the next read, a double one never.
+ */
+export async function getAvatarsRewardedForStory(avatarIds: string[], storyId: string): Promise<Set<string>> {
+  const ids = Array.from(new Set(avatarIds.filter(Boolean)));
+  if (ids.length === 0) return new Set();
+  const [grants, rows] = await Promise.all([
+    storyDB.queryAll<{ avatar_id: string }>`
+      SELECT avatar_id FROM avatar_shard_grants WHERE story_id = ${storyId} AND avatar_id = ANY(${ids})
+    `,
+    avatarDB.queryAll<{ id: string; inventory: string }>`
+      SELECT id, inventory FROM avatars WHERE id = ANY(${ids})
+    `,
+  ]);
+  const rewarded = new Set(grants.map((grant) => grant.avatar_id));
+  for (const row of rows) {
+    if (parseInventory(row.inventory).some((item) => item.sourceStoryId === storyId)) rewarded.add(row.id);
+  }
+  return rewarded;
+}
+
+/**
+ * The first treasure of an avatar. The writers of both family lanes may put a
+ * find into the story but never do (0 of 185 recorded runs, 2026-12-31), so
+ * without this a child reads five stories before the first compartment fills,
+ * while the empty Schatzkammer promises it for the first one. It belongs to a
+ * set, fits the genre and is the same for every avatar of the story.
+ */
+export async function loadWelcomeArtifact(input: { genre?: string; storyId: string }): Promise<ArtifactTemplate | null> {
+  const [rows, crowns] = await Promise.all([
+    storyDB.queryAll<Record<string, any>>`SELECT * FROM artifact_pool WHERE is_active = TRUE AND set_id IS NOT NULL`,
+    loadCrownArtifactIds(),
+  ]);
+  const pictured = rows.filter((row) => row.image_url);
+  const [choice] = selectRewardArtifacts({
+    rows: pictured.length > 0 ? pictured : rows,
+    genre: input.genre,
+    excludeIds: crowns,
+    seed: input.storyId,
+    limit: 1,
+  });
+  const row = choice && rows.find((entry) => entry.id === choice.id);
+  return row ? rowToArtifactTemplate(row) : null;
 }
 
 // ---------------------------------------------------------------------------

@@ -33,6 +33,11 @@ export default function WelcomeTour({ onFinish, onDismiss }: Props) {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const childProfiles = useOptionalChildProfiles();
+  // The first hero is the child: only its own avatar collects what a doku teaches. Afterwards it is a companion.
+  const profile = childProfiles?.activeProfile;
+  const firstHeroPath = profile && !profile.childAvatarId
+    ? `/avatar/create?mode=child&profileId=${encodeURIComponent(profile.id)}`
+    : '/avatar/create';
   const childName = childProfiles?.activeProfile?.name?.trim();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -191,7 +196,7 @@ export default function WelcomeTour({ onFinish, onDismiss }: Props) {
                     </div>
                     <p className={`tour-discovery-caption${activeDiscovery ? ' is-discovered' : ''}`} role="status">{activeDiscovery?.explanation ?? (chapter.id === 'welcome' || isLast ? 'Such dir einen Ort aus oder blättere weiter.' : 'Tippe auf ein Bildchen und entdecke mehr.')}</p>
 
-                    {isLast && <button type="button" className="tour-start-button" onClick={() => leaveTo('/avatar/create')}><Sparkles size={18} />Ersten Helden gestalten<ArrowRight size={18} /></button>}
+                    {isLast && <button type="button" className="tour-start-button" onClick={() => leaveTo(firstHeroPath)}><Sparkles size={18} />Ersten Helden gestalten<ArrowRight size={18} /></button>}
                     <details className="tour-more" key={`${chapter.id}-details`}>
                       <summary>{chapter.id === 'parents' ? 'Für Eltern: gut zu wissen' : 'Wo finde ich das? Mehr entdecken'}</summary>
                       <p>{chapter.details}</p>
