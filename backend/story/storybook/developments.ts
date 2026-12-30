@@ -36,7 +36,12 @@ const KNOWLEDGE_SUBCATEGORY_IDS = [
 ] as const;
 
 const ALLOWED_TRAIT_IDS = new Set<string>([...BASE_TRAIT_IDS, ...KNOWLEDGE_SUBCATEGORY_IDS]);
-const MAX_STORY_CHARS = 8_000;
+/**
+ * The whole story: at 8,000 characters this stage never saw the last sixth of a Talea-Folge or Figurenabenteuer
+ * (216 of 235 recorded stories are longer), which is where the heroes dare, solve and make up. The ceiling only
+ * guards against a runaway text; the ending costs ≈ 1,000 more input tokens (about 0.01 ct).
+ */
+const MAX_STORY_CHARS = 60_000;
 const MAX_TRAITS_PER_AVATAR = 3;
 
 export interface DevelopmentStageInput {
@@ -66,7 +71,10 @@ function buildSystemPrompt(learning?: DevelopmentStageInput["learning"]): string
     "- change ist 1, 2 oder 3. 3 nur, wenn die Eigenschaft die Geschichte getragen hat.",
     "- Jede Änderung braucht eine Begründung aus DIESER Geschichte, in einem Satz, kindgerecht.",
     "  Falsch: „Mut ist wichtig.“  Richtig: „Ben ging als Erster durch die dunkle Scheune, obwohl er zitterte.“",
-    "- Wenn eine Figur nichts gelernt hat, gib für sie eine leere Liste zurück. Das ist erlaubt.",
+    // A hero left out is not without points: markRead then gives generic ones ("+4 Mut durch die Geschichte …"), so one
+    // child reads what it dared and its brother a formula.
+    "- Jede Hauptfigur bekommt mindestens eine Eigenschaft: für die Stelle, an der SIE etwas gewagt, gemerkt, gelöst oder für andere getan hat. Eine leere Liste nur, wenn sie im ganzen Text nichts davon tut.",
+    "- Lies bis zum Schluss: Dort zeigt sich meist, was die Figuren gelernt haben.",
     ...(learningRules.length ? ["", ...learningRules] : []),
     "",
     `Erlaubte Eigenschaften: ${[...ALLOWED_TRAIT_IDS].join(", ")}`,

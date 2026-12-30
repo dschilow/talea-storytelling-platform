@@ -7,21 +7,23 @@ import { PaperSheet, TreasureRound } from '@/components/book/PaperSheet';
 import { TaleaActionButton } from '@/components/talea/TaleaPastelPrimitives';
 import { traitCloth, type RibbonCloth } from '@/components/book/bookCloth';
 
+import { pickRewardSteps } from './finaleSteps';
 import type { UnlockedArtifact } from '../gamification/ArtifactCelebrationModal';
 import type { TreasureRewardsPayload } from '../gamification/TreasureRewardsOverlay';
 
 /**
- * ONE calm completion experience for a finished story.
+ * ONE calm completion experience for a finished story or doku.
  *
  * Before this component the reader fired up to eight competing surfaces at
  * once (two toasts, a growth modal, an artifact modal, a legacy artifact
  * toast, a level-up modal, the treasure overlay and a stack of agent cards).
  * A child cannot parse that. Here everything the completion produced becomes a
- * short sequence of single-idea cards inside one sheet — at most five, each
- * advanced by one big button.
+ * short sequence of single-idea cards inside one sheet, each advanced by one
+ * big button (how many: finaleSteps.ts).
  *
  * Re-reads are silent: the backend reports `alreadyCompleted` and the sheet
- * simply does not open, because nothing was earned a second time.
+ * simply does not open, because nothing was earned a second time. The same
+ * goes for a completion that earned nothing (a child without an avatar).
  */
 
 // ---------------------------------------------------------------------------
@@ -58,9 +60,6 @@ type FinaleStep =
   | { kind: 'journey'; avatarName: string; journey: NonNullable<TreasureRewardsPayload['perAvatar'][number]['journey']> }
   | { kind: 'shards'; avatarName: string; balance: number; needed: number; earned: number }
   | { kind: 'outro'; treasureAvatarId?: string };
-
-/** Max reward cards before the outro — beyond this it stops being a moment. */
-const MAX_REWARD_STEPS = 4;
 
 /**
  * Turns a trait description into something a child can read.
@@ -165,16 +164,19 @@ interface StoryFinaleSheetProps {
   /** markRead response; null keeps the sheet closed. */
   result: StoryCompletionResult | null;
   storyTitle: string;
+  /** A doku only gives knowledge, so its sheet ends with the last card. */
+  kind?: 'story' | 'doku';
   onClose: () => void;
   /** Opens the avatar's treasury tab. */
-  onOpenTreasury: (avatarId?: string) => void;
+  onOpenTreasury?: (avatarId?: string) => void;
   /** Starts a new adventure. */
-  onNextStory: () => void;
+  onNextStory?: () => void;
 }
 
 const StoryFinaleSheet: React.FC<StoryFinaleSheetProps> = ({
   result,
   storyTitle,
+  kind = 'story',
   onClose,
   onOpenTreasury,
   onNextStory,
@@ -195,18 +197,22 @@ const StoryFinaleSheet: React.FC<StoryFinaleSheetProps> = ({
       const treasure = buildTreasureSteps(result);
       if (cancelled) return;
 
-      const rewardSteps = [...growth, ...treasure].slice(0, MAX_REWARD_STEPS);
+      const rewardSteps = pickRewardSteps(growth, treasure);
+      if (rewardSteps.length === 0) {
+        setSteps(null);
+        return;
+      }
       const treasureAvatarId =
         (result.treasureRewards?.perAvatar || []).find((entry) => entry.choiceReady)?.avatarId ||
         (result.treasureRewards?.perAvatar || [])[0]?.avatarId;
 
       setIndex(0);
-      setSteps([...rewardSteps, { kind: 'outro', treasureAvatarId }]);
+      setSteps(kind === 'doku' ? rewardSteps : [...rewardSteps, { kind: 'outro', treasureAvatarId }]);
     })();
     return () => {
       cancelled = true;
     };
-  }, [result]);
+  }, [result, kind]);
 
   const step = steps?.[index];
   const isLast = Boolean(steps) && index >= (steps?.length ?? 0) - 1;
@@ -223,7 +229,7 @@ const StoryFinaleSheet: React.FC<StoryFinaleSheetProps> = ({
   if (!steps || !step) return null;
 
   return (
-    <PaperSheet open onClose={close} cloth="petrol" title="Geschafft!" subtitle={`Du hast „${storyTitle}“ zu Ende gelesen.`}>
+    <PaperSheet open onClose={close} cloth="petrol" title="Geschafft!" subtitle={`Du hast ${kind === 'doku' ? 'die Doku ' : ''}„${storyTitle}“ zu Ende gelesen.`}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={index}
@@ -240,7 +246,7 @@ const StoryFinaleSheet: React.FC<StoryFinaleSheetProps> = ({
       <div className="mt-7">
         {step.kind === 'outro' ? (
           <div className="grid grid-cols-2 gap-2.5">
-            <TaleaActionButton onClick={() => onOpenTreasury(step.treasureAvatarId)} icon={<Gem className="h-5 w-5" aria-hidden />} className="col-span-2 min-h-13 text-[16.5px]">
+            <TaleaActionButton onClick={() => onOpenTreasury?.(step.treasureAvatarId)} icon={<Gem className="h-5 w-5" aria-hidden />} className="col-span-2 min-h-13 text-[16.5px]">
               Schatzkammer ansehen
             </TaleaActionButton>
             <TaleaActionButton variant="secondary" onClick={onNextStory} icon={<BookOpen className="h-5 w-5" aria-hidden />}>
@@ -251,8 +257,10 @@ const StoryFinaleSheet: React.FC<StoryFinaleSheetProps> = ({
             </TaleaActionButton>
           </div>
         ) : (
-          <TaleaActionButton onClick={advance} className="min-h-13 w-full text-[16.5px]">
-            <span className="inline-flex items-center gap-2">Weiter <ArrowRight className="h-5 w-5" aria-hidden /></span>
+          <TaleaActionButton onClick={isLast ? close : advance} className="min-h-13 w-full text-[16.5px]">
+            {isLast
+              ? <span className="inline-flex items-center gap-2"><Check className="h-5 w-5" aria-hidden /> Fertig</span>
+              : <span className="inline-flex items-center gap-2">Weiter <ArrowRight className="h-5 w-5" aria-hidden /></span>}
           </TaleaActionButton>
         )}
         {!isLast ? (

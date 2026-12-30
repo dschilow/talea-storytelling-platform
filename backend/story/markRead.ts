@@ -16,12 +16,15 @@ import {
   addJournalEntry,
   countJourneys,
   findCompletedSetGrants,
+  getAvatarsRewardedForStory,
   getOwnedPoolIdsByAvatar,
+  getShardBalance,
   getStoryArtifactState,
   grantArtifactToAvatar,
   grantShardsForStory,
   journeysUntilNextLevel,
   levelForJourneys,
+  loadWelcomeArtifact,
   setInventoryArtifactLevel,
 } from "./artifact-treasury";
 import { buildArtifactImageUrlForClient } from "../helpers/image-proxy";
@@ -61,6 +64,35 @@ async function releaseStoryProgressionClaim(avatarId: string, storyId: string): 
       AND content_type = 'story'
       AND content_id = ${storyId}
   `;
+}
+
+/** The story counts as read for these children, with or without an avatar that grew. */
+async function saveStoryCompleted(profileIds: string[], storyId: string): Promise<void> {
+  for (const profileId of profileIds) {
+    await storyDB.exec`
+      INSERT INTO story_profile_state (
+        profile_id,
+        story_id,
+        progress_pct,
+        completion_state,
+        last_played_at,
+        updated_at
+      )
+      VALUES (
+        ${profileId},
+        ${storyId},
+        100,
+        'completed',
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+      )
+      ON CONFLICT (profile_id, story_id) DO UPDATE
+      SET progress_pct = GREATEST(story_profile_state.progress_pct, 100),
+          completion_state = 'completed',
+          last_played_at = CURRENT_TIMESTAMP,
+          updated_at = CURRENT_TIMESTAMP
+    `;
+  }
 }
 
 interface MarkStoryReadRequest {
@@ -133,8 +165,9 @@ interface MarkStoryReadResponse {
   /**
    * Schatzkammer 2.0 economy: per-avatar treasure outcome of this completion.
    * Exactly one of the reward shapes applies per avatar and story:
-   * a fresh artifact (see unlockedArtifact), a Fundstück (shard), or — for
-   * brought artifacts — a journey entry that can level the artifact up.
+   * a fresh artifact (see unlockedArtifact; an avatar without any treasure
+   * always gets one), a Fundstück (shard), or — for brought artifacts — a
+   * journey entry that can level the artifact up.
    */
   treasureRewards?: {
     shardsForChoice: number;
@@ -352,6 +385,7 @@ export const markRead = api<MarkStoryReadRequest, MarkStoryReadResponse>(
       }
     }
     if (userAvatars.length === 0) {
+      await saveStoryCompleted(targetProfileIds, req.storyId);
       return {
         success: true,
         updatedAvatars: 0,
@@ -581,7 +615,9 @@ export const markRead = api<MarkStoryReadRequest, MarkStoryReadResponse>(
         }
       }
 
-      const ownedBefore = await getOwnedPoolIdsByAvatar(userAvatars.map((entry) => entry.id));
+      const avatarIds = userAvatars.map((entry) => entry.id);
+      const ownedBefore = await getOwnedPoolIdsByAvatar(avatarIds);
+      const rewardedBefore = await getAvatarsRewardedForStory(avatarIds, req.storyId);
       const perAvatar: NonNullable<MarkStoryReadResponse["treasureRewards"]>["perAvatar"] = [];
 
       const artifact = artifactState?.artifact;
@@ -589,6 +625,19 @@ export const markRead = api<MarkStoryReadRequest, MarkStoryReadResponse>(
       const resolvedArtifactImageUrl = artifact
         ? (await buildArtifactImageUrlForClient(artifact.id, artifact.imageUrl)) ?? artifact.imageUrl
         : undefined;
+      // An avatar without a single treasure finds its first one now, not after five stories. An unknown
+      // inventory (failed lookup) is not an empty one.
+      const isFirstTreasure = (avatarId: string) =>
+        !artifact && !rewardedBefore.has(avatarId) && ownedBefore.get(avatarId)?.size === 0;
+      const welcome = avatarIds.some(isFirstTreasure)
+        ? await loadWelcomeArtifact({ genre: req.genre, storyId: req.storyId })
+        : null;
+      const found = artifact ?? welcome;
+      const foundImageUrl = artifact
+        ? resolvedArtifactImageUrl
+        : welcome
+          ? (await buildArtifactImageUrlForClient(welcome.id, welcome.imageUrl)) ?? welcome.imageUrl
+          : undefined;
 
       // 2) Mitnehmen-Loop: the journey counts for the owner's artifact even
       //    when someone else finishes the story first (idempotent journal).
@@ -625,26 +674,32 @@ export const markRead = api<MarkStoryReadRequest, MarkStoryReadResponse>(
         };
       }
 
-      // 3) Per-avatar reward: fresh artifact (only when the story genuinely
-      //    embraced it and it was not brought along), otherwise a Fundstück.
+      // 3) Per-avatar reward, once per story: fresh artifact (the story
+      //    genuinely embraced it and it was not brought along, or it is the
+      //    avatar's first treasure), otherwise a Fundstück.
       let grantedToAtLeastOneAvatar = false;
       for (const userAvatar of userAvatars) {
         const alreadyOwns = ownedBefore.get(userAvatar.id)?.has(artifact?.id || "") ?? false;
-        const shouldAwardArtifact = Boolean(artifact) && !broughtBy && !alreadyOwns;
+        const firstTreasure = isFirstTreasure(userAvatar.id);
+        const shouldAwardArtifact = (Boolean(artifact) && !broughtBy && !alreadyOwns) || firstTreasure;
 
         let shardsEarned = 0;
         let shardBalance = 0;
 
-        if (shouldAwardArtifact && artifact) {
+        if (rewardedBefore.has(userAvatar.id)) {
+          shardBalance = (await getShardBalance(userAvatar.id)).shards;
+        } else if (shouldAwardArtifact && found) {
           try {
             const added = await grantArtifactToAvatar({
-              artifact,
+              artifact: found,
               avatarId: userAvatar.id,
               storyId: req.storyId,
               storyTitle: req.storyTitle,
-              imageUrl: resolvedArtifactImageUrl,
+              imageUrl: foundImageUrl,
               journalEvent: "found",
-              journalNote: `Gefunden in "${req.storyTitle}".`,
+              journalNote: firstTreasure
+                ? `Der erste Schatz, gefunden nach "${req.storyTitle}".`
+                : `Gefunden in "${req.storyTitle}".`,
             });
             if (added) grantedToAtLeastOneAvatar = true;
           } catch (inventoryError) {
@@ -735,16 +790,16 @@ export const markRead = api<MarkStoryReadRequest, MarkStoryReadResponse>(
         `;
       }
 
-      if (grantedToAtLeastOneAvatar && artifact) {
+      if (grantedToAtLeastOneAvatar && found) {
         unlockedArtifact = {
-          id: artifact.id,
-          name: artifact.name.de,
-          description: artifact.description.de,
-          category: artifact.category,
-          rarity: artifact.rarity,
-          emoji: artifact.emoji,
-          visualKeywords: artifact.visualKeywords,
-          imageUrl: resolvedArtifactImageUrl,
+          id: found.id,
+          name: found.name.de,
+          description: found.description.de,
+          category: found.category,
+          rarity: found.rarity,
+          emoji: found.emoji,
+          visualKeywords: found.visualKeywords,
+          imageUrl: foundImageUrl,
         };
       }
 
@@ -753,31 +808,7 @@ export const markRead = api<MarkStoryReadRequest, MarkStoryReadResponse>(
       console.error("Failed to process treasure rewards", artifactError);
     }
 
-    for (const profileId of targetProfileIds) {
-      await storyDB.exec`
-        INSERT INTO story_profile_state (
-          profile_id,
-          story_id,
-          progress_pct,
-          completion_state,
-          last_played_at,
-          updated_at
-        )
-        VALUES (
-          ${profileId},
-          ${req.storyId},
-          100,
-          'completed',
-          CURRENT_TIMESTAMP,
-          CURRENT_TIMESTAMP
-        )
-        ON CONFLICT (profile_id, story_id) DO UPDATE
-        SET progress_pct = GREATEST(story_profile_state.progress_pct, 100),
-            completion_state = 'completed',
-            last_played_at = CURRENT_TIMESTAMP,
-            updated_at = CURRENT_TIMESTAMP
-      `;
-    }
+    await saveStoryCompleted(targetProfileIds, req.storyId);
 
     const gainedSomething = completionGrantedSomething({
       updatedAvatars: updatedCount,

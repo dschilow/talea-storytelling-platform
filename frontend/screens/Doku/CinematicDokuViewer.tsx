@@ -4,6 +4,7 @@ import { useAuth } from '@clerk/clerk-react';
 import { useOptionalChildProfiles } from '../../contexts/ChildProfilesContext';
 
 import { useBackend } from '../../hooks/useBackend';
+import StoryFinaleSheet, { type StoryCompletionResult } from '../../components/story/StoryFinaleSheet';
 import type { Doku } from '../../types/doku';
 import { useTheme } from '../../contexts/ThemeContext';
 import { getOfflineDoku } from '../../utils/offlineDb';
@@ -34,6 +35,8 @@ const CinematicDokuViewer: React.FC = () => {
   const [dokuCompleted, setDokuCompleted] = useState(false);
   const [completionPending, setCompletionPending] = useState(false);
   const [completionError, setCompletionError] = useState<string | null>(null);
+  // What the child learned, with the reason — the same sheet as after a story.
+  const [completionResult, setCompletionResult] = useState<StoryCompletionResult | null>(null);
   const loadRequestRef = useRef(0);
   const completionAttemptRef = useRef(0);
   const completionInFlightRef = useRef(false);
@@ -68,7 +71,7 @@ const CinematicDokuViewer: React.FC = () => {
     completionInFlightRef.current = false;
     setDokuCompleted(false);
     setCompletionPending(false);
-
+    setCompletionResult(null);
     setCompletionError(null);
     setDoku(null);
 
@@ -151,8 +154,11 @@ const CinematicDokuViewer: React.FC = () => {
       if (completionAttemptRef.current !== attemptId) return;
 
       setDokuCompleted(true);
-      const { showSuccessToast } = await import('../../utils/toastUtils');
-      showSuccessToast('Doku abgeschlossen. Wissen erweitert.');
+      // Opens only when something was learned: not on a re-read, not without an avatar. The end of the
+      // doku shows first that it is done, then the sheet says what for.
+      window.setTimeout(() => {
+        if (completionAttemptRef.current === attemptId) setCompletionResult(result as StoryCompletionResult);
+      }, 900);
       window.dispatchEvent(
         new CustomEvent('personalityUpdated', {
           detail: {
@@ -204,21 +210,24 @@ const CinematicDokuViewer: React.FC = () => {
   }
 
   return (
-    <DokuReaderView
-      key={doku.id}
-      doku={doku}
-      dokuId={dokuId || ''}
-      avatarId={targetAvatarId ?? undefined}
-      isDark={isDark}
-      initialSectionIndex={initialSectionIndex}
-      onNavigate={navigate}
-      completion={{
-        isCompleted: dokuCompleted,
-        isCompleting: completionPending,
-        error: completionError,
-        onComplete: handleDokuCompletion,
-      }}
-    />
+    <>
+      <DokuReaderView
+        key={doku.id}
+        doku={doku}
+        dokuId={dokuId || ''}
+        avatarId={targetAvatarId ?? undefined}
+        isDark={isDark}
+        initialSectionIndex={initialSectionIndex}
+        onNavigate={navigate}
+        completion={{
+          isCompleted: dokuCompleted,
+          isCompleting: completionPending,
+          error: completionError,
+          onComplete: handleDokuCompletion,
+        }}
+      />
+      <StoryFinaleSheet kind="doku" result={completionResult} storyTitle={doku.title} onClose={() => setCompletionResult(null)} />
+    </>
   );
 };
 

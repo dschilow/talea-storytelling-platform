@@ -780,7 +780,7 @@ async function finishBook(input: BookJobInput, planned: PlannedBook, state: Book
   const book = state.book || emptyBookState();
   const ctx: BookContext = { llm: deps.llm, brief: planned.brief, models: deps.models, ledger: deps.ledger };
 
-  // Avatar growth from the chapter recaps (a whole book does not fit the 8,000-character window).
+  // Avatar growth from the chapter recaps (a whole book would cost more than its growth is worth).
   // Learning mode (2026-10-17): recaps rarely name the fact, so the sentences that teach it ride along as evidence.
   const learningThread = learningGoal(planned.brief.config) ? planned.plan.bible.learning : null;
   const development = await runDevelopmentStage(deps.llm, {

@@ -390,36 +390,41 @@ const AppCrashScreen: React.FC<{ message?: string; onRetry?: () => void }> = ({ 
 // changes WHAT is available, never how the app looks.
 // OfflineClerkProvider mocks Clerk's internal contexts (useAuth, useUser etc.)
 // OfflineThemeProvider uses localStorage only (no backend API)
-const OfflineApp = () => (
-  <MotionConfig reducedMotion="user">
-    <GlobalHaptics />
-    <Router>
-      <OfflineClerkProvider>
-        <OfflineThemeProvider>
-          <OfflineScopeProvider scope={getLastOfflineScope()}>
-            <AudioPlayerProvider>
-              <React.Suspense fallback={<RouteLoadingFallback />}>
-                <Routes>
-                  <Route element={<AppLayout offline />}>
-                    <Route path="/story-reader/:storyId" element={<CinematicStoryViewer />} />
-                    <Route path="/character-life-story/:storyId" element={<CinematicStoryViewer />} />
-                    <Route path="/story-reader-scroll/:storyId" element={<StoryScrollReaderScreen />} />
-                    <Route path="/story-reader-old/:storyId" element={<StoryReaderScreen />} />
-                    <Route path="/doku-reader/:dokuId" element={<CinematicDokuViewer />} />
-                    <Route path="/doku-reader-old/:dokuId" element={<DokuReaderScreen />} />
-                    <Route path="/doku-reader-scroll/:dokuId" element={<DokuScrollReaderScreen />} />
-                    <Route path="*" element={<OfflineContentScreen />} />
-                  </Route>
-                </Routes>
-              </React.Suspense>
-              <TaleaToaster />
-            </AudioPlayerProvider>
-          </OfflineScopeProvider>
-        </OfflineThemeProvider>
-      </OfflineClerkProvider>
-    </Router>
-  </MotionConfig>
-);
+const OfflineApp = () => {
+  // Read once: a fresh object on every render made an open reader load its
+  // story again and jump back to the first line.
+  const [scope] = useState(getLastOfflineScope);
+  return (
+    <MotionConfig reducedMotion="user">
+      <GlobalHaptics />
+      <Router>
+        <OfflineClerkProvider>
+          <OfflineThemeProvider>
+            <OfflineScopeProvider scope={scope}>
+              <AudioPlayerProvider>
+                <React.Suspense fallback={<RouteLoadingFallback />}>
+                  <Routes>
+                    <Route element={<AppLayout offline />}>
+                      <Route path="/story-reader/:storyId" element={<CinematicStoryViewer />} />
+                      <Route path="/character-life-story/:storyId" element={<CinematicStoryViewer />} />
+                      <Route path="/story-reader-scroll/:storyId" element={<StoryScrollReaderScreen />} />
+                      <Route path="/story-reader-old/:storyId" element={<StoryReaderScreen />} />
+                      <Route path="/doku-reader/:dokuId" element={<CinematicDokuViewer />} />
+                      <Route path="/doku-reader-old/:dokuId" element={<DokuReaderScreen />} />
+                      <Route path="/doku-reader-scroll/:dokuId" element={<DokuScrollReaderScreen />} />
+                      <Route path="*" element={<OfflineContentScreen />} />
+                    </Route>
+                  </Routes>
+                </React.Suspense>
+                <TaleaToaster />
+              </AudioPlayerProvider>
+            </OfflineScopeProvider>
+          </OfflineThemeProvider>
+        </OfflineClerkProvider>
+      </Router>
+    </MotionConfig>
+  );
+};
 
 // Detects a failed lazy-chunk import, which happens when the tab holds a STALE
 // build (its index.html references chunk hashes a newer deploy already removed).
