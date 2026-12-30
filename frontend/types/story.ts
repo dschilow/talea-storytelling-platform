@@ -192,6 +192,10 @@ export interface Story {
     developerMode?: boolean;
     releaseReady?: boolean;
     characterSeriesArt?: { state: 'complete' | 'partial'; missingChapters: number[]; coverMissing: boolean; approved: number; planned: number };
+    /** The painter; `openrouter:…` = Runware refused and the second way drew the pictures (backend/ai/image-fallback.ts). */
+    imageModel?: string;
+    /** Pictures drawn later for a story that had none (backend/story/story-pictures-api.ts). */
+    pictureRedraw?: { state: 'drawing' | 'done' | 'failed'; count: number; pictures?: number };
     /** Figurenserie episode: the list sends `{ id, episode }`; story.get the full episode log under `log`. */
     characterSeries?: { id: string; episode?: number; log?: { episode?: number } };
     status?: "ok" | "quality_gate_failed";

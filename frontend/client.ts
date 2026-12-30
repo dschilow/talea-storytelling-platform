@@ -1614,6 +1614,10 @@ import {
     seedPool as api_story_character_pool_api_seedPool,
     updateCharacter as api_story_character_pool_api_updateCharacter
 } from "~backend/story/character-pool-api";
+import {
+    listCharacterSeries as api_story_character_series_api_listCharacterSeries,
+    resetCharacterSeries as api_story_character_series_api_resetCharacterSeries
+} from "~backend/story/character-series-api";
 import { characterShowcase as api_story_character_showcase_characterShowcase } from "~backend/story/character-showcase";
 import { debugLastError as api_story_debug_last_error_debugLastError } from "~backend/story/debug-last-error";
 import { debugRecentStories as api_story_debug_recent_stories_debugRecentStories } from "~backend/story/debug-recent-stories";
@@ -1664,6 +1668,7 @@ import {
     updateStoryProfileState as api_story_profile_state_updateStoryProfileState
 } from "~backend/story/profile-state";
 import { proxyImage as api_story_proxy_image_proxyImage } from "~backend/story/proxy-image";
+import { redrawPictures as api_story_story_pictures_api_redrawPictures } from "~backend/story/story-pictures-api";
 import {
     listTestConfigs as api_story_test_story_generation_listTestConfigs,
     runBatchTests as api_story_test_story_generation_runBatchTests,
@@ -1743,6 +1748,7 @@ export namespace story {
             this.list = this.list.bind(this)
             this.listArtifacts = this.listArtifacts.bind(this)
             this.listAvailableFairyTales = this.listAvailableFairyTales.bind(this)
+            this.listCharacterSeries = this.listCharacterSeries.bind(this)
             this.listCharacters = this.listCharacters.bind(this)
             this.listGeneratedAudio = this.listGeneratedAudio.bind(this)
             this.listGeneratedAudioBySource = this.listGeneratedAudioBySource.bind(this)
@@ -1756,6 +1762,8 @@ export namespace story {
             this.proxyImageStream = this.proxyImageStream.bind(this)
             this.proxyStoryChapterImage = this.proxyStoryChapterImage.bind(this)
             this.redeemShardOffer = this.redeemShardOffer.bind(this)
+            this.redrawPictures = this.redrawPictures.bind(this)
+            this.resetCharacterSeries = this.resetCharacterSeries.bind(this)
             this.resetRecentUsage = this.resetRecentUsage.bind(this)
             this.resolveGeneratedAudioByCacheKeys = this.resolveGeneratedAudioByCacheKeys.bind(this)
             this.runBatchTests = this.runBatchTests.bind(this)
@@ -2395,6 +2403,17 @@ export namespace story {
             await this.baseClient.callTypedAPI(`/story/available-fairytales`, {method: "GET", body: undefined})
         }
 
+        public async listCharacterSeries(params: RequestType<typeof api_story_character_series_api_listCharacterSeries>): Promise<ResponseType<typeof api_story_character_series_api_listCharacterSeries>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                profileId: params.profileId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/story/character-series`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_story_character_series_api_listCharacterSeries>
+        }
+
         /**
          * ===== GET ALL CHARACTERS =====
          */
@@ -2490,6 +2509,21 @@ export namespace story {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/artifacts/shards/redeem`, {method: "POST", body: JSON.stringify(params)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_story_artifact_treasury_api_redeemShardOffer>
+        }
+
+        public async redrawPictures(params: { id: string }): Promise<ResponseType<typeof api_story_story_pictures_api_redrawPictures>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/story/${encodeURIComponent(params.id)}/pictures`, {method: "POST", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_story_story_pictures_api_redrawPictures>
+        }
+
+        /**
+         * Admin test tool: the counter of one series starts again at 0 for the chosen profile; the stories stay in the library.
+         */
+        public async resetCharacterSeries(params: RequestType<typeof api_story_character_series_api_resetCharacterSeries>): Promise<ResponseType<typeof api_story_character_series_api_resetCharacterSeries>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/story/character-series/reset`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_story_character_series_api_resetCharacterSeries>
         }
 
         /**

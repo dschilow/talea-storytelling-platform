@@ -1,6 +1,6 @@
 // @ts-ignore Bun test helpers are runtime-only in Encore.
 import { describe, test, expect } from 'bun:test';
-import { describesEyewear, readSeriesQa, seriesEyewearBleed, seriesPictureLastResort, seriesPicturePasses, seriesPictureSource, seriesPictureUsable, seriesSecondReaderRedraw, withJevDefects, withPanelDefect } from './quality';
+import { describesEyewear, readSeriesQa, seriesEyewearBleed, seriesObjectFaultOnly, seriesPictureLastResort, seriesPicturePasses, seriesPicturePrintable, seriesPictureSource, seriesPictureUsable, seriesSecondReaderRedraw, withJevDefects, withPanelDefect } from './quality';
 import { seriesAvatarAppearance } from './identity';
 import type { VisualEntity } from '../storybook/illustration-stage';
 
@@ -485,5 +485,32 @@ describe('animals and toys the scene names, story fa24532b', () => {
     expect(seriesPictureUsable(qa)).toBe(false);
     expect(seriesPictureLastResort(qa, true)).toBe(false);
     expect(qa.sceneFixes?.[0]).toContain('ONE continuous full-bleed scene');
+  });
+});
+
+describe('2026-12-31: a sound picture with only an object fault beats an empty page', () => {
+  const fault = (defect: Record<string, unknown>, fields: Record<string, unknown> = {}) => readSeriesQa(inventoryReview({ defects: [{ fix: 'Correct it.', blocking: true, ...defect }], ...fields }), cast);
+  const slot = { kind: 'continuity', detail: 'The machine opening is broad rather than the specified narrow slot.' };
+  test('it is redrawn first and printed when the redraws are used up', () => {
+    const qa = fault(slot);
+    expect([seriesPicturePasses(qa), seriesPictureUsable(qa), seriesPictureLastResort(qa)]).toEqual([false, false, false]);
+    expect(seriesObjectFaultOnly(qa)).toBe(true);
+    expect(seriesPicturePrintable(qa)).toBe(true);
+  });
+  test('an object shown twice only fills a chapter without any picture', () => {
+    const qa = fault({ kind: 'continuity', detail: 'A second teddy sits on the workbench.' });
+    expect(seriesPicturePrintable(qa)).toBe(false);
+    expect(seriesPicturePrintable(qa, true)).toBe(true);
+  });
+  test('anatomy, identity, safety, lettering, split pictures, strangers and a wrong place stay out, with or without an object fault', () => {
+    for (const kind of ['anatomy', 'identity', 'safety', 'text', 'composition', 'unexpected']) {
+      expect(seriesPicturePrintable(fault({ kind, detail: 'A real fault.' }), true)).toBe(false);
+      expect(seriesPicturePrintable(readSeriesQa(inventoryReview({ defects: [{ ...slot, fix: 'x', blocking: true }, { kind, detail: 'A real fault.', fix: 'x', blocking: true }] }), cast), true)).toBe(false);
+    }
+    expect(seriesPicturePrintable(fault(slot, { sceneCompatible: false }), true)).toBe(false);
+    expect(seriesPicturePrintable(fault(slot, { recognizableById: { dragon: true, 'child-a': false } }), true)).toBe(false);
+    expect(seriesPicturePrintable(fault(slot, { observedFigures: [
+      { position: 'left', appearance: 'small golden dragon', matchedId: 'dragon' }, { position: 'right', appearance: 'girl with red glasses', matchedId: 'child-a' },
+      { position: 'far left', appearance: 'unknown boy with dark hair', matchedId: null }] }), true)).toBe(false);
   });
 });

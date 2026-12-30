@@ -6,8 +6,19 @@ import { maybeUploadImageUrlToBucket } from "../helpers/bucket-storage";
 import { summarizeRunwareResponse } from "./image-cost-summary";
 import { runwareImageModelOptions, runwareReferenceSettings, type RunwareReferenceRegion } from "./runware-image-model-options";
 import { withTaleaImageStyle, type StoryImageStyleId } from "./image-style";
+import { createImageRouteState, drawFallbackImage, FALLBACK_IMAGE_MODEL_LABEL, isImageProviderOutage, type ImageRoute } from "./image-fallback";
 
 const runwareApiKey = secret("RunwareApiKey");
+const openRouterApiKey = secret("OpenRouterAPIKey");
+
+/** One memory per process: after a refused key the next pictures go straight to the second way (./image-fallback.ts). */
+const routeState = createImageRouteState();
+
+/** The key of the second way; TALEA_IMAGE_FALLBACK=off keeps every picture on Runware. */
+function fallbackKey(): string | undefined {
+  if (process.env.TALEA_IMAGE_FALLBACK === "off") return undefined;
+  try { return openRouterApiKey()?.trim() || undefined; } catch { return undefined; }
+}
 
 export interface ImageGenerationRequest {
   prompt: string;
@@ -27,6 +38,10 @@ export interface ImageGenerationRequest {
   referenceRegions?: RunwareReferenceRegion[];
   /** IP-Adapter weight (0.0-1.0) - higher = more similar to reference */
   ipAdapterWeight?: number;
+  /**
+   * false: this picture is drawn by Runware or not at all. Used for a child's photo, which goes to no further recipient.
+   */
+  allowFallback?: boolean;
   /**
    * Caller context persisted as log metadata. The admin story-log export
    * (/story/debug-logs/:storyId) finds log rows by searching for the storyId,
@@ -49,6 +64,8 @@ export interface DebugInfo {
   extractedFromPath: string;
   responseStatus: number;
   referencesCount: number;
+  /** Set when Runware refused and the picture came the second way. */
+  route?: "openrouter";
 }
 
 export interface ImageGenerationResponse {
@@ -102,11 +119,76 @@ export function isNsfwFlagged(payload: any): boolean {
   return rows.some((row: any) => row?.NSFWContent === true);
 }
 
+/**
+ * Draws one picture: Runware first, and when Runware itself fails (refused key, empty account, outage) the same prompt
+ * and references on OpenRouter. Use this helper for intra-service calls to avoid HTTP overhead.
+ */
+export async function runwareGenerateImage(req: ImageGenerationRequest): Promise<ImageGenerationResponse> {
+  const key = req.allowFallback === false ? undefined : fallbackKey();
+  if (key && routeState.runwareDown()) return drawSecondWay(req, key);
+  // With a second way at hand nobody waits through four three-minute timeouts.
+  const image = await drawWithRunware(req, 0, key ? { retries: 1, timeoutRetries: 0, timeoutMs: 75_000 } : undefined);
+  if (image.imageUrl) {
+    routeState.answered();
+    return image;
+  }
+  const status = image.debugInfo.responseStatus;
+  if (!isImageProviderOutage(status)) return image;
+  routeState.refused(status);
+  console.error(`[Runware] refuses pictures (${status ? `HTTP ${status}` : "unreachable"})${status === 401 ? ": the key RUNWARE_API_KEY is invalid" : status === 402 ? ": the account has no credit" : ""}. ${key ? "Drawing on OpenRouter instead (0.8 ct per picture)." : "No second way configured."}`);
+  if (!key) return image;
+  const second = await drawSecondWay(req, key);
+  // Both failed: the caller's retry policy reads Runware's own status.
+  return second.imageUrl ? second : image;
+}
+
+async function drawSecondWay(req: ImageGenerationRequest, apiKey: string): Promise<ImageGenerationResponse> {
+  const startTime = Date.now();
+  const seed = req.seed ?? Math.floor(Math.random() * 2147483647);
+  const prompt = enhancePromptForRunware(withTaleaImageStyle(req.prompt, req.imageStyle));
+  const references = (req.referenceImages ?? []).filter((url) => typeof url === "string" && url.trim().length > 0);
+  const drawn = await drawFallbackImage({ prompt, width: req.width, height: req.height, seed, referenceImages: references, referenceRegions: req.referenceRegions }, { apiKey });
+  const requestLog = { model: FALLBACK_IMAGE_MODEL_LABEL, width: req.width, height: req.height, promptLength: prompt.length, referenceCount: references.length, reason: routeState.reason() };
+  const response = { data: drawn.costUSD ? [{ cost: drawn.costUSD }] : [], costComplete: drawn.costUSD > 0, hasError: !drawn.dataUrl, ...(drawn.error ? { errorMessage: drawn.error } : {}) };
+  await publishWithTimeout(logTopic, {
+    source: 'runware-single-image',
+    timestamp: new Date(),
+    request: requestLog,
+    response: { httpStatus: drawn.status, ...response },
+    metadata: req.logContext ?? null,
+  }).catch(() => undefined);
+  let imageUrl = drawn.dataUrl || "";
+  if (imageUrl) {
+    const uploaded = await maybeUploadImageUrlToBucket(imageUrl, { prefix: "images/openrouter", filenameHint: `openrouter-${seed}` });
+    imageUrl = uploaded?.url || imageUrl;
+  } else {
+    console.error("[OpenRouter] Second way for pictures failed", { status: drawn.status, error: drawn.error });
+  }
+  return {
+    imageUrl,
+    seed,
+    debugInfo: {
+      requestSent: requestLog,
+      responseReceived: response,
+      processingTime: Date.now() - startTime,
+      success: Boolean(imageUrl),
+      errorMessage: imageUrl ? "" : `Second image provider failed (${drawn.status || "unreachable"})`,
+      contentType: imageUrl ? "image/jpeg" : "",
+      extractedFromPath: "data[0].b64_json",
+      responseStatus: drawn.status,
+      referencesCount: references.length,
+      route: "openrouter",
+    },
+  };
+}
+
+interface RunwareLimits { retries: number; timeoutRetries: number; timeoutMs: number }
+
 // Internal helper that actually calls Runware and returns the parsed image with retry logic
-// Use this helper for intra-service calls to avoid HTTP overhead.
 // OPTIMIZATION v4.0: Now supports MULTIPLE reference images for runware:400@4
 // OPTIMIZATION v4.1: Added exponential backoff retry for 504 timeouts
-export async function runwareGenerateImage(req: ImageGenerationRequest, retryCount = 0, maxRetries = 3): Promise<ImageGenerationResponse> {
+async function drawWithRunware(req: ImageGenerationRequest, retryCount = 0, limits: RunwareLimits = { retries: 3, timeoutRetries: 3, timeoutMs: 180_000 }): Promise<ImageGenerationResponse> {
+  const maxRetries = limits.retries;
   const startTime = Date.now();
 
   // Process reference images - runware:400@4 supports multiple reference images as URLs
@@ -176,9 +258,9 @@ export async function runwareGenerateImage(req: ImageGenerationRequest, retryCou
     debugInfo.requestSent = requestLog;
     console.info("[Runware] Image request prepared", requestLog);
 
-    // Extended timeout for complex image generation (3 minutes)
+    // Extended timeout for complex image generation (3 minutes; 75 s while a second way stands by)
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 180000);
+    const timeoutId = setTimeout(() => controller.abort(), limits.timeoutMs);
 
     let data: any;
     try {
@@ -219,18 +301,19 @@ export async function runwareGenerateImage(req: ImageGenerationRequest, retryCou
         const waitTime = Math.min(1000 * Math.pow(2, retryCount), 10000); // Exponential backoff, max 10s
         console.warn(`[Runware] Got 504 timeout, retrying in ${waitTime}ms (attempt ${retryCount + 1}/${maxRetries})`);
         await new Promise(resolve => setTimeout(resolve, waitTime));
-        return runwareGenerateImage(req, retryCount + 1, maxRetries);
+        return drawWithRunware(req, retryCount + 1, limits);
       }
       // Story c6df0e94: every request got 429 and nothing waited. A rate limit
       // passes; retry after Retry-After or 2s/4s/8s, with jitter so parallel
       // pages do not return in lockstep.
-      if ((res.status === 429 || res.status === 502 || res.status === 503) && retryCount < maxRetries) {
+      // Waiting out a rate limit is free, the second way is not: a 429 keeps its three tries either way.
+      if ((res.status === 429 || res.status === 502 || res.status === 503) && retryCount < (res.status === 429 ? Math.max(3, maxRetries) : maxRetries)) {
         const retryAfter = Number(res.headers.get("retry-after"));
         const backoff = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 2000 * Math.pow(2, retryCount);
         const waitTime = Math.min(backoff, 15000) + Math.floor(Math.random() * 750);
         console.warn(`[Runware] Got ${res.status}, retrying in ${waitTime}ms (attempt ${retryCount + 1}/${maxRetries})`);
         await new Promise(resolve => setTimeout(resolve, waitTime));
-        return runwareGenerateImage(req, retryCount + 1, maxRetries);
+        return drawWithRunware(req, retryCount + 1, limits);
       }
 
       if (!res.ok) {
@@ -245,11 +328,11 @@ export async function runwareGenerateImage(req: ImageGenerationRequest, retryCou
       }
     } catch (abortErr: any) {
       clearTimeout(timeoutId);
-      if (abortErr.name === 'AbortError' && retryCount < maxRetries) {
+      if (abortErr.name === 'AbortError' && retryCount < limits.timeoutRetries) {
         const waitTime = Math.min(1000 * Math.pow(2, retryCount), 10000);
-        console.warn(`[Runware] Request timeout, retrying in ${waitTime}ms (attempt ${retryCount + 1}/${maxRetries})`);
+        console.warn(`[Runware] Request timeout, retrying in ${waitTime}ms (attempt ${retryCount + 1}/${limits.timeoutRetries})`);
         await new Promise(resolve => setTimeout(resolve, waitTime));
-        return runwareGenerateImage(req, retryCount + 1, maxRetries);
+        return drawWithRunware(req, retryCount + 1, limits);
       }
       throw abortErr;
     }
@@ -409,6 +492,11 @@ export async function runwareGenerateImagesBatch(req: BatchGenerationRequest): P
 
     if (!res.ok) {
       console.error("[Runware] Batch API error", { status: res.status });
+      if (isImageProviderOutage(res.status) && fallbackKey()) {
+        routeState.refused(res.status);
+        const images = await Promise.all(req.images.map(img => runwareGenerateImage(img)));
+        return { images, debug: { processingTime: Date.now() - start, ok: images.some(img => Boolean(img.imageUrl)), status: res.status, errorMessage: "" } };
+      }
       return {
         images: req.images.map((img, i) => ({
           imageUrl: "",
@@ -562,6 +650,44 @@ export const generateImage = api<ImageGenerationRequest, ImageGenerationResponse
   async (req) => {
     return await runwareGenerateImage(req);
   }
+);
+
+export interface ImageRouteStatus {
+  route: ImageRoute;
+  /** Why Runware is out; empty while it draws. */
+  reason: string;
+  /** Whether a second way exists at all. */
+  fallbackReady: boolean;
+}
+
+/**
+ * Who draws right now. A story asks before its pictures are directed: FLUX 3 on the second way wants richer captions than
+ * FLUX.2 and costs more per picture. The question is free (a ping answers 401 for an invalid key) and never blocks a
+ * story: without a clear refusal Runware stays the painter, and every single picture still has its own second way.
+ */
+export async function currentImageRoute(): Promise<ImageRouteStatus> {
+  if (!routeState.runwareDown()) {
+    try {
+      const response = await fetch("https://api.runware.ai/v1", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${runwareApiKey()}` },
+        body: JSON.stringify([{ taskType: "ping", ping: true }]),
+        signal: AbortSignal.timeout(5000),
+      });
+      if ([401, 402, 403].includes(response.status)) {
+        routeState.refused(response.status);
+        console.error(`[Runware] refuses the key or the account (HTTP ${response.status})`);
+      }
+    } catch { /* No answer to a ping proves nothing. */ }
+  }
+  const fallbackReady = Boolean(fallbackKey());
+  const down = routeState.runwareDown();
+  return { route: down && fallbackReady ? "openrouter" : "runware", reason: routeState.reason(), fallbackReady };
+}
+
+export const imageRoute = api<void, ImageRouteStatus>(
+  { expose: false, method: "GET", path: "/ai/image-route" },
+  async (): Promise<ImageRouteStatus> => currentImageRoute(),
 );
 
 // Public API endpoint for batch generation.

@@ -97,6 +97,8 @@ export const generateAvatarImage = api<GenerateAvatarImageRequest, GenerateAvata
         steps: FLUX3_KLEIN_STEPS,
         outputFormat: "WEBP",
         referenceImages: req.referenceImageUrl ? [req.referenceImageUrl] : undefined,
+        // The reference may be a child's photo: it goes to Runware as the privacy page says, never to a second provider.
+        allowFallback: !req.referenceImageUrl,
       });
 
       console.info("[ai.avatar-generation] Image generation completed", {

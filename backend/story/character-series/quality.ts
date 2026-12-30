@@ -396,6 +396,31 @@ export function seriesPictureLastResort(qa: SeriesQa | undefined, emptyChapter =
   return Boolean(qa && qa.materialContradiction !== true && (!qa.posing || emptyChapter) && !qa.defects.some(d => d.kind !== 'story' && d.kind !== 'detail' && d.kind !== 'style' && !d.redrawOnly) && !qa.missing?.length && !qa.duplicates.length && !qa.unexpectedCharacters.length && identityHolds(qa) && qa.sceneMatch >= (qa.materialContradiction === false ? 0.45 : 0.65) && styleHolds(qa));
 }
 
+/** Words with which a reader reports a second copy of an object. */
+export const OBJECT_COPY = /\b(?:second|extra|additional|duplicat\w*|two|twice|copies|copy|another)\b/i;
+
+/**
+ * The right people, intact, in the right place, and only a thing differs from the text: a slot wider than told, a book
+ * beside the bag instead of in it. Nobody but the reader with the text in hand notices.
+ */
+export function seriesObjectFaultOnly(qa: SeriesQa | undefined): boolean {
+  if (qa?.reviewVersion !== 3) return false;
+  const blockers = qa.defects.filter(d => publicationBlocker(d) && !d.redrawOnly);
+  return blockers.length > 0 && blockers.every(d => d.kind === 'continuity')
+    && publicationChecksPass({ ...qa, defects: qa.defects.filter(d => !blockers.includes(d)) }, true);
+}
+
+/**
+ * What a page keeps when its redraws are used up. Until 2026-12-31 an object fault left the page empty: in 23 saved runs
+ * 116 of 154 planned pictures were printed, and 13 more were sound pictures with only such a fault (4 more showed an
+ * object twice; those only fill a chapter that would have no picture at all). Doubled or wrong figures, anatomy, safety,
+ * lettering and split pictures still never reach a book.
+ */
+export function seriesPicturePrintable(qa: SeriesQa | undefined, emptyChapter = false): boolean {
+  if (seriesPictureLastResort(qa, emptyChapter)) return true;
+  return seriesObjectFaultOnly(qa) && (emptyChapter || !qa!.defects.some(d => d.kind === 'continuity' && OBJECT_COPY.test(d.detail)));
+}
+
 /** Bounded literal evidence near the selected paragraph; no second model or whole chapter per picture read. */
 export function seriesPictureSource(text: string, paragraph?: number, quote?: string): string {
   const paragraphs = text.split(/\n\n+/).filter(Boolean);

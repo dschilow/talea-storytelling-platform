@@ -29,7 +29,9 @@ export function createStorybookImageProvider(input: {
     const costUSD = rows.reduce((sum: number, row: any) => sum + (Number(row?.cost) > 0 ? Number(row.cost) : 0), 0);
     const viewUrl = url ? await input.resolveForVision(url).catch(() => undefined) : undefined;
     const httpStatus = Number(image?.debugInfo?.responseStatus) || undefined;
-    const refused = !url && (httpStatus === 429 || httpStatus === 402 || (httpStatus !== undefined && httpStatus >= 500));
+    // 401 (story 80c6084e: an invalid key, 15 requests, no picture) and 403 are refusals like an empty account: another
+    // try cannot help. The ai service has already asked its second way when this arrives.
+    const refused = !url && httpStatus !== undefined && ([401, 402, 403, 429].includes(httpStatus) || httpStatus >= 500);
     return { url, viewUrl, costUSD, ...(refused ? { refused: true, httpStatus } : {}) };
   };
 }

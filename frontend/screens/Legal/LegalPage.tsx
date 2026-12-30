@@ -84,7 +84,7 @@ function Datenschutz() {
       <li><strong>Railway Corporation</strong> (USA): Server, Datenbanken und Dateispeicher, auf denen Talea läuft.</li>
       <li><strong>Clerk, Inc.</strong> (USA): Anmeldung, Kontoverwaltung und Abo-Verwaltung.</li>
       <li><strong>Stripe</strong> (Stripe Payments Europe Ltd., Irland, und Stripe, Inc., USA): Zahlungsabwicklung für Abos.</li>
-      <li><strong>OpenRouter, Inc.</strong> (USA): leitet Anfragen an KI-Sprachmodelle weiter, deren Anbieter die Texte erzeugen (z. B. OpenAI, Google, Moonshot AI).</li>
+      <li><strong>OpenRouter, Inc.</strong> (USA): leitet Anfragen an KI-Sprachmodelle weiter, deren Anbieter die Texte erzeugen (z. B. OpenAI, Google, Moonshot AI), und an ein KI-Bildmodell (Black Forest Labs), wenn Runware gerade keine Bilder erzeugen kann.</li>
       <li><strong>OpenAI</strong> (USA) und <strong>Google</strong> (Gemini, USA/EU): Erzeugung und Prüfung von Texten.</li>
       <li><strong>Runware, Inc.</strong> (USA): Erzeugung der Bilder.</li>
       <li><strong>ElevenLabs</strong> (USA/EU) und weitere Sprachdienste: Erzeugung der Stimmen für Hörspiele, Audio-Dokus und das Vorlesen.</li>

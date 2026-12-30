@@ -12,7 +12,7 @@ import { wordlessLine } from '../storybook/illustration-stage';
 import { ORIGINALS_IMAGE_STYLE, SCENE_SIZE } from '../library/images';
 import { SERIES_IMAGE_MODEL, SERIES_IMAGE_REVIEW_EFFORT, SERIES_POLICY } from './authoring';
 import { effectiveSeriesEpisode, logsForEpisode } from './core';
-import { readSeriesQa, seriesPictureLastResort, seriesPicturePasses, seriesPictureSource, seriesPictureUsable, seriesSecondReaderRedraw, SERIES_IMAGE_REVIEW_COMPACT, withJevDefects, withPanelDefect, type SeriesQa } from './quality';
+import { OBJECT_COPY, readSeriesQa, seriesObjectFaultOnly, seriesPictureLastResort, seriesPicturePasses, seriesPicturePrintable, seriesPictureSource, seriesPictureUsable, seriesSecondReaderRedraw, SERIES_IMAGE_REVIEW_COMPACT, withJevDefects, withPanelDefect, type SeriesQa } from './quality';
 import { jevCallResult, readWithJev, type JevPort, type JevReading } from '../storybook/jev';
 import { FLUX3_KLEIN_MODEL, type RunwareReferenceRegion } from '../../ai/runware-image-model-options';
 import { StorybookSafetyBlock } from '../storybook/llm-guards';
@@ -269,8 +269,6 @@ const NOT_A_HOLD = String.raw`(?!\s+(?:past|through|into|onto|against|behind|und
 const HIDDEN_OBJECT = /\b(?:hidden|hides?|hiding|inside|beneath|underneath|buried|tucked|swallowed|glimpses?|glimmers?|peeks?|peeking|peeps?|peeping|out of (?:view|sight)|not (?:yet )?visible|unseen)\b/i;
 /** The beat's end state: "the teddy rests on the low bench" is a resting teddy, also when the caption has it placed there. */
 const RESTING_OBJECT = /\b(?:rests?|resting|lies|lying|sits?|sitting|stands?|standing|remains?|remaining|stays?|staying|waits?|waiting)\b/i;
-/** A reader's words for a second copy ("a second teddy on the shelf", "Keep exactly one teddy; remove the extra copy"). */
-const OBJECT_COPY = /\b(?:second|extra|additional|duplicat\w*|two|twice|copies|copy|another)\b/i;
 const SMALL_WORD = /\b(?:tiny|small|little|mini|miniature|palm-sized|pocket-sized|pocket)\b/i;
 const SMALL_THING = /\b(?:keys?|coins?|rings?|buttons?|pebbles?|marbles?|whistles?|clamps?|clips?|pegs?|clothes-?pegs?|clothespins?|needles?|thimbles?|shells?|seeds?|feathers?|beads?|badges?|medals?|lockets?|bells?|acorns?|dice|crayons?|pencils?|chalk|brush(?:es)?|spoons?|candles?|tokens?|stones?|tickets?|stamps?|cards?|notes?|letters?|envelopes?)\b/i;
 /** Too big for a portrait: carried, a machine or a cart would come back toy-sized. */
@@ -636,7 +634,9 @@ export async function directSourcePictures(input: {
   const pageText = pages.map((p, i) => `PAGE ${p.order} — chapter ${slots[i].chapter}, part ${slots[i].part + 1} of ${slots.filter(s => s.chapter === slots[i].chapter).length}\n${p.content.split(/\n\n/).map((t, k) => `p${k + 1}: ${t}`).join('\n')}`).join('\n\n');
   // A ceiling, not a price: only used tokens are billed, and a thinking model needs the room before its JSON.
   // Luna used 6.0k and 6.7k of 8k for six pages (3.3k/4.0k thinking) and twice ran out (2026-11-02): two stories failed.
-  const directionTokens = 4000 + pages.length * 1500;
+  // 13k for six pages was still too little for 2 of 22 saved directions (most need 7–12k): the cut-off answer is paid, then
+  // asked again. 16k at Luna's ≈ 145 tokens/s stays inside the 120 s below.
+  const directionTokens = 4000 + pages.length * 2000;
   const call = await input.llm({ stage: 'series-picture-direction', role: 'support', model: input.model, json: true, effort: 'medium', maxTokens: directionTokens, serviceTier: 'standard', timeoutMs: 120000,
     imageInputs: [...(publicLead?.referenceUrl ? [publicLead.referenceUrl] : []), SERIES_STYLE_REFERENCE],
     system: [
@@ -749,7 +749,9 @@ export async function generateSeriesImages(input: {
   /** True when a drawn picture is split into sheet-like panels (production: pictureHasPanels). */
   panelCheck?: (url: string) => Promise<boolean>;
   /** Independent quality-lane limits; omitted in the original lane. */
-  policy?: { maxImageCalls: number; imageRetries: number; imageConcurrency: number };
+  policy?: { maxImageCalls: number; imageRetries: number; imageConcurrency: number;
+    /** Redraws for a picture whose only fault is an object (default 1); afterwards it is printed as it is. */
+    objectFaultRedraws?: number };
   /** Jev, the cheap second reader (../storybook/jev.ts), run next to the review; its failure never changes a verdict. */
   jev?: JevPort;
   /** Whether a style profile's swatch can be loaded (production: a cached HEAD request). */
@@ -1075,8 +1077,13 @@ export async function generateSeriesImages(input: {
   // scene that is refused twice stays without a picture.
   const blockedOnce = (o: ImageOutcome) => Boolean(o.errors?.includes('series_vision_safety_blocked'))
     && (o.history || []).filter(h => h.kind === 'series-vision-blocked').length < 2;
-  const canRetryOutcome = (o: ImageOutcome) => (o.status === 'failed' && ((Boolean(o.qa) && (!seriesPictureLastResort(o.qa as SeriesQa) || seriesSecondReaderRedraw(o.qa as SeriesQa))) || o.errors?.includes('series_provider_error') || blockedOnce(o))) ||
-    (o.status === 'missing' && !o.errors?.includes('series_provider_http_402'));
+  // Only an object differs: one redraw helped 10 of 21 times, further ones 3 of 11 (23 saved runs), and the page keeps
+  // the picture either way (seriesPicturePrintable). A doubled object is still redrawn like before.
+  const objectFaultSettled = (o: ImageOutcome) => seriesObjectFaultOnly(o.qa as SeriesQa | undefined) && seriesPicturePrintable(o.qa as SeriesQa)
+    && o.attempts > (policy.objectFaultRedraws ?? 1);
+  const canRetryOutcome = (o: ImageOutcome) => (o.status === 'failed' && !objectFaultSettled(o) && ((Boolean(o.qa) && (!seriesPictureLastResort(o.qa as SeriesQa) || seriesSecondReaderRedraw(o.qa as SeriesQa))) || o.errors?.includes('series_provider_error') || blockedOnce(o))) ||
+    // A refused key or an empty account refuses the next request too (story 80c6084e asked 15 times for 7 pictures).
+    (o.status === 'missing' && !o.errors?.some(error => /^series_provider_http_40[123]$/.test(error)));
   // A complicated multi-person action may fail even after an edit. For a still-pictureless chapter, ask for a
   // simpler moment from the very same paragraph, so it can remain at its original position in the book.
   const simplerShots = async (indexes: number[]): Promise<Map<number, IllustrationShot>> => {
@@ -1160,7 +1167,8 @@ export async function generateSeriesImages(input: {
       return true;
     });
     const selected = new Set(priority.map(({ index }) => index));
-    const available = Math.max(0, Math.min(policy.imageRetries - regenerated.length, policy.maxImageCalls - imageCalls));
+    // Portraits count against the same cap: without them here a redraw's prompt was rewritten (0.15 ¢) and then not drawn.
+    const available = Math.max(0, Math.min(policy.imageRetries - regenerated.length, policy.maxImageCalls - imageCalls - (input.reservedImageCalls || 0)));
     // Keep room for one more attempt per empty chapter instead of using every retry on first edits or the cover.
     const reserved = number === 2 ? Math.min(priority.length, Math.max(0, available - priority.length)) : 0;
     // Story 439d746c spent its last redraw on a third try of the same doubled boy while a split picture and the cover had
@@ -1182,9 +1190,9 @@ export async function generateSeriesImages(input: {
       await recoverUnverified();
     }
   }
-  // A page (and the cover) keeps its best reviewed attempt whose only fault is a loose action or moment, rather than
+  // A page (and the cover) keeps its best reviewed attempt whose only fault is a loose action, moment or object, rather than
   // printing nothing; a posed attempt only fills a chapter that has no picture at all. It remains marked flawed;
-  // identity, safety, anatomy, lettering, extra figures and a different object or setting still prevent publication.
+  // identity, safety, anatomy, lettering, extra figures and a different setting still prevent publication.
   for (const posedForEmptyChapter of [false, true]) {
     const covered = new Set(outcomes.filter(o => o.page !== 0 && isPublishable(o)).map(o => input.chapterByPage?.[o.page]).filter((chapter): chapter is number => chapter !== undefined));
     for (let index = 0; index < outcomes.length; index++) {
@@ -1193,11 +1201,11 @@ export async function generateSeriesImages(input: {
       const chapter = input.chapterByPage?.[current.page];
       const emptyChapter = posedForEmptyChapter && current.page !== 0 && chapter !== undefined && !covered.has(chapter);
       if (posedForEmptyChapter && !emptyChapter) continue;
-      const best = (reviewed.get(current.page) || []).filter(o => o.url && seriesPictureLastResort(o.qa as SeriesQa, emptyChapter))
-        .sort((a, b) => (b.qa!.sceneMatch - a.qa!.sceneMatch) || (b.qa!.identityMatch - a.qa!.identityMatch))[0];
+      const best = (reviewed.get(current.page) || []).filter(o => o.url && seriesPicturePrintable(o.qa as SeriesQa, emptyChapter))
+        .sort((a, b) => Number(seriesObjectFaultOnly(a.qa as SeriesQa)) - Number(seriesObjectFaultOnly(b.qa as SeriesQa)) || (b.qa!.sceneMatch - a.qa!.sceneMatch) || (b.qa!.identityMatch - a.qa!.identityMatch))[0];
       if (!best) continue;
       outcomes[index] = { ...best, status: 'flawed', severity: 5, salvaged: true, attempts: current.attempts, costUSD: current.costUSD,
-        history: [...(current.history || []), { kind: 'series-best-attempt', status: 'flawed', severity: 5, notes: [best.qa?.posing ? 'Texttreuer, aber gestellter Moment statt eines bildlosen Kapitels.' : 'Bester geprüfter Versuch, nur die Handlung sitzt lose, statt eines fehlenden Bildes.'], url: best.url }] };
+        history: [...(current.history || []), { kind: 'series-best-attempt', status: 'flawed', severity: 5, notes: [seriesObjectFaultOnly(best.qa as SeriesQa) ? 'Figuren und Ort stimmen, nur ein Gegenstand weicht vom Text ab: gedruckt statt einer leeren Seite.' : best.qa?.posing ? 'Texttreuer, aber gestellter Moment statt eines bildlosen Kapitels.' : 'Bester geprüfter Versuch, nur die Handlung sitzt lose, statt eines fehlenden Bildes.'], url: best.url }] };
       if (chapter !== undefined) covered.add(chapter);
     }
   }

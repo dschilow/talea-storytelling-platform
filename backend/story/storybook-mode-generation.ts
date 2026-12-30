@@ -39,13 +39,14 @@ import { normalizeAgeBand, resolveLengthBudget } from "./storybook/craft";
 import { buildBrief } from "./storybook/context";
 import { loadArtifactOptions, loadCastCandidates, recordCastUsage } from "./storybook/casting";
 import { loadPoolRows } from "./storybook/casting";
+import type { TextEngineResult } from "./storybook/engine";
 import { toCastCandidate } from "./storybook/cast-selection";
 import { QUALITY_SERIES_ENGINE, QUALITY_SERIES_MODELS, QUALITY_SERIES_POLICY, isCharacterSeriesEngine } from "./character-series-quality/profile";
 import { directQualitySeriesPictures } from "./character-series-quality/direction";
 import { runQualitySeriesTextEngine } from "./character-series-quality/text";
 import { generateQualitySeriesImages } from "./character-series-quality/images";
 import { CHARACTER_SERIES_ENGINE } from "./character-series/core";
-import { SERIES_MODELS, SERIES_POLICY, SERIES_IMAGE_MODEL, SERIES_IMAGE_REVIEW_MODEL, SERIES_IMAGE_REVIEW_FALLBACK_MODEL, SERIES_PICTURE_DIRECTION_MODEL, seriesBudget } from "./character-series/authoring";
+import { SERIES_FALLBACK_IMAGE_POLICY, SERIES_MODELS, SERIES_POLICY, SERIES_IMAGE_MODEL, SERIES_IMAGE_REVIEW_MODEL, SERIES_IMAGE_REVIEW_FALLBACK_MODEL, SERIES_PICTURE_DIRECTION_MODEL, seriesBudget } from "./character-series/authoring";
 import { SERIES_NARRATIVES } from "./character-series/narrative";
 import { runCharacterSeriesTextEngine, seriesLlmBudget } from "./character-series/engine";
 import { continuityReadEnabled } from "./character-series/continuity";
@@ -76,6 +77,8 @@ import { runDevelopmentStage } from "./storybook/developments";
 import { learningGoal } from "./storybook/learning";
 import { artifactHeadToken, countWords } from "./storybook/checks";
 import { createStorybookImageProvider } from "./storybook/image-provider";
+import { FALLBACK_IMAGE_MODEL_LABEL } from "../ai/image-fallback";
+import { FLUX3_KLEIN_MODEL } from "../ai/runware-image-model-options";
 import type { CastCandidate, StorybookGeneratedStory, StorybookGenerationInput } from "./storybook/types";
 
 export { STORYBOOK_PIPELINE_ID };
@@ -193,6 +196,10 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
     const narrative = SERIES_NARRATIVES[input.characterSeries.bible.id];
     if (!narrative) throw new Error("Diese Figurenwelt hat noch keinen überarbeiteten Serienplan.");
     candidates = [seriesLeadCandidate(lead)];
+  } else if (input.finishedText) {
+    // The finished story names its cast; today's shortlist may hold other figures.
+    const cast = new Set(input.finishedText.plan.cast.map((member) => member.id));
+    candidates = (await loadPoolRows()).filter((row) => cast.has(String(row.id))).map(toCastCandidate).filter((candidate): candidate is CastCandidate => Boolean(candidate));
   }
 
   const brief = buildBrief({
@@ -293,7 +300,7 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
   // -------------------------------------------------------------------------
   // 1) Text: concept → plan → draft → review → revision → final A/B.
   // -------------------------------------------------------------------------
-  const text = await (qualitySeriesMode ? runQualitySeriesTextEngine : seriesMode ? runCharacterSeriesTextEngine : episodeMode ? runEpisodeTextEngine : wonderMode ? runWonderTextEngine : runStorybookTextEngine)({
+  const text: TextEngineResult = input.finishedText ?? await (qualitySeriesMode ? runQualitySeriesTextEngine : seriesMode ? runCharacterSeriesTextEngine : episodeMode ? runEpisodeTextEngine : wonderMode ? runWonderTextEngine : runStorybookTextEngine)({
     llm,
     brief,
     models,
@@ -309,7 +316,7 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
   if (seriesMode && (!text.finalChecks.ok || text.textQuality?.status === "failed")) {
     throw new Error("Die Folge konnte die erzählerischen Mindestprüfungen nicht bestehen. Der Serienstand bleibt unverändert.");
   }
-  if (seriesMode && input.storyId && input.userId) {
+  if (seriesMode && input.storyId && input.userId && !input.finishedText) {
     const checkpoint = { textDraft: { savedAt: new Date().toISOString(), pipeline: pipelineId, stage: "text-ready",
       result: text, models, costs: ledger.totals() } };
     // The legacy metadata column is TEXT; cast only for the atomic JSON merge.
@@ -407,15 +414,22 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
       costUSD: Number((portraits.costUSD + references.costUSD).toFixed(6)),
     };
   })() : undefined;
+  // Who paints this story's scenes. Asked here, after the portraits: a refused key or an empty account has shown by now.
+  // FLUX 3 Klein on the second way gets the rich captions it was measured with (paintsRichScenes) and its own redraw cap.
+  const imageRoute = await ai.imageRoute().catch(() => undefined);
+  const secondWay = imageRoute?.route === "openrouter";
+  const painter = secondWay ? FALLBACK_IMAGE_MODEL_LABEL : imageModel;
+  const directedFor = secondWay ? { imageModel: FLUX3_KLEIN_MODEL } : {};
+  if (imageRoute?.reason) await logStage(input.storyId, "image-provider-refused", { provider: "runware", reason: imageRoute.reason, painter, fallbackReady: imageRoute.fallbackReady }, pipelineId);
   const guestPortraits = folgeVisuals ?? seriesVisuals ?? { entities: known.entities, portraits: [], calls: 0, costUSD: 0 };
   // Talea-Folge and the character series draw two pictures per chapter, each after the paragraph it shows, and every
   // acting figure at least once (the chapter book's picture machinery, ./episode/pictures.ts). Every other lane: one
   // picture per page.
   const directing: Promise<EpisodeDirection | undefined> = seriesMode
-    ? (qualitySeriesMode ? directQualitySeriesPictures : directSeriesPictures)({ llm, model: SERIES_PICTURE_DIRECTION_MODEL, brief, title: text.title, pages, plan, entities: directedEntities,
+    ? (qualitySeriesMode ? directQualitySeriesPictures : directSeriesPictures)({ llm, model: SERIES_PICTURE_DIRECTION_MODEL, brief, title: text.title, pages, plan, entities: directedEntities, ...directedFor,
         observe: (stage, payload) => logStage(input.storyId, stage, payload, pipelineId) })
     : folgeMode
-    ? directFolgePictures({ llm, model: SERIES_PICTURE_DIRECTION_MODEL, brief, title: text.title, pages, plan, entities: guestPortraits.entities,
+    ? directFolgePictures({ llm, model: SERIES_PICTURE_DIRECTION_MODEL, brief, title: text.title, pages, plan, entities: guestPortraits.entities, ...directedFor,
         observe: (stage, payload) => logStage(input.storyId, stage, payload, pipelineId) }).catch((err) => {
         if (err instanceof StorybookSafetyBlock) throw err;
         console.warn("[storybook] chapter pictures could not be directed, one picture per chapter instead:", (err as Error)?.message || err);
@@ -443,7 +457,8 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
   const emptyImages: StorybookImagesResult = { pages: new Map(), imagesGenerated: 0, imageCalls: 0, imageCostUSD: 0, qaCalls: [], regenerated: [] };
   const [images, development] = await Promise.all([
     (episodeMode ? (qualitySeriesMode ? generateQualitySeriesImages : generateSeriesImages)({
-      illustrations, entities: pictureEntities, provider: encoreImageProvider(input.storyId, imageModel), imageModel, seed, llm,
+      illustrations, entities: pictureEntities, provider: encoreImageProvider(input.storyId, imageModel), imageModel: painter, seed, llm,
+      ...(secondWay && !qualitySeriesMode ? { policy: SERIES_FALLBACK_IMAGE_POLICY } : {}),
       imageStyle: config.imageStyle,
       visionModel: SERIES_IMAGE_REVIEW_MODEL, visionFallbackModel: SERIES_IMAGE_REVIEW_FALLBACK_MODEL, pageTexts: Object.fromEntries(picturePages.map(page => [page.order, page.content])),
       chapterByPage: direction ? Object.fromEntries(direction.slots.map((slot, index) => [index + 1, slot.chapter])) : undefined,
@@ -471,7 +486,7 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
       console.warn("[storybook] image stage failed:", err);
       return emptyImages;
     }),
-    runDevelopmentStage(llm, { heroes: brief.heroes, title: text.title, pages, learning: { goal: learning, core: plan.learningCore } }, models.support),
+    input.finishedText ? Promise.resolve({ developments: [], call: undefined }) : runDevelopmentStage(llm, { heroes: brief.heroes, title: text.title, pages, learning: { goal: learning, core: plan.learningCore } }, models.support),
   ]);
   const imagesDoneAt = Date.now();
   images.qaCalls.forEach((call, index) => ledger.recordCall(`image-qa-${index + 1}`, call, "support"));
@@ -484,10 +499,10 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
   // -------------------------------------------------------------------------
   // 3) Side effects: pool rotation, artifact economy.
   // -------------------------------------------------------------------------
-  await recordCastUsage(input.storyId, castInStory.filter(member => candidates.some(candidate => candidate.id === member.id)).map((member) => member.id));
+  if (!input.finishedText) await recordCastUsage(input.storyId, castInStory.filter(member => candidates.some(candidate => candidate.id === member.id)).map((member) => member.id));
 
   let pendingArtifact: StorybookGeneratedStory["pendingArtifact"];
-  if (plan.artifact && artifactOption && input.storyId) {
+  if (plan.artifact && artifactOption && input.storyId && !input.finishedText) {
     const head = artifactHeadToken(artifactOption.name);
     const pagesWithArtifact = pages.filter((page) => head.length >= 3 && page.content.toLocaleLowerCase("de-DE").includes(head)).map((page) => page.order);
     try {
@@ -554,7 +569,7 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
         order: page.order,
         imageUrl: own[0]?.url,
         imagePrompt: own[0]?.prompt,
-        imageModel: own[0] ? imageModel : undefined,
+        imageModel: own[0] ? painter : undefined,
         ...(own.length ? { images: own.map((picture) => ({ url: picture.url, afterParagraph: picture.afterParagraph })) } : {}),
       };
     }
@@ -566,7 +581,7 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
       order: page.order,
       imageUrl: publishableImageUrl(image),
       imagePrompt: image?.prompt,
-      imageModel: publishableImageUrl(image) ? imageModel : undefined,
+      imageModel: publishableImageUrl(image) ? painter : undefined,
     };
   });
 
@@ -587,7 +602,7 @@ export async function generateStoryStorybookMode(input: StorybookGenerationInput
     processingTime: durationMs,
     timingsMs,
     displayMode: "reading_pages",
-    imageModel,
+    imageModel: painter,
     imagesGenerated: images.imagesGenerated,
     imageCalls: images.imageCalls + guestPortraits.calls,
     imageCostUSD: Number((images.imageCostUSD + guestPortraits.costUSD).toFixed(6)),

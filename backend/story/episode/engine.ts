@@ -427,7 +427,7 @@ export function toStoryPlan(plan: EpisodePlan, chapters: Array<Pick<ParsedChapte
 }
 
 /** New figures in the shape the picture stage reads for pool characters. */
-function guestsOf(plan: EpisodePlan): CastCandidate[] {
+export function guestsOf(plan: Pick<EpisodePlan, "cast">): CastCandidate[] {
   return plan.cast.filter((member) => member.from === "new").map((member) => ({
     id: member.id,
     name: member.name,

@@ -27,6 +27,7 @@ import "./audio-cache";
 import "./audio-library";
 import "./list";
 import "./get";
+import "./story-pictures-api";
 import "./update";
 import "./delete";
 import "./markRead";

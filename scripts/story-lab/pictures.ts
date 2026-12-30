@@ -10,13 +10,14 @@
  * --retries 0 = first attempts only (the pass rate that drives cost); without it production's redraws run.
  * --steps 8 (FLUX 3 on Runware, billed by computing time; production draws with 16).
  * --direction-from reuses direction.json of another run (same scenes, other model or picture prompt).
+ * --via openrouter --second-way: production's way while Runware refuses (same request, same redraw cap).
  * Needs OPENROUTER_API_KEY and RUNWARE_API_KEY. ≈ 2–4 ¢ per story with --retries 0. Only fictional children are sent.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import bibles from '../../backend/story/character-series/series-bibles.json';
-import { SERIES_IMAGE_MODEL, SERIES_IMAGE_REVIEW_FALLBACK_MODEL, SERIES_IMAGE_REVIEW_MODEL, SERIES_PICTURE_DIRECTION_MODEL, SERIES_POLICY, seriesBudget } from '../../backend/story/character-series/authoring';
+import { SERIES_FALLBACK_IMAGE_POLICY, SERIES_IMAGE_MODEL, SERIES_IMAGE_REVIEW_FALLBACK_MODEL, SERIES_IMAGE_REVIEW_MODEL, SERIES_PICTURE_DIRECTION_MODEL, SERIES_POLICY, seriesBudget } from '../../backend/story/character-series/authoring';
 import { CHARACTER_SERIES_ENGINE, CHARACTER_SERIES_VERSION } from '../../backend/story/character-series/core';
 import { SERIES_LEAD_REFERENCES, seriesLeadCandidate, seriesReferenceAppearance } from '../../backend/story/character-series/identity';
 import { directSeriesPictures, generateSeriesImages, SERIES_ART_DIRECTION } from '../../backend/story/character-series/pictures';
@@ -24,6 +25,7 @@ import { pictureHasPanels } from '../../backend/story/character-series/panels';
 import { prepareSeriesVisualReferences } from '../../backend/story/character-series/visual-references';
 import { FLUX3_KLEIN_MODEL, runwareImageModelOptions, runwareReferenceSettings } from '../../backend/ai/runware-image-model-options';
 import { withTaleaImageStyle } from '../../backend/ai/image-style';
+import { drawFallbackImage, FALLBACK_IMAGE_MODEL, FALLBACK_IMAGE_MODEL_LABEL } from '../../backend/ai/image-fallback';
 import { episodeBudget, episodeProductionModels } from '../../backend/story/episode/craft';
 import { EPISODE_PIPELINE_ID, runEpisodeTextEngine } from '../../backend/story/episode/engine';
 import { directFolgePictures } from '../../backend/story/episode/pictures';
@@ -86,9 +88,16 @@ const llm: StorybookLlm = async (asked) => {
  * and directions with each other, not for production's pass rate or price.
  */
 const viaOpenRouter = opt('--via') === 'openrouter';
-const OPENROUTER_IMAGE_MODEL = opt('--openrouter-model', 'black-forest-labs/flux-3-image-klein');
+const OPENROUTER_IMAGE_MODEL = opt('--openrouter-model', FALLBACK_IMAGE_MODEL);
 let drawn = 0;
+/** --second-way: exactly what production draws and spends while Runware refuses (backend/ai/image-fallback.ts). */
+const secondWay = args.includes('--second-way');
 const openRouterProvider: ImageProvider = async (request) => {
+  if (secondWay) {
+    const result = await drawFallbackImage({ ...request, prompt: withTaleaImageStyle(request.prompt, request.imageStyle).replace(/\s+/g, ' ').trim() }, { apiKey: key });
+    if (result.dataUrl) await writeFile(join(out, `attempt-${String(++drawn).padStart(2, '0')}-p${request.page ?? 'x'}.jpg`), await bytes(result.dataUrl));
+    return { url: result.dataUrl, costUSD: result.costUSD, ...(result.dataUrl ? {} : { refused: true, httpStatus: result.status }) };
+  }
   const square = request.width === request.height;
   const response = await fetch('https://openrouter.ai/api/v1/images', {
     method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(180_000),
@@ -208,12 +217,12 @@ if (args.includes('--dry')) { console.log(JSON.stringify([directed.illustrations
 
 const retries = args.includes('--retries') ? Number(opt('--retries')) : SERIES_POLICY.imageRetries;
 const images = await generateSeriesImages({
-  illustrations: directed.illustrations, entities, provider: providerFor(imageModel), imageModel, seed: `${labSeed}:${seed}`, llm,
+  illustrations: directed.illustrations, entities, provider: providerFor(imageModel), imageModel: secondWay ? FALLBACK_IMAGE_MODEL_LABEL : imageModel, seed: `${labSeed}:${seed}`, llm,
   visionModel: SERIES_IMAGE_REVIEW_MODEL, visionFallbackModel: SERIES_IMAGE_REVIEW_FALLBACK_MODEL,
   pageTexts: Object.fromEntries(directed.pages.map((page: any) => [page.order, page.content])),
   chapterByPage: Object.fromEntries(directed.slots.map((slot: any, index: number) => [index + 1, slot.chapter])),
   reservedImageCalls: reservedCalls, panelCheck: pictureHasPanels, jev: createOpenRouterJevPort(() => key),
-  policy: { ...SERIES_POLICY, imageRetries: retries },
+  policy: secondWay ? SERIES_FALLBACK_IMAGE_POLICY : { ...SERIES_POLICY, imageRetries: retries },
 });
 images.qaCalls.forEach((response, index) => ledger.recordCall(`image-qa-${index + 1}`, response, 'support'));
 images.jevCalls?.forEach((response, index) => ledger.recordCall(`image-jev-${index + 1}`, response, 'support'));

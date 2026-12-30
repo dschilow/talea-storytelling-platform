@@ -128,6 +128,9 @@ export const AdminGenerationMetrics: React.FC<Props> = ({ metadata, storyId, sto
               Nur für Administratoren
             </div>
             <p className="mt-1 text-base font-semibold text-white">Generierung &amp; Kosten</p>
+            {metadata?.imageModel?.startsWith('openrouter:') && (
+              <p className="mt-1 text-sm text-amber-200">Runware hat die Bilder abgelehnt, OpenRouter hat sie gemalt (0,8 ¢ je Bild). Bitte Schlüssel und Guthaben bei Runware prüfen.</p>
+            )}
           </div>
           <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180" />
         </summary>

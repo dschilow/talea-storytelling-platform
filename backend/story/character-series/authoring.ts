@@ -45,6 +45,9 @@ export const SERIES_IMAGE_REVIEW_EFFORT = 'medium';
  */
 export const SERIES_IMAGE_MODEL = process.env.TALEA_SERIES_IMAGE_MODEL || FLUX2_KLEIN_9B_KV_MODEL;
 /**
+ * Version 31 (2026-12-31, story 80c6084e without a single picture): a page whose redraws are used up keeps a sound picture
+ * with only an object fault (seriesPicturePrintable; 116 → 129 of 154 planned pictures in 23 saved runs, no extra call),
+ * such a picture is redrawn once at most, and a refused image provider is no longer asked again and again.
  * Version 30 (2026-12-04): the writer is Sol 6.2, billed at the full price because OpenRouter offers it without flex.
  * Its text costs about twice as much as Sol 6.1 on flex (18.11. on the production path: 3.4–6.1 ¢ instead of 2.0–2.8 ¢),
  * and the picture side's LLM calls (direction, checks, rewrites) added 2.1–3.5 ¢ in the pilots of 2026-11-04. At the old
@@ -123,7 +126,14 @@ export const SERIES_IMAGE_MODEL = process.env.TALEA_SERIES_IMAGE_MODEL || FLUX2_
  * took 211 s. Up to five repairs, spent on pictures with a hard fault or provider failure. The caps stop runaways; a normal episode
  * spends ≈ 3.5 ¢ on LLM calls and ≈ 2 ¢ on pictures.
  */
-export const SERIES_POLICY = { version: 30, maxVisualReferences: 3, picturesPerChapter: 2, imageRetries: 7, imageConcurrency: 7, maxImageCalls: 16, maxLlmCalls: 30, llmStopAfterUSD: 0.11, longLlmStopAfterUSD: 0.15, maxTextRepairs: 2 } as const;
+export const SERIES_POLICY = { version: 31, maxVisualReferences: 3, picturesPerChapter: 2, imageRetries: 7, objectFaultRedraws: 1, imageConcurrency: 7, maxImageCalls: 16, maxLlmCalls: 30, llmStopAfterUSD: 0.11, longLlmStopAfterUSD: 0.15, maxTextRepairs: 2 } as const;
+
+/**
+ * While Runware is out, pictures come from FLUX 3 Klein on OpenRouter at 0.8 ¢ instead of ≈ 0.16 ¢ (../../ai/image-fallback.ts).
+ * 14 of its 21 first attempts passed (FLUX.2 klein 9B: 28 of 63), so few redraws are enough, and none for an object fault;
+ * with the portraits a story pays 9.6 ¢ for its pictures at most.
+ */
+export const SERIES_FALLBACK_IMAGE_POLICY = { imageRetries: 3, imageConcurrency: 7, maxImageCalls: 12, objectFaultRedraws: 0 } as const;
 
 export function seriesBudget(length: 'short' | 'medium' | 'long', band: AgeBand) {
   const base = episodeBudget(length, band);

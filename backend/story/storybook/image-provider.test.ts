@@ -36,4 +36,11 @@ describe('storybook image provider boundary', () => {
     });
     expect(await provider(request)).toMatchObject({ url: undefined, refused: true, httpStatus: 402 });
   });
+  test('an invalid key is a refusal, not a missing picture (story 80c6084e)', async () => {
+    const provider = createStorybookImageProvider({ model: 'runware:400@6',
+      generateImage: async () => ({ imageUrl: '', seed: 7, debugInfo: { success: false, responseStatus: 401 } } as any),
+      resolveForVision: async () => undefined,
+    });
+    expect(await provider(request)).toMatchObject({ url: undefined, refused: true, httpStatus: 401 });
+  });
 });

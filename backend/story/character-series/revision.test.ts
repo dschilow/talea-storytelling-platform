@@ -611,7 +611,7 @@ describe('series artwork preserves action and lead within a fixed budget', () =>
     const direction = await directSeriesPictures({ brief: b, model: 'test', title: 'Glocke', pages: segmentChapters, entities: figures, llm: async r => {
       expect(r.serviceTier).toBe('standard');
       expect(r.effort).toBe('medium');
-      expect(r.maxTokens).toBe(13000);
+      expect(r.maxTokens).toBe(16000);
       expect(r.timeoutMs).toBe(120000);
       // The dragon lead: one other figure per picture and one avatar on the cover (pilots 2026-11-02).
       expect(r.system).toContain('at most ONE other figure');
@@ -1176,6 +1176,37 @@ describe('series artwork preserves action and lead within a fixed budget', () =>
     expect(requests.filter(page => page === 2)).toHaveLength(2);
     expect(result.pages.get(2)?.status).toBe('passed');
     expect(result.regenerated).toEqual([2]);
+  });
+  test('an object fault is redrawn once, then the sound picture is printed instead of an empty page', async () => {
+    const drawn: Record<number, number> = {};
+    const draw = (policy?: any) => generateSeriesImages({
+      illustrations: validateSeriesShots(rawPlan(), pages, entities, 'lead'), entities, seed: 'object-fault', visionModel: 'test', pageTexts: {}, chapterByPage: { 1: 1, 2: 2, 3: 3 },
+      ...(policy ? { policy } : {}), buildReference: async () => ({ urls: [] } as any),
+      provider: async r => { drawn[r.page] = (drawn[r.page] || 0) + 1; return { url: `https://example.test/${r.page}-${drawn[r.page]}.webp` }; },
+      llm: async r => imageReview(r.stage, r.stage.startsWith('series-image-qa-1-') ? { reviewVersion: 3, observedFigures: [{ position: 'left', appearance: 'the dragon', matchedId: 'lead' }, { position: 'right', appearance: 'the child', matchedId: 'kid' }],
+        recognizableById: { lead: true, kid: true }, anatomyOkById: { lead: true, kid: true }, visibleHandsById: { lead: [], kid: [] }, sceneCompatible: true, materialContradiction: false,
+        defects: [{ kind: 'continuity', detail: 'The slot is broad rather than narrow.', fix: 'Draw a narrow slot.', blocking: true }] } : {}),
+    });
+    const result = await draw();
+    expect(drawn[1]).toBe(2);
+    expect(result.pages.get(1)).toMatchObject({ status: 'flawed', salvaged: true });
+    expect(result.pages.get(1)?.history?.at(-1)?.notes?.[0]).toContain('nur ein Gegenstand');
+    expect(result.imagesGenerated).toBe(4);
+    delete drawn[1];
+    // The dearer second way spends no redraw on it at all.
+    const second = await draw({ imageRetries: 3, imageConcurrency: 7, maxImageCalls: 12, objectFaultRedraws: 0 });
+    expect(drawn[1]).toBe(1);
+    expect(isPublishable(second.pages.get(1))).toBe(true);
+  });
+  test('a provider that refuses the key is asked once per picture, not again and again (80c6084e)', async () => {
+    let calls = 0;
+    const result = await generateSeriesImages({
+      illustrations: validateSeriesShots(rawPlan(), pages, entities, 'lead'), entities, seed: 'refused-key', visionModel: 'test', pageTexts: {},
+      buildReference: async () => ({ urls: [] } as any), provider: async () => { calls++; return { refused: true, httpStatus: 401 }; }, llm: async r => imageReview(r.stage),
+    });
+    expect(calls).toBe(4);
+    expect(result.imagesGenerated).toBe(0);
+    expect(result.pages.get(1)?.errors).toEqual(['series_provider_http_401']);
   });
   test('the quoted paragraph, not the named number, places the picture (e83e44e2)', () => {
     const long = pages.map(p => ({ ...p, content: Array.from({ length: 16 }, (_, i) => i === 5 ? 'Alexander hob gerade ein Fähnchen. Dessen Papier faltete sich hinter ihr Ohr.' : `Absatz ${i + 1} erzählt etwas.`).join('\n\n') }));

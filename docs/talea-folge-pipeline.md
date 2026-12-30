@@ -100,6 +100,26 @@ Gemessen mit `scripts/story-lab/pictures.ts` an fertigen Labor-Geschichten (r13)
 - **Verworfen**: Luna im Flex-Tarif (2 × 429, einmal über 100 s), Bildregie mit niedriger Denkstufe (halber Preis = 0,26 ¢, vergaß aber eine Figur in der Besetzung), weichere Stilzeile (5 von 7 statt 7 von 7).
 - Porträts neuer Figuren haben jetzt ein ruhiges Gesicht mit geschlossenem Mund: Ein grinsendes Porträt grinste in allen sieben Bildern, auch im Ärger.
 
+## Bilder kommen immer an (2026-12-31)
+
+Anlass: Die Geschichte 80c6084e („Die Aufräummaschine hat Hunger“, 29.12.) erschien ohne ein einziges Bild. Runware hatte alle 15 Anfragen mit HTTP 401 `invalidApiKey` abgelehnt, der Schlüssel existiert dort nicht mehr. Der Code erkannte das nicht als Ausfall, hatte keinen zweiten Weg und konnte Bilder nicht nachholen.
+
+- **Zweiter Weg** ([backend/ai/image-fallback.ts](../backend/ai/image-fallback.ts)): Lehnt Runware ab (Schlüssel, Guthaben, 5xx, nicht erreichbar), malt FLUX 3 Klein über OpenRouter (`black-forest-labs/flux-3-image-klein`, pauschal 0,8 ¢ je Bild statt etwa 0,16 ¢ bei Runware). Nach 401/402/403 gilt Runware zehn Minuten als zu, nach 5xx zwei Minuten, danach wird wieder zuerst Runware gefragt. Ein 429 schließt nie. Er läuft nur bei einem Ausfall, nie als Nachzeichner für ein misslungenes Bild. Fotos von Kindern (Foto-Avatar) gehen nie dorthin. Aus: `TALEA_IMAGE_FALLBACK=off`.
+- **Vorher gefragt**: Die Pipeline fragt nach den Porträts `ai.imageRoute()` und lässt die Regie für den Maler schreiben, der wirklich malt (FLUX 3 = reiche Szenen). Auf dem zweiten Weg gilt `SERIES_FALLBACK_IMAGE_POLICY`: höchstens 12 Bilder, keine Neuzeichnung wegen eines Gegenstands.
+- **Druckregel** (`seriesPicturePrintable`): Stimmen Figuren, Körper und Ort und weicht nur ein Gegenstand vom Text ab, wird das Bild nach höchstens einer Neuzeichnung gedruckt, statt die Seite leer zu lassen. Ein doppelter Gegenstand füllt nur ein Kapitel ohne Bild. Anatomie, falsche oder doppelte Figuren, Schrift, geteilte Bilder und Kindersicherheit bleiben gesperrt. Nachgerechnet an 23 gespeicherten Läufen: 129 bis 133 statt 116 von 154 geplanten Bildern, ohne einen Aufruf mehr. Gegenstandsfehler heilte die erste Neuzeichnung 10-mal von 21, jede weitere 3-mal von 11.
+- **Kein Leerlauf mehr**: Abgelehnte Schlüssel werden je Bild einmal gefragt (vorher 15 Anfragen für 7 Bilder), Prompt-Korrekturen werden nicht mehr bezahlt, wenn das Bild danach am Deckel scheitert, und die Regie bekommt 16.000 statt 13.000 Tokens (2 von 22 gespeicherten Antworten waren abgeschnitten und mussten bezahlt wiederholt werden).
+- **Nachmalen**: `POST /story/:id/pictures` ([backend/story/story-pictures-api.ts](../backend/story/story-pictures-api.ts)) malt die Bilder einer fertigen Geschichte ohne Bild, der Text bleibt. Im Reader steht dafür „Bilder jetzt malen“ ([SeriesArtNotice.tsx](../frontend/components/story/SeriesArtNotice.tsx)). Für Familien zweimal je Geschichte, ohne Münzen.
+- **Sichtbar für Admins**: Die Kostenkarte am Ende der Geschichte sagt, wenn der zweite Weg gemalt hat; im Log steht `image-provider-refused`.
+
+Live gemessen über den zweiten Weg mit fiktiven Kindern (`scripts/story-lab/pictures.ts --via openrouter --second-way`):
+
+| Geschichte | gedruckt vorher | gedruckt jetzt | Aufrufe | Bilder | Regie und Prüfung |
+|---|---|---|---|---|---|
+| Das Buch mit Entenbacken (Folge) | 5 von 7 | 7 von 7 | 8 | 6,4 ¢ | 1,6 ¢ |
+| Die Aufräummaschine hat Hunger (Serie) | 3 von 7 | 7 von 7 | 9 | 7,2 ¢ | 1,8 ¢ |
+
+Mit einem gültigen Runware-Schlüssel ist die neue Druckregel nur nachgerechnet, noch nicht live gemessen.
+
 ## Schalter
 
 - Wizard (für alle): erste Seite „Was möchtet ihr erleben?“, Karte „Eigene Geschichte“ → `storybookMode: true`, `storybookEngine: "talea-folge-v1"` (Admins können darunter eine Test-Pipeline wählen).

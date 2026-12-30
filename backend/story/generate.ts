@@ -345,6 +345,10 @@ export interface Story {
       scenicImageUrl?: string;
       scenicImagePrompt?: string;
     }>;
+    imageModel?: string;
+    // The reader's notice about missing pictures and the button that draws them (./story-pictures-api.ts).
+    characterSeriesArt?: { state: "complete" | "partial"; missingChapters: number[]; coverMissing: boolean; approved: number; planned: number };
+    pictureRedraw?: { state: "drawing" | "done" | "failed"; count: number; startedAt?: string; finishedAt?: string; pictures?: number; costUSD?: number };
   };
   // Cost tracking properties
   tokensInput?: number;
@@ -1307,8 +1311,8 @@ export const generate = api<GenerateStoryRequest, Story>(
       const devModeImageCostEntries = devModeImageCalls > 0 || measuredImageCostUSD > 0
         ? [buildImageCostEntry({
             phase: stagePipelinePhase,
-            step: "runware-images",
-            provider: "runware",
+            step: String(generatedStory.metadata?.imageModel || "").startsWith("openrouter:") ? "openrouter-images" : "runware-images",
+            provider: String(generatedStory.metadata?.imageModel || "").startsWith("openrouter:") ? "openrouter" : "runware",
             model: generatedStory.metadata?.imageModel || DEV_MODE_IMAGE_MODEL,
             success: (reportedImagesGenerated ?? 0) > 0,
             itemCount: devModeImageCalls,

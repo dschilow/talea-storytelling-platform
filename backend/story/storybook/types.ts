@@ -293,7 +293,12 @@ export interface StorybookGenerationInput {
   primaryProfileAge?: number | null;
   /** Parental-control terms that must not appear anywhere in the story. */
   blockedTerms?: string[];
-  characterSeries?: { bible: import("../character-series/core").CharacterSeriesBible; logs: import("../character-series/core").SeriesEpisodeLog[] };
+  characterSeries?: { bible: import("../character-series/core").CharacterSeriesBible; logs: import("../character-series/core").SeriesEpisodeLog[]; episodeOverride?: number };
+  /**
+   * A finished story that only gets its pictures (../story-pictures-api.ts): no text call, no new artifact, no trait
+   * developments and no second entry in the pool rotation.
+   */
+  finishedText?: import("../episode/types").EpisodeResult;
 }
 
 export interface StorybookAvatarDevelopment {
