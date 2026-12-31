@@ -7,6 +7,7 @@ import "./index.css";
 import "./styles/fonts";
 import "./src/i18n"; // Initialize i18n
 import { installAndroidBridge, isAndroidApp } from './platform/native';
+import { refreshStaleAuthRedirect } from './utils/staleAuthRedirect';
 
 const androidReady = installAndroidBridge();
 
@@ -230,8 +231,12 @@ function schedulePwaRegistration(): void {
     setTimeout(() => { void setupPwaRegistration(); }, 0);
   }
 }
-if (document.readyState === 'complete') schedulePwaRegistration();
-else window.addEventListener('load', schedulePwaRegistration, { once: true });
+function afterLoad(): void {
+  schedulePwaRegistration();
+  void refreshStaleAuthRedirect();
+}
+if (document.readyState === 'complete') afterLoad();
+else window.addEventListener('load', afterLoad, { once: true });
 
 void androidReady.then(() => ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
