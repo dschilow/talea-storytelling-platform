@@ -1,0 +1,147 @@
+/* ═══════════════════════════════════════════════════════════════
+   Listening: a record player (RecordPlayer.tsx) on the cloth of the
+   record that is playing, and the sleeves on the shelf.
+   ═══════════════════════════════════════════════════════════════ */
+
+.rec-deck {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400 / 340;
+  border-radius: 5.5% / 6.4%;
+  background:
+    linear-gradient(160deg, rgba(255, 236, 200, 0.42), transparent 42%, rgba(60, 28, 8, 0.26)),
+    url('/textures/book/oak.webp') 30% 40% / 190% auto,
+    #c99c66;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 243, 216, 0.75),
+    inset 0 -3px 2px rgba(74, 38, 12, 0.5),
+    inset 0 0 0 1px rgba(92, 52, 20, 0.35),
+    0 6px 0 -1px #7d5228,
+    0 7px 1px -1px rgba(40, 20, 6, 0.6),
+    0 34px 44px -22px rgba(8, 4, 2, 0.75);
+  touch-action: pan-y;
+}
+
+.rec-mat, .rec-deck .rec-disc, .rec-deck .rec-shine {
+  position: absolute;
+  left: 41.25%;
+  top: 50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.rec-mat { width: 75.5%; margin: -37.75% 0 0 -37.75%; background: radial-gradient(circle, #2d2a27 0 95%, #9b978d 95.6% 98.4%, #57534b 99%); box-shadow: 0 2px 0 rgba(255, 240, 208, 0.5), 0 10px 14px -4px rgba(40, 18, 4, 0.7); }
+.rec-deck .rec-disc { width: 71%; margin: -35.5% 0 0 -35.5%; }
+.rec-deck .rec-shine { width: 71%; margin: -35.5% 0 0 -35.5%; }
+
+.rec-disc {
+  display: block;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 42.6%, #1a1512 42.9% 44.6%, transparent 45%, transparent 97.4%, #37302b 98% 99.4%, #14100e),
+    repeating-radial-gradient(circle, #1b1613 0 0.55%, #2b2420 0.75% 1.05%);
+}
+
+/* The light stays where it is while the record turns below it. */
+.rec-shine {
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 28deg, transparent 0 4%, rgba(255, 246, 226, 0.24) 9%, transparent 15% 50%, rgba(255, 246, 226, 0.18) 57%, transparent 64%);
+  -webkit-mask: radial-gradient(circle, transparent 0 30.5%, #000 31%);
+  mask: radial-gradient(circle, transparent 0 30.5%, #000 31%);
+}
+
+.rec-label { position: absolute; inset: 28.5%; display: block; overflow: hidden; border-radius: 50%; background: var(--cloth, #b34a2d); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.rec-label img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rec-label i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #f7f3e9 0 3.6%, #7f7a6e 4.4% 5.6%, rgba(20, 12, 8, 0.4) 6.4%, transparent 9%); box-shadow: inset 0 0 0 3px rgba(255, 250, 238, 0.7); }
+
+.rec-loading { position: absolute; left: 41.25%; top: 50%; width: 2.6rem; height: 2.6rem; margin: -1.3rem 0 0 -1.3rem; color: #fff7ec; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7)); }
+
+.rec-arm-field { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rec-arm { transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
+.rec-arm--held { transition: none; }
+.rec-arm-shadow { opacity: 0.34; transform: translate(4px, 5px); transition: transform 0.45s var(--book-ease), opacity 0.45s; }
+.rec-arm-body { transition: transform 0.45s var(--book-ease); }
+/* Lifted: the shadow falls further away. */
+.rec-deck[data-lifted] .rec-arm-shadow { opacity: 0.2; transform: translate(11px, 15px); }
+.rec-deck[data-lifted] .rec-arm-body { transform: translate(-1px, -3px); }
+.rec-arm-grip { fill: none; stroke: transparent; stroke-width: 46; stroke-linecap: round; pointer-events: stroke; cursor: grab; touch-action: none; }
+.rec-arm--held .rec-arm-grip { cursor: grabbing; }
+
+.rec-held { position: absolute; left: 41.25%; top: 50%; transform: translate(-50%, -50%); padding: 0.45rem 0.95rem; border-radius: 0.8rem; background: #fffaf0; color: #3e281f; font: 400 1.5rem/1 var(--talea-font-display); font-variant-numeric: tabular-nums; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.6); }
+
+/* ── In its sleeve ── */
+.rec-cover { position: relative; display: block; width: 100%; padding-right: 15%; }
+.rec-cover-disc { position: absolute; top: 2.5%; right: 0; height: 95%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 16px 24px -10px rgba(10, 5, 2, 0.75); animation: rec-out 0.9s 0.15s var(--book-ease) backwards; }
+.rec-cover-disc > span { position: absolute; inset: 0; }
+@keyframes rec-out { from { transform: translateX(-16%) rotate(-50deg); } }
+.rec-cover-front { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background-color: var(--cloth, #566b2c); background-image: var(--talea-linen); background-size: 256px; color: #fff7ec; box-shadow: 5px 0 9px -3px rgba(10, 5, 2, 0.7), 0 26px 34px -20px rgba(10, 5, 2, 0.8); }
+.rec-cover-front img { width: 100%; height: 100%; object-fit: contain; }
+.rec-cover-front strong { padding: 10%; font: 400 1.6rem/1.1 var(--talea-font-display); text-align: center; }
+/* Card edge, and the wear a sleeve gets where the record sits. */
+.rec-cover-front::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0 46%, rgba(255, 255, 255, 0.1) 46.6% 47.4%, transparent 48%), linear-gradient(90deg, rgba(255, 255, 255, 0.24), transparent 1.6%, transparent 97%, rgba(0, 0, 0, 0.26)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+
+.rec-cover-badge { position: absolute; z-index: 1; left: 0.5rem; bottom: 0.5rem; }
+
+/* On the shelf the record slides out a little further under the pointer, and turns. */
+.doku-hit .rec-cover { transition: transform 0.45s var(--book-ease); }
+.doku-hit .rec-cover-disc { animation: none; transition: transform 0.7s var(--book-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .doku-hit:hover .rec-cover { transform: translateY(-5px); }
+  .doku-hit:hover .rec-cover-disc { transform: translateX(11%) rotate(120deg); }
+}
+.doku-hit:active .rec-cover { transform: scale(0.985); }
+.doku-hit:focus-visible .rec-cover { outline: 3px solid var(--primary); outline-offset: 5px; }
+
+/* ── In the bar ── */
+.rec-mini { position: relative; display: block; flex: none; border-radius: 50%; box-shadow: 0 2px 5px rgba(20, 10, 4, 0.4); }
+.rec-mini .rec-disc, .rec-mini .rec-shine { position: absolute; inset: 0; }
+.rec-mini .rec-label { inset: 21%; }
+.rec-mini .rec-label i { box-shadow: none; }
+.rec-mini .rec-shine { -webkit-mask: none; mask: none; opacity: 0.8; }
+
+/* ── The room around it ── */
+.rec-room {
+  background-color: color-mix(in oklab, var(--cloth-deep) 80%, #140a05);
+  background-image: radial-gradient(90% 60% at 30% 0%, rgba(255, 232, 192, 0.26), transparent 70%), var(--talea-linen);
+  background-size: auto, 256px;
+  color: #fff7ec;
+}
+
+.dark .rec-room { background-color: color-mix(in oklab, var(--cloth-deep) 46%, #0b0705); }
+
+.rec-key { display: grid; place-items: center; flex: none; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: background-color 0.2s, transform 0.2s var(--book-ease), opacity 0.2s; }
+/* Keys with words. */
+.rec-key--wide { display: flex; width: fit-content; align-items: center; gap: 0.65rem; border-radius: 1rem; }
+.rec-key:hover:not(:disabled) { background: rgba(255, 247, 236, 0.15); }
+.rec-key:active:not(:disabled) { transform: scale(0.94); }
+.rec-key:disabled { opacity: 0.32; cursor: default; }
+.rec-key--play { background: #fffaf0; color: #3e281f; box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.32); }
+.rec-key--play:hover:not(:disabled) { background: #fff; }
+.rec-key--play:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.32); }
+.rec-room button:focus-visible, .rec-scrub:has(input:focus-visible) { outline: 3px solid #fff7ec; outline-offset: 3px; }
+.rec-scrub { border-radius: 999px; }
+.rec-row:focus-visible { border-radius: 12px; }
+
+.rec-scrub { position: relative; display: flex; align-items: center; height: 2rem; }
+.rec-scrub::before, .rec-scrub::after { content: ''; position: absolute; height: 5px; border-radius: 3px; }
+.rec-scrub::before { inset-inline: 0; background: rgba(255, 247, 236, 0.26); }
+.rec-scrub::after { left: 0; width: calc(var(--at) * 100%); background: #fff7ec; }
+.rec-scrub i { position: absolute; z-index: 1; left: calc(var(--at) * 100%); width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fffaf0; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); }
+.rec-scrub input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+/* Up next: sleeves with their record looking out. */
+.rec-row { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 4.2rem; padding: 0.4rem 0.5rem 0.4rem 0; border: 0; border-top: 1px solid rgba(255, 247, 236, 0.16); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.rec-row:first-of-type { border-top: 0; }
+.rec-row:disabled { cursor: default; opacity: 0.6; }
+.rec-sleeve { position: relative; flex: none; width: 3.2rem; height: 3.2rem; margin-right: 0.7rem; }
+.rec-sleeve > .rec-disc { position: absolute; top: 3%; right: -22%; width: 94%; aspect-ratio: 1; transition: transform 0.35s var(--book-ease); }
+.rec-row:hover:not(:disabled) .rec-sleeve > .rec-disc { transform: translateX(14%); }
+.rec-sleeve > span:last-child { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; background: var(--cloth); box-shadow: 3px 0 5px -2px rgba(0, 0, 0, 0.6); }
+.rec-sleeve > span:last-child img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-arm, .rec-arm-shadow, .rec-arm-body, .rec-sleeve > .rec-disc { transition: none; }
+  .rec-cover, .rec-cover-disc { animation: none; transition: none; }
+}

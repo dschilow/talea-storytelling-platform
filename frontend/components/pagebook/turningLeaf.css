@@ -1,0 +1,36 @@
+/* The sheet in the air (turningLeaf.ts). `side` hangs on a spine, `over` on rings above. */
+.pb-leaf {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.pb-leaf--side { left: var(--pb-spine); width: 0; }
+.pb-leaf--over { left: 0; height: 0; }
+
+.pb-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.pb-leaf--side .pb-strip { height: 100%; transform-origin: 0 50%; }
+.pb-leaf--over .pb-strip { width: 100%; transform-origin: 50% 0; }
+
+.pb-strip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--pb-paper);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pb-leaf--side .pb-strip-back { transform: rotateY(180deg); }
+.pb-leaf--over .pb-strip-back { transform: rotateX(180deg); }
+.pb-strip-sheet { position: absolute; top: 0; left: 0; }
+.pb-strip-shade { position: absolute; inset: 0; }

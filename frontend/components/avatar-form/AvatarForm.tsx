@@ -1,30 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, PanInfo } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Eye, Wand2 } from 'lucide-react';
+import { Check, Paintbrush, RefreshCw } from 'lucide-react';
 
-import { useTheme } from '../../contexts/ThemeContext';
+import Step1Basics from '../../screens/Avatar/wizard-steps/Step1Basics';
+import Step2AgeBody from '../../screens/Avatar/wizard-steps/Step2AgeBody';
+import Step3Appearance from '../../screens/Avatar/wizard-steps/Step3Appearance';
+import Step4Character from '../../screens/Avatar/wizard-steps/Step4Character';
+import Step4Details from '../../screens/Avatar/wizard-steps/Step4Details';
+import { StepTitle } from '../../screens/Avatar/wizard-steps/StepTitle';
 import {
-  AvatarFormData,
   DEFAULT_AVATAR_FORM_DATA,
-  CharacterTypeId,
-  formDataToDescription,
   getAvatarVisualPromptSignature,
-  isAnimalCharacter,
-  isHumanCharacter,
+  startingLook,
+  type AvatarFormData,
 } from '../../types/avatarForm';
-import { AgeHeightSliders } from './AgeHeightSliders';
-import { BodyBuildSelector } from './BodyBuildSelector';
-import { CharacterTypeSelector } from './CharacterTypeSelector';
-import {
-  EyeColorSelector,
-  HairColorSelector,
-  HairStyleSelector,
-  SkinFurColorSelector,
-} from './ColorSelector';
-import { GenderSelector } from './GenderSelector';
-import { ImageUploadCamera } from './ImageUploadCamera';
-import { NarrativeProfileFields } from './NarrativeProfileFields';
-import { SpecialFeaturesSelector } from './SpecialFeaturesSelector';
+import { Studio } from '../paperdoll/Studio';
 
 interface AvatarFormProps {
   initialData?: Partial<AvatarFormData>;
@@ -32,8 +21,8 @@ interface AvatarFormProps {
   onPreview?: (data: AvatarFormData, referenceImageUrl?: string) => void;
   previewUrl?: string;
   isGeneratingPreview?: boolean;
-  mode?: 'create' | 'edit';
-  compact?: boolean;
+  /** Shown above the choices for hair, eyes and skin. */
+  lookTool?: React.ReactNode;
   childMode?: boolean;
   lockedName?: string;
   lockedAge?: number;
@@ -42,16 +31,14 @@ interface AvatarFormProps {
   isCompleting?: boolean;
 }
 
-/** One wizard step = one screen the user clicks/swipes through. */
-type StepId = 'identity' | 'character' | 'body' | 'appearance' | 'features' | 'reference' | 'notes' | 'preview';
-
-interface StepDef {
-  id: StepId;
-  title: string;
-  subtitle?: string;
-  /** Hidden entirely in child mode (identity is locked to human). */
-  hiddenInChildMode?: boolean;
-}
+const STATIONS = [
+  { key: 'who', label: 'Wer?' },
+  { key: 'body', label: 'Körper' },
+  { key: 'look', label: 'Aussehen' },
+  { key: 'character', label: 'Charakter' },
+  { key: 'extras', label: 'Extras' },
+  { key: 'picture', label: 'Bild' },
+];
 
 function enforceChildIdentity(
   data: AvatarFormData,
@@ -76,7 +63,7 @@ export const AvatarForm: React.FC<AvatarFormProps> = ({
   onPreview,
   previewUrl,
   isGeneratingPreview = false,
-  compact = false,
+  lookTool,
   childMode = false,
   lockedName,
   lockedAge,
@@ -84,9 +71,6 @@ export const AvatarForm: React.FC<AvatarFormProps> = ({
   onComplete,
   isCompleting = false,
 }) => {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-
   const [formData, setFormData] = useState<AvatarFormData>(() =>
     enforceChildIdentity(
       { ...DEFAULT_AVATAR_FORM_DATA, ...initialData },
@@ -96,85 +80,22 @@ export const AvatarForm: React.FC<AvatarFormProps> = ({
     )
   );
   const [referenceImageUrl, setReferenceImageUrl] = useState<string | undefined>();
-  const [showDescription, setShowDescription] = useState(false);
-
-  /* ── Wizard steps ─────────────────────────────────────────────
-     One screen per step, navigated via Weiter/Zurück or swipe. */
-  const allSteps = useMemo<StepDef[]>(
-    () => [
-      { id: 'identity', title: 'Charaktertyp', subtitle: 'Was für ein Wesen soll dein Avatar sein?', hiddenInChildMode: true },
-      { id: 'character', title: 'Charakter & Stimme', subtitle: 'Wie tickt dein Avatar? (optional)' },
-      { id: 'body', title: 'Alter & Körper', subtitle: 'Größe, Alter und Statur' },
-      { id: 'appearance', title: 'Aussehen', subtitle: 'Haare, Augen und Farben' },
-      { id: 'features', title: 'Besondere Merkmale', subtitle: 'Accessoires & Details (optional)' },
-      { id: 'reference', title: 'Referenzbild', subtitle: 'Optionales Foto als Vorlage' },
-      { id: 'notes', title: 'Zusatzbeschreibung', subtitle: 'Bleibende Details (optional)' },
-      { id: 'preview', title: 'Vorschau', subtitle: 'Bild generieren & prüfen' },
-    ],
-    []
-  );
-
-  const steps = useMemo(
-    () => allSteps.filter((step) => !(childMode && step.hiddenInChildMode)),
-    [allSteps, childMode]
-  );
-
-  const [stepIndex, setStepIndex] = useState(0);
-  const [direction, setDirection] = useState(1); // 1 = forward, -1 = back
-  const clampedIndex = Math.min(stepIndex, steps.length - 1);
-  const currentStep = steps[clampedIndex];
-  const isFirst = clampedIndex === 0;
-  const isLast = clampedIndex === steps.length - 1;
-
-  const goToStep = useCallback(
-    (next: number) => {
-      const target = Math.max(0, Math.min(next, steps.length - 1));
-      setDirection(target >= clampedIndex ? 1 : -1);
-      setStepIndex(target);
-    },
-    [clampedIndex, steps.length]
-  );
-  const goNext = useCallback(() => goToStep(clampedIndex + 1), [clampedIndex, goToStep]);
-  const goBack = useCallback(() => goToStep(clampedIndex - 1), [clampedIndex, goToStep]);
-
-  const handleSwipe = useCallback(
-    (_event: unknown, info: PanInfo) => {
-      const swipe = info.offset.x;
-      const velocity = info.velocity.x;
-      // Require a decent horizontal gesture to change step.
-      if (swipe < -70 || velocity < -450) {
-        if (!isLast) goNext();
-      } else if (swipe > 70 || velocity > 450) {
-        if (!isFirst) goBack();
-      }
-    },
-    [goBack, goNext, isFirst, isLast]
-  );
+  const [station, setStation] = useState(0);
 
   const promptSignature = useMemo(
     () => getAvatarVisualPromptSignature(formData, referenceImageUrl),
     [formData, referenceImageUrl]
   );
-  const previewSnapshotRef = useRef<{ url?: string; signature?: string }>({});
-
+  // The picture belongs to the look it was painted from; after a change the paper figure takes over again.
+  const [painted, setPainted] = useState<{ url?: string; signature?: string }>({});
   useEffect(() => {
-    if (!previewUrl) {
-      previewSnapshotRef.current = {};
-      return;
-    }
-
-    if (previewSnapshotRef.current.url !== previewUrl) {
-      previewSnapshotRef.current = { url: previewUrl, signature: promptSignature };
-      return;
-    }
-
-    if (
-      previewSnapshotRef.current.signature &&
-      previewSnapshotRef.current.signature !== promptSignature
-    ) {
+    if (previewUrl !== painted.url) {
+      setPainted({ url: previewUrl, signature: promptSignature });
+    } else if (previewUrl && painted.signature !== promptSignature) {
       onPreviewInvalidated?.();
     }
-  }, [onPreviewInvalidated, previewUrl, promptSignature]);
+  }, [onPreviewInvalidated, painted, previewUrl, promptSignature]);
+  const upToDate = Boolean(previewUrl) && (painted.url !== previewUrl || painted.signature === promptSignature);
 
   useEffect(() => {
     if (initialData) {
@@ -189,365 +110,74 @@ export const AvatarForm: React.FC<AvatarFormProps> = ({
     }
   }, [childMode, initialData, lockedAge, lockedName]);
 
+  // Two choices in one tap (an age and its usual height) build on each other.
+  const latest = useRef(formData);
+  useEffect(() => { latest.current = formData; }, [formData]);
   const updateFormData = useCallback(
     (updates: Partial<AvatarFormData>) => {
-      setFormData((previous) => {
-        const next = enforceChildIdentity({ ...previous, ...updates }, childMode, lockedName, lockedAge);
-        onChange?.(next);
-        return next;
-      });
+      const next = enforceChildIdentity({ ...latest.current, ...updates }, childMode, lockedName, lockedAge);
+      latest.current = next;
+      setFormData(next);
+      onChange?.(next);
     },
     [childMode, lockedAge, lockedName, onChange]
   );
 
-  const handleCharacterTypeChange = useCallback(
-    (characterType: AvatarFormData['characterType']) => {
-      const updates: Partial<AvatarFormData> = { characterType };
-
-      if (isHumanCharacter(characterType)) {
-        updates.skinTone = 'medium';
-      } else if (isAnimalCharacter(characterType)) {
-        updates.skinTone = 'brown';
-      } else {
-        updates.skinTone = 'golden';
-      }
-
-      if (characterType !== 'other') {
-        updates.customCharacterType = undefined;
-      }
-
-      updateFormData(updates);
+  const changeLook = useCallback(
+    (updates: Partial<AvatarFormData>) => {
+      updateFormData(updates.characterType ? { ...updates, ...startingLook(updates.characterType, formData) } : updates);
     },
-    [updateFormData]
+    [formData, updateFormData]
   );
 
-  const generatedDescription = formDataToDescription(formData);
-  const isHuman = isHumanCharacter(formData.characterType as CharacterTypeId);
-  const isAnimal = isAnimalCharacter(formData.characterType as CharacterTypeId);
-
-  const renderStep = (stepId: StepId): React.ReactNode => {
-    switch (stepId) {
-      case 'identity':
-        return childMode ? (
-          <div className="rounded-xl border px-3.5 py-3 text-sm" style={{ borderColor: 'var(--talea-border-accent)', background: 'var(--talea-accent-terracotta-soft)', color: 'var(--primary)' }}>
-            <p className="font-semibold">Privater Kind-Avatar</p>
-            <p className="mt-1 text-xs leading-relaxed">Dieser Avatar stellt das Kind selbst dar. Deshalb bleibt der Charaktertyp Mensch.</p>
-          </div>
-        ) : (
-          <CharacterTypeSelector value={formData.characterType} onChange={handleCharacterTypeChange} customValue={formData.customCharacterType} onCustomChange={(value) => updateFormData({ customCharacterType: value })} darkMode={isDark} />
-        );
-
-      case 'character':
-        return <NarrativeProfileFields formData={formData} updateFormData={updateFormData} compact />;
-
-      case 'body':
-        return (
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-sm font-semibold" style={{ color: 'var(--talea-text-secondary)' }}>
-                Geschlecht
-              </label>
-              <GenderSelector value={formData.gender} onChange={(gender) => updateFormData({ gender })} darkMode={isDark} />
-            </div>
-
-            <AgeHeightSliders
-              age={formData.age}
-              height={formData.height}
-              characterType={formData.characterType}
-              onAgeChange={(age) => updateFormData({ age })}
-              onHeightChange={(height) => updateFormData({ height })}
-              ageReadOnly={childMode}
-              darkMode={isDark}
-            />
-
-            {isHuman && (
-              <div className="space-y-2">
-                <label className="text-sm font-semibold" style={{ color: 'var(--talea-text-secondary)' }}>
-                  Koerperbau
-                </label>
-                <BodyBuildSelector value={formData.bodyBuild} onChange={(bodyBuild) => updateFormData({ bodyBuild })} darkMode={isDark} />
-              </div>
-            )}
-          </div>
-        );
-
-      case 'appearance':
-        return (
-          <div className="space-y-5">
-            {!isAnimal && formData.characterType !== 'plush' && (
-              <>
-                <HairColorSelector value={formData.hairColor} onChange={(hairColor) => updateFormData({ hairColor })} darkMode={isDark} />
-                <HairStyleSelector value={formData.hairStyle} onChange={(hairStyle) => updateFormData({ hairStyle })} darkMode={isDark} />
-              </>
-            )}
-
-            <EyeColorSelector value={formData.eyeColor} onChange={(eyeColor) => updateFormData({ eyeColor })} darkMode={isDark} />
-            <SkinFurColorSelector
-              value={formData.skinTone}
-              onChange={(skinTone) => updateFormData({ skinTone })}
-              characterType={formData.characterType}
-              darkMode={isDark}
-            />
-          </div>
-        );
-
-      case 'features':
-        return (
-          <SpecialFeaturesSelector
-            value={formData.specialFeatures}
-            onChange={(specialFeatures) => updateFormData({ specialFeatures })}
-            darkMode={isDark}
-          />
-        );
-
-      case 'reference':
-        return (
-          <ImageUploadCamera
-            onImageSelected={(imageDataUrl) => setReferenceImageUrl(imageDataUrl)}
-            currentImage={referenceImageUrl}
-            onClearImage={() => setReferenceImageUrl(undefined)}
-            darkMode={isDark}
-          />
-        );
-
-      case 'notes':
-        return (
-          <>
-            <p className="mb-2 text-xs" style={{ color: 'var(--talea-text-tertiary)' }}>
-              Beschreibe nur bleibende sichtbare Details. Sie werden für konsistente Bilder gespeichert.
-            </p>
-            <textarea
-              value={formData.additionalDescription || ''}
-              onChange={(event) => updateFormData({ additionalDescription: event.target.value })}
-              placeholder="Beispiel: kleine Zahnlücke vorne, roter Schal und ein Muttermal auf der Wange."
-              rows={4}
-              className="w-full resize-none rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors focus:ring-2"
-              style={{
-                borderColor: 'var(--talea-border-soft)',
-                background: 'var(--talea-surface-primary)',
-                color: 'var(--talea-text-secondary)',
-                boxShadow: 'none',
-              }}
-            />
-          </>
-        );
-
-      case 'preview':
-        return (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold" style={{ color: 'var(--talea-text-secondary)' }}>
-                Deine Avatar-Vorschau
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowDescription((previous) => !previous)}
-                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold"
-                style={{
-                  borderColor: 'var(--talea-border-soft)',
-                  color: 'var(--talea-text-tertiary)',
-                }}
-              >
-                <Eye className="h-3.5 w-3.5" />
-                {showDescription ? 'Ausblenden' : 'Einblenden'}
-              </button>
-            </div>
-
-            <AnimatePresence initial={false}>
-              {showDescription && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden rounded-xl border p-3 text-xs leading-relaxed"
-                  style={{
-                    borderColor: 'var(--talea-border-soft)',
-                    background: 'var(--talea-surface-primary)',
-                    color: 'var(--talea-text-secondary)',
-                  }}
-                >
-                  {generatedDescription}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-full max-w-[240px] overflow-hidden rounded-2xl border" style={{ borderColor: 'var(--talea-border-soft)' }}>
-                {previewUrl ? (
-                  <img src={previewUrl} alt="Avatar Vorschau" className="h-48 w-full object-cover" />
-                ) : (
-                  <div className="flex h-48 w-full items-center justify-center text-sm font-medium" style={{ background: 'var(--talea-border-light)', color: 'var(--talea-text-tertiary)' }}>
-                    Noch kein Bild
-                  </div>
-                )}
-              </div>
-
-              {onPreview && (
-                <button
-                  type="button"
-                  onClick={() => onPreview(formData, referenceImageUrl)}
-                  disabled={isGeneratingPreview || !formData.name.trim()}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-[filter] hover:brightness-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:pointer-events-none disabled:opacity-55"
-                  style={{
-                    borderColor: 'transparent',
-                    background: 'var(--talea-gradient-brand)',
-                    color: 'var(--primary-foreground)',
-                  }}
-                >
-                  {isGeneratingPreview ? (
-                    <>
-                      <span className="h-3.5 w-3.5 rounded-full border-2 border-transparent border-t-current border-r-current motion-safe:animate-spin" aria-hidden="true" />
-                      Generiere...
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="h-4 w-4" />
-                      Bild generieren
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        );
-
+  const named = formData.name.trim().length > 0;
+  const renderStation = () => {
+    switch (STATIONS[station].key) {
+      case 'who': return <Step1Basics formData={formData} updateFormData={changeLook} childMode={childMode} />;
+      case 'body': return <Step2AgeBody formData={formData} updateFormData={updateFormData} childMode={childMode} />;
+      case 'look': return <><Step3Appearance formData={formData} updateFormData={updateFormData} />{lookTool}</>;
+      case 'character': return <Step4Character formData={formData} updateFormData={updateFormData} />;
+      case 'extras': return <Step4Details formData={formData} updateFormData={updateFormData} referenceImageUrl={referenceImageUrl} onReferenceImageChange={setReferenceImageUrl} />;
       default:
-        return null;
+        return (
+          <div className="space-y-7">
+            <StepTitle title={isGeneratingPreview ? 'Der Pinsel ist schon unterwegs' : upToDate ? 'Das Bild passt zur Figur' : 'Das Bild ist noch das alte'}>
+              {isGeneratingPreview
+                ? 'Aus deiner Papierfigur entsteht gerade das neue Bild.'
+                : upToDate
+                  ? 'So sieht dein Avatar in neuen Geschichten aus. Du kannst ihn jederzeit neu malen lassen.'
+                  : 'Du hast das Aussehen geändert. Lass ein neues Bild malen, damit beides zusammenpasst.'}
+            </StepTitle>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              {onPreview ? (
+                <button type="button" onClick={() => onPreview(formData, referenceImageUrl)} disabled={isGeneratingPreview || !named} className={`studio-key ${upToDate ? 'studio-key--quiet order-2' : ''}`}>
+                  {isGeneratingPreview ? <RefreshCw className="h-5 w-5 motion-safe:animate-spin" aria-hidden /> : <Paintbrush className="h-5 w-5" aria-hidden />}
+                  <span aria-live="polite">{isGeneratingPreview ? 'Wird gemalt …' : 'Bild neu malen lassen'}</span>
+                </button>
+              ) : null}
+              {onComplete ? (
+                <button type="button" onClick={onComplete} disabled={isCompleting || isGeneratingPreview || !named} className={`studio-key ${upToDate ? '' : 'studio-key--quiet'}`}>
+                  <Check className="h-5 w-5" strokeWidth={3} aria-hidden />
+                  {isCompleting ? 'Wird gespeichert …' : 'Speichern'}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        );
     }
   };
 
   return (
-    <div className="space-y-4" style={{ fontFamily: 'var(--talea-font-ui)' }}>
-      {/* Name (always visible above the steps) */}
-      <div className="space-y-2">
-        <label htmlFor="avatar-name" className="text-sm font-semibold" style={{ color: 'var(--talea-text-secondary)' }}>
-          {childMode ? 'Name aus dem Kinderprofil' : 'Name des Avatars'}
-        </label>
-        <input
-          id="avatar-name"
-          readOnly={childMode}
-          type="text"
-          value={formData.name}
-          onChange={(event) => updateFormData({ name: event.target.value })}
-          placeholder="Wie soll dein Avatar heißen?"
-          className="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors focus:ring-2 read-only:cursor-not-allowed read-only:opacity-80"
-          style={{
-            borderColor: 'var(--talea-border-soft)',
-            background: childMode ? 'var(--talea-accent-terracotta-soft)' : 'var(--talea-surface-primary)',
-            color: 'var(--talea-text-secondary)',
-            boxShadow: 'none',
-          }}
-        />
-        {childMode && (
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--talea-text-tertiary)' }}>
-            Name und Alter werden im Kinderprofil gepflegt und bleiben hier geschützt.
-          </p>
-        )}
-      </div>
-
-      {/* ── Wizard progress header ── */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-medium" style={{ color: 'var(--talea-text-tertiary)' }}>
-          <span>Schritt {clampedIndex + 1} von {steps.length}</span>
-          <span className="truncate">{currentStep?.title}</span>
-        </div>
-        <div className="flex gap-1.5">
-          {steps.map((step, index) => (
-            <button
-              key={step.id}
-              type="button"
-              aria-label={step.title}
-              onClick={() => goToStep(index)}
-              className="h-1.5 flex-1 rounded-full transition-colors"
-              style={{
-                background:
-                  index < clampedIndex
-                    ? 'var(--primary)'
-                    : index === clampedIndex
-                    ? 'var(--primary)'
-                    : 'var(--talea-surface-inset)',
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* ── Current step (swipeable) ── */}
-      <div className="relative overflow-hidden">
-        <AnimatePresence initial={false} mode="wait" custom={direction}>
-          <motion.section
-            key={currentStep?.id}
-            custom={direction}
-            drag="x"
-            dragElastic={0.12}
-            dragConstraints={{ left: 0, right: 0 }}
-            onDragEnd={handleSwipe}
-            initial={{ opacity: 0, x: direction > 0 ? 60 : -60 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction > 0 ? -60 : 60 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-2xl border p-4 min-h-[220px] touch-pan-y"
-            style={{
-              borderColor: 'var(--talea-border-soft)',
-              background: 'var(--talea-surface-primary)',
-            }}
-          >
-            <div className="mb-3">
-              <h3 className="text-base font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
-                {currentStep?.title}
-              </h3>
-              {currentStep?.subtitle && (
-                <p className="mt-0.5 text-xs" style={{ color: 'var(--talea-text-tertiary)' }}>
-                  {currentStep.subtitle}
-                </p>
-              )}
-            </div>
-            {currentStep && renderStep(currentStep.id)}
-          </motion.section>
-        </AnimatePresence>
-      </div>
-
-      {/* ── Navigation ── */}
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={goBack}
-          disabled={isFirst}
-          className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-          style={{
-            borderColor: 'var(--talea-border-soft)',
-            color: 'var(--talea-text-tertiary)',
-            background: 'var(--talea-surface-primary)',
-          }}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Zurück
-        </button>
-
-        <span className="text-[11px]" style={{ color: 'var(--talea-text-tertiary)' }}>
-          Wischen zum Blättern
-        </span>
-
-        {isLast ? (
-          <button type="button" onClick={onComplete} disabled={!onComplete || isCompleting || isGeneratingPreview} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-55" style={{ background: 'var(--primary)' }}>
-            <Check className="h-4 w-4" />
-            {isCompleting ? 'Speichern…' : 'Fertig'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={goNext}
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white"
-            style={{ background: 'var(--primary)' }}
-          >
-            Weiter
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-    </div>
+    <Studio
+      stations={STATIONS}
+      active={station}
+      onGo={setStation}
+      missing={named ? undefined : { hint: 'Dein Avatar braucht einen Namen.', fieldId: 'avatar-name' }}
+      stage={{ look: formData, name: formData.name.trim(), focus: STATIONS[station].key === 'look' ? 'head' : 'full', pictureUrl: upToDate ? previewUrl : undefined, painting: isGeneratingPreview }}
+    >
+      {renderStation()}
+    </Studio>
   );
 };
 
 export default AvatarForm;
-

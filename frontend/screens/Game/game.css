@@ -10,6 +10,82 @@
   letter-spacing: -0.01em;
 }
 
+/* ---------- Spielezimmer: die offene Schachtel (GameTray.tsx) ---------- */
+.game-tray {
+  position: relative;
+  padding: clamp(9px, 1.4vw, 16px);
+  border-radius: 9px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.18), transparent 12%), var(--cloth) var(--talea-linen);
+  background-size: auto, 256px;
+  color: #fff8ea;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 5px 0 0 var(--cloth-deep), 0 34px 40px -26px rgba(24, 12, 5, 0.7);
+}
+.game-insert {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: color-mix(in oklab, var(--cloth-deep) 86%, #140a05);
+  background-image: radial-gradient(80% 90% at 30% 0%, rgba(255, 232, 192, 0.2), transparent 70%), var(--talea-paper-grain);
+  box-shadow: inset 0 14px 22px -8px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.game-insert--alibi { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 1.6rem 2.4rem; padding: clamp(1.1rem, 3vw, 2.6rem); padding-bottom: 0; }
+@media (min-width: 900px) { .game-insert--alibi { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); } }
+
+.game-leaflet {
+  position: relative;
+  align-self: center;
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  background: linear-gradient(90deg, transparent 49.6%, rgba(110, 66, 22, 0.16) 50%, transparent 53%), #fffaf0 var(--talea-paper-grain);
+  background-blend-mode: multiply;
+  color: #3e281f;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 20px -10px rgba(0, 0, 0, 0.65);
+  transform: rotate(-0.8deg);
+}
+.game-leaflet h2, .game-title { font: 400 clamp(1.95rem, 1.3rem + 2.8vw, 3.1rem)/1.02 var(--talea-font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.game-leaflet > p { margin-top: 0.9rem; max-width: 34rem; font-size: 17px; line-height: 1.5; }
+.game-h3 { font: 400 1.4rem/1.12 var(--talea-font-display); letter-spacing: -0.01em; }
+
+.game-key { display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.6rem; padding: 0 1.5rem; border-radius: 1rem; background: #fffaf0; color: #3e281f; font-size: 17px; font-weight: 700; box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.42); transition: transform 0.15s, box-shadow 0.15s, background-color 0.2s; }
+.game-key:hover:not(:disabled) { background: #fff; }
+.game-key:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.42); }
+.game-key:disabled { opacity: 0.55; }
+.game-key:focus-visible, .game-card:focus-visible { outline: 3px solid #fff8ea; outline-offset: 3px; }
+.game-key--quiet { background: rgba(0, 0, 0, 0.24); color: #fff8ea; box-shadow: none; }
+.game-key--quiet:hover:not(:disabled) { background: rgba(0, 0, 0, 0.36); }
+.game-key--quiet:active:not(:disabled) { box-shadow: none; }
+.game-leaflet .game-key:not(.game-key--quiet) { background: var(--cloth); color: #fff8ea; box-shadow: 0 4px 0 0 var(--cloth-deep); }
+.game-leaflet .game-key:not(.game-key--quiet):active { box-shadow: 0 1px 0 0 var(--cloth-deep); }
+.game-leaflet .game-key--quiet { background: #efe2cb; color: #3e281f; }
+.game-leaflet .game-key:focus-visible { outline-color: var(--cloth); }
+
+/* Cardboard figures: they stand up one after the other. */
+.game-standees { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; justify-items: center; min-height: clamp(11rem, 24vw, 19rem); padding-bottom: 1.1rem; perspective: 900px; }
+.game-standee { position: relative; z-index: calc(5 - max(var(--at) - 2, 2 - var(--at))); display: grid; width: 128%; justify-items: center; animation: game-stand 0.75s calc(0.25s + var(--at) * 0.11s) cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: 50% 100%; }
+@keyframes game-stand { from { transform: rotateX(-88deg); opacity: 0; } 25% { opacity: 1; } }
+.game-standee img { display: block; width: auto; max-width: 100%; height: clamp(8.5rem, 19vw, 15.5rem); object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 7px 6px rgba(0, 0, 0, 0.55)); }
+.game-standee:nth-child(odd) img { height: clamp(7.4rem, 16vw, 13rem); }
+.game-standee img[data-plain] { width: clamp(6rem, 11vw, 9rem); height: clamp(7.5rem, 14vw, 11.5rem); border: 5px solid #fffaf0; border-radius: 999px 999px 10px 10px; object-fit: cover; }
+.game-standee i { display: block; width: 52%; height: 0.85rem; margin: -0.3rem auto 0; border-radius: 3px 3px 5px 5px; background: linear-gradient(to bottom, #e2b276, #b17a3e); box-shadow: inset 0 1px 0 rgba(255, 238, 205, 0.7), 0 6px 7px -2px rgba(0, 0, 0, 0.6); }
+
+.game-counters { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 0 calc(-1 * clamp(1.1rem, 3vw, 2.6rem)); padding: 1rem clamp(1.1rem, 3vw, 2.6rem) 1.2rem; background: rgba(0, 0, 0, 0.24); grid-column: 1 / -1; list-style: none; }
+.game-counter { display: flex; flex: 1 1 8.2rem; align-items: center; gap: 0.7rem; font-size: 14.5px; line-height: 1.2; }
+.game-counter strong { display: block; font-size: 16.5px; }
+
+/* Cards of the quiz. */
+.game-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.4rem 0.4rem 0.6rem; border-radius: 10px; background: #fffaf0; color: #3e281f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 9px 12px -7px rgba(0, 0, 0, 0.7); transition: transform 0.35s var(--book-ease), box-shadow 0.25s; }
+.game-card:nth-child(odd) { transform: rotate(-1.1deg); }
+.game-card:nth-child(even) { transform: rotate(0.9deg); }
+.game-card img { display: block; width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; }
+.game-card span { font-size: clamp(12.8px, 0.7rem + 0.4vw, 14.5px); font-weight: 700; line-height: 1.2; }
+.game-card i { position: absolute; top: -0.4rem; right: -0.4rem; min-width: 1.75rem; padding: 0.2rem 0.4rem; border-radius: 999px; background: #5d4334; color: #fff8ea; font-size: 13.5px; font-style: normal; font-weight: 700; text-align: center; }
+.game-card[data-empty] { background: #dccfb5; color: #5d4a3d; }
+.game-card[data-empty] img { opacity: 0.55; filter: grayscale(0.6); }
+.game-card[data-empty] i { background: #7d695b; }
+.game-card[aria-pressed='true'] { transform: translateY(-9px); box-shadow: 0 0 0 4px #efb53f, 0 18px 16px -8px rgba(0, 0, 0, 0.65); }
+@media (hover: hover) and (pointer: fine) { .game-card:not([aria-pressed='true']):hover { transform: translateY(-5px); } }
+.game-question { border-radius: 10px; padding: clamp(1.4rem, 3vw, 2.2rem); background: #fffaf0 var(--talea-paper-grain); background-blend-mode: multiply; color: #3e281f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 5px 5px 0 -1px #e9dcc2, 0 22px 26px -14px rgba(0, 0, 0, 0.7); }
+@media (prefers-reduced-motion: reduce) { .game-standee { animation: none; } .game-card, .game-key { transition: none; } }
+
 /* ---------- Bühne ---------- */
 .alibi-stage {
   --gold-1: #f8dc8e;

@@ -1,8 +1,9 @@
-﻿import React from 'react';
-import { SpecialFeaturesSelector } from '../../../components/avatar-form/SpecialFeaturesSelector';
+import React from 'react';
+
 import { ImageUploadCamera } from '../../../components/avatar-form/ImageUploadCamera';
+import { SpecialFeaturesSelector } from '../../../components/avatar-form/SpecialFeaturesSelector';
 import type { AvatarFormData } from '../../../types/avatarForm';
-import { useTheme } from '../../../contexts/ThemeContext';
+import { StepTitle } from './StepTitle';
 
 interface Step4DetailsProps {
   formData: AvatarFormData;
@@ -11,62 +12,27 @@ interface Step4DetailsProps {
   onReferenceImageChange: (url?: string) => void;
 }
 
-export default function Step4Details({
-  formData,
-  updateFormData,
-  referenceImageUrl,
-  onReferenceImageChange,
-}: Step4DetailsProps) {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-
+export default function Step4Details({ formData, updateFormData, referenceImageUrl, onReferenceImageChange }: Step4DetailsProps) {
   return (
-    <div className="space-y-6">
-      <div className="text-center">
-        <h2
-          className="text-2xl font-extrabold text-foreground mb-1"
-          style={{ fontFamily: 'var(--talea-font-display)' }}
-        >
-          Besondere Extras
-        </h2>
-        <p className="text-muted-foreground text-sm">Hat dein Avatar etwas Besonderes?</p>
-      </div>
+    <div className="space-y-8">
+      <StepTitle title="Was gehört noch dazu?">Brille, Krone, Flügel: Kleb an, was deinen Avatar besonders macht.</StepTitle>
+      <SpecialFeaturesSelector value={formData.specialFeatures} onChange={(specialFeatures) => updateFormData({ specialFeatures })} />
 
-      <SpecialFeaturesSelector
-        value={formData.specialFeatures}
-        onChange={(specialFeatures) => updateFormData({ specialFeatures })}
-        darkMode={isDark}
-      />
-
-      <div className="space-y-2">
-        <label className="text-sm font-semibold text-foreground/80">
-          Noch etwas Besonderes?
-          <span className="text-muted-foreground/70 font-normal ml-1">(wenn du magst)</span>
-        </label>
-        <p className="text-xs text-muted-foreground/70">
-          Beschreib alles, was deinen Avatar besonders macht.
-        </p>
+      <label className="block">
+        <span className="studio-legend">Noch etwas, das man immer sieht? <small>wenn du magst</small></span>
         <textarea
           value={formData.additionalDescription || ''}
-          onChange={(e) => updateFormData({ additionalDescription: e.target.value })}
-          placeholder="z.B. trägt immer einen roten Schal, hat ein Muttermal auf der Wange..."
+          onChange={(event) => updateFormData({ additionalDescription: event.target.value })}
+          placeholder="Zum Beispiel: eine Zahnlücke und gelbe Gummistiefel"
           rows={3}
-          className="w-full px-4 py-3 rounded-xl border border-border bg-card/70 text-foreground placeholder:text-muted-foreground/70 focus:border-[#2DD4BF]/50 focus:outline-none focus:ring-1 focus:ring-[#2DD4BF]/30 resize-none transition-all"
+          className="studio-input resize-none"
         />
-      </div>
+      </label>
 
-      <div className="space-y-2">
-        <label className="text-sm font-semibold text-foreground/80">
-          Foto als Vorlage
-          <span className="text-muted-foreground/70 font-normal ml-1">(wenn du magst)</span>
-        </label>
-        <p className="text-xs text-muted-foreground/70">Du kannst auch dein Kuscheltier fotografieren.</p>
-        <ImageUploadCamera
-          onImageSelected={(dataUrl) => onReferenceImageChange(dataUrl)}
-          currentImage={referenceImageUrl}
-          onClearImage={() => onReferenceImageChange(undefined)}
-          darkMode={isDark}
-        />
+      <div>
+        <p className="studio-legend">Foto als Vorlage <small>wenn du magst</small></p>
+        <p className="-mt-1.5 mb-3 text-[15.5px] text-[var(--talea-text-secondary)]">Auch ein Foto von deinem Kuscheltier geht.</p>
+        <ImageUploadCamera onImageSelected={onReferenceImageChange} currentImage={referenceImageUrl} onClearImage={() => onReferenceImageChange(undefined)} />
       </div>
     </div>
   );

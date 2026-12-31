@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useDragControls, useReducedMotion, type PanInfo } from 'framer-motion';
-import { ChevronDown, ListMusic, Loader2, Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Square, Volume2 } from 'lucide-react';
+import { ChevronDown, ListMusic, Loader2, Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Square } from 'lucide-react';
 
 import { useAudioPlayer } from '../../contexts/AudioPlayerContext';
+import { clothFor } from '@/components/book/bookCloth';
 import { cn } from '@/lib/utils';
+import { playPaper, warmPaper } from '@/utils/paperSound';
+import { RecordPlayer } from './RecordPlayer';
 
 export const formatPlaybackTime = (value: number) => {
   if (!Number.isFinite(value) || value < 0) return '0:00';
@@ -19,7 +22,7 @@ const SkipGlyph: React.FC<{ direction: 'back' | 'forward' }> = ({ direction }) =
   return (
     <span className="relative inline-flex h-9 w-9 items-center justify-center">
       <Icon className="h-9 w-9" strokeWidth={1.6} aria-hidden />
-      <span className="absolute pt-0.5 text-[10px] font-bold" aria-hidden>
+      <span className="absolute pt-0.5 text-[11px] font-bold" aria-hidden>
         15
       </span>
     </span>
@@ -27,13 +30,15 @@ const SkipGlyph: React.FC<{ direction: 'back' | 'forward' }> = ({ direction }) =
 };
 
 /**
- * Full "now playing" view, modelled on Apple Music: big artwork on its own
- * blurred colours, scrubber, large transport, and what comes next. A bottom
- * sheet on phones (swipe down to close), a centred card on desktop.
+ * The record player. The cover is the label of the record, the arm stands
+ * where the recording is and can be set down elsewhere, the room is lined with
+ * the record's own cloth. A bottom sheet on phones (swipe down to close), a wide
+ * card on desktop with the deck on the left.
  */
 export const NowPlayingSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   const reduceMotion = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   // Swipe-to-close starts only on the top bar, so the scrubber and the list stay usable.
   const dragControls = useDragControls();
   const {
@@ -75,24 +80,44 @@ export const NowPlayingSheet: React.FC<{ open: boolean; onClose: () => void }> =
 
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
+    warmPaper('needle');
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      if (event.key !== 'Tab' || !cardRef.current) return;
+      // The keyboard stays in the player as long as it lies on top.
+      const stops = [...cardRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')].filter((stop) => stop.offsetParent && getComputedStyle(stop).visibility !== 'hidden');
+      const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (document.activeElement === edge || !cardRef.current.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (before?.isConnected) before.focus({ preventScroll: true });
+    };
   }, [open, onClose]);
 
   // Nothing left to show (player closed elsewhere) → close the sheet too.
+  const hasRecord = Boolean(track) || waitingForConversion;
+  const hadRecord = useRef(hasRecord);
   useEffect(() => {
-    if (open && !track && !waitingForConversion) onClose();
-  }, [open, track, waitingForConversion, onClose]);
+    if (open && hadRecord.current && !hasRecord) onClose();
+    hadRecord.current = hasRecord;
+  }, [open, hasRecord, onClose]);
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.y > 120 || info.velocity.y > 600) onClose();
   };
 
-  const glyphButton = 'inline-flex items-center justify-center rounded-full text-white transition-opacity hover:opacity-80 disabled:opacity-30';
+  /** The needle goes down with a soft crackle, before the voice starts. */
+  const onPlayKey = () => {
+    if (!isPlaying) playPaper('needle');
+    togglePlay();
+  };
 
   return createPortal(
     <AnimatePresence>
@@ -110,7 +135,9 @@ export const NowPlayingSheet: React.FC<{ open: boolean; onClose: () => void }> =
           <button type="button" className="absolute inset-0 bg-black/45 backdrop-blur-sm" data-talea-android-back onClick={onClose} aria-label="Wiedergabe schließen" />
 
           <motion.div
-            className="relative flex h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full flex-col overflow-hidden rounded-t-[2rem] text-white shadow-2xl md:h-auto md:max-h-[88vh] md:w-[26rem] md:rounded-[2rem]"
+            ref={cardRef}
+            className="rec-room relative flex h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full flex-col overflow-hidden rounded-t-[1.6rem] shadow-2xl md:h-auto md:max-h-[90vh] md:w-[min(62rem,100%)] md:rounded-[1.6rem]"
+            data-cloth={clothFor(currentItem?.trackId || track?.id || 'talea')}
             initial={reduceMotion ? { opacity: 0 } : { y: '100%' }}
             animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { y: '100%' }}
@@ -122,144 +149,126 @@ export const NowPlayingSheet: React.FC<{ open: boolean; onClose: () => void }> =
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={handleDragEnd}
           >
-            {/* Artwork colours as the background */}
-            <div className="absolute inset-0 -z-10 bg-[#1b1714]" aria-hidden>
-              {coverUrl ? (
-                <img src={coverUrl} alt="" className="h-full w-full scale-150 object-cover opacity-80 blur-3xl saturate-150" />
-              ) : null}
-              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/35 to-black/60" />
-            </div>
-
             <div className="flex touch-none items-center justify-between px-4 pt-2" onPointerDown={(event) => dragControls.start(event)}>
-              <button ref={closeRef} type="button" data-talea-android-back onClick={onClose} className={cn(glyphButton, 'h-10 w-10')} aria-label="Einklappen">
+              <button ref={closeRef} type="button" data-talea-android-back onClick={onClose} className="rec-key h-11 w-11" aria-label="Einklappen">
                 <ChevronDown className="h-6 w-6" />
               </button>
-              <span className="mx-auto h-1.5 w-10 rounded-full bg-white/40 md:hidden" aria-hidden />
+              <span className="mx-auto h-1.5 w-10 rounded-full bg-[#fff7ec]/40 md:hidden" aria-hidden />
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   togglePlaylistDrawer();
                 }}
-                className={cn(glyphButton, 'h-10 w-10')}
+                className="rec-key h-11 w-11"
                 aria-label="Warteschlange"
               >
                 <ListMusic className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-4">
-              <div className="flex flex-1 items-center justify-center py-2">
-                <motion.div
-                  className="aspect-square w-full max-w-[20rem] overflow-hidden rounded-2xl bg-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)]"
-                  animate={{ scale: isPlaying || reduceMotion ? 1 : 0.88 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-                >
-                  {coverUrl ? (
-                    <img src={coverUrl} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Volume2 className="h-14 w-14 text-white/60" />
-                    </div>
-                  )}
-                </motion.div>
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-3 md:grid md:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] md:items-center md:gap-11 md:px-11 md:pb-11 md:pt-2">
+              <div className="mx-auto mt-auto w-full max-w-[27rem] shrink-0 pb-3 md:my-0 md:max-w-none">
+                <RecordPlayer
+                  coverUrl={coverUrl}
+                  isPlaying={isPlaying}
+                  isLoading={waitingForConversion && !track}
+                  currentTime={currentTime}
+                  duration={isReady ? duration || 0 : 0}
+                  onSeek={(time) => { playPaper('needle'); seek(time); }}
+                  formatTime={formatPlaybackTime}
+                />
               </div>
 
-              <div className="mt-6">
-                <h2 className="line-clamp-2 text-[1.375rem] font-bold leading-tight">{title}</h2>
-                <p className="mt-0.5 truncate text-[17px] text-white/70">{subtitle}</p>
-              </div>
+              <div className="mb-auto mt-5 min-w-0 md:my-0">
+                <h2 className="line-clamp-3 text-[clamp(1.55rem,1.2rem+1.6vw,2.3rem)] leading-[1.08] tracking-[-0.015em] [text-wrap:balance]" style={{ fontFamily: 'var(--talea-font-display)' }}>{title}</h2>
+                <p className="mt-1.5 line-clamp-2 text-[16px] leading-snug opacity-85">{subtitle}</p>
 
-              {/* Scrubber */}
-              <div className="mt-5">
-                <div className="group relative flex h-6 items-center">
-                  <div className="absolute inset-x-0 h-1.5 rounded-full bg-white/25" />
-                  <div className="absolute left-0 h-1.5 rounded-full bg-white" style={{ width: `${progress * 100}%` }} />
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration || 0}
-                    step={1}
-                    value={currentTime}
-                    onChange={(event) => seek(parseFloat(event.target.value))}
-                    disabled={!isReady}
-                    aria-label="Wiedergabeposition"
-                    className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-                  />
-                </div>
-                <div className="flex justify-between text-[12px] font-medium tabular-nums text-white/60">
-                  <span>{formatPlaybackTime(currentTime)}</span>
-                  <span>-{formatPlaybackTime(Math.max(0, (duration || 0) - currentTime))}</span>
-                </div>
-              </div>
-
-              {/* Transport */}
-              <div className="mt-4 flex items-center justify-between">
-                <button type="button" onClick={playPrevious} disabled={!hasPrev} className={cn(glyphButton, 'h-12 w-12', !showNavigation && 'invisible')} aria-label="Vorheriger Titel">
-                  <SkipBack className="h-6 w-6" fill="currentColor" />
-                </button>
-                <button type="button" onClick={() => seek((currentTime || 0) - 15)} className={cn(glyphButton, 'h-14 w-14')} aria-label="15 Sekunden zurück">
-                  <SkipGlyph direction="back" />
-                </button>
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  disabled={waitingForConversion && !track}
-                  className="inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-white text-[#1b1714] shadow-lg transition-transform active:scale-95 disabled:opacity-50"
-                  aria-label={isPlaying ? 'Pause' : 'Abspielen'}
-                >
-                  {waitingForConversion && !track ? (
-                    <Loader2 className="h-7 w-7 animate-spin" />
-                  ) : isPlaying ? (
-                    <Pause className="h-8 w-8" fill="currentColor" />
-                  ) : (
-                    <Play className="ml-1 h-8 w-8" fill="currentColor" />
-                  )}
-                </button>
-                <button type="button" onClick={() => seek((currentTime || 0) + 15)} className={cn(glyphButton, 'h-14 w-14')} aria-label="15 Sekunden vor">
-                  <SkipGlyph direction="forward" />
-                </button>
-                <button type="button" onClick={playNext} disabled={!hasNext} className={cn(glyphButton, 'h-12 w-12', !showNavigation && 'invisible')} aria-label="Nächster Titel">
-                  <SkipForward className="h-6 w-6" fill="currentColor" />
-                </button>
-              </div>
-
-              {upNext.length > 0 ? (
-                <div className="mt-7">
-                  <p className="text-[13px] font-semibold text-white/60">Als Nächstes</p>
-                  <div className="mt-2 divide-y divide-white/10 overflow-hidden rounded-2xl bg-white/10">
-                    {upNext.map(({ item, globalIndex }) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => item.conversionStatus === 'ready' && playFromPlaylist(globalIndex)}
-                        className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/10"
-                      >
-                        <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white/10">
-                          {item.coverImageUrl ? <img src={item.coverImageUrl} alt="" className="h-full w-full object-cover" /> : null}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15px] font-medium">{item.title}</span>
-                          <span className="block truncate text-[13px] text-white/60">{item.parentStoryTitle || item.parentDokuTitle || 'Talea Audio'}</span>
-                        </span>
-                        {item.conversionStatus !== 'ready' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-white/60" /> : null}
-                      </button>
-                    ))}
+                <div className="mt-4">
+                  <div className="rec-scrub" style={{ '--at': progress } as React.CSSProperties}>
+                    <i aria-hidden />
+                    <input
+                      type="range"
+                      min={0}
+                      max={duration || 0}
+                      step={1}
+                      value={currentTime}
+                      onChange={(event) => seek(parseFloat(event.target.value))}
+                      disabled={!isReady}
+                      aria-label="Wiedergabeposition"
+                      aria-valuetext={`${formatPlaybackTime(currentTime)} von ${formatPlaybackTime(duration || 0)}`}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[13px] font-semibold tabular-nums opacity-85">
+                    <span>{formatPlaybackTime(currentTime)}</span>
+                    <span>-{formatPlaybackTime(Math.max(0, (duration || 0) - currentTime))}</span>
                   </div>
                 </div>
-              ) : null}
 
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  close();
-                }}
-                className="mx-auto mt-7 inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-[14px] font-semibold text-white/85 transition-colors hover:bg-white/20"
-              >
-                <Square className="h-3.5 w-3.5" fill="currentColor" />
-                Wiedergabe beenden
-              </button>
+                <div className="mt-3 flex items-center justify-between">
+                  <button type="button" onClick={playPrevious} disabled={!hasPrev} className={cn('rec-key h-12 w-12', !showNavigation && 'invisible')} aria-label="Vorheriger Titel">
+                    <SkipBack className="h-6 w-6" fill="currentColor" />
+                  </button>
+                  <button type="button" onClick={() => seek(Math.max(0, (currentTime || 0) - 15))} className="rec-key h-14 w-14" aria-label="15 Sekunden zurück">
+                    <SkipGlyph direction="back" />
+                  </button>
+                  <button type="button" onClick={onPlayKey} disabled={waitingForConversion && !track} className="rec-key rec-key--play h-[4.6rem] w-[4.6rem]" aria-label={isPlaying ? 'Pause' : 'Abspielen'}>
+                    {waitingForConversion && !track ? (
+                      <Loader2 className="h-7 w-7 animate-spin" />
+                    ) : isPlaying ? (
+                      <Pause className="h-8 w-8" fill="currentColor" />
+                    ) : (
+                      <Play className="ml-1 h-8 w-8" fill="currentColor" />
+                    )}
+                  </button>
+                  <button type="button" onClick={() => seek((currentTime || 0) + 15)} className="rec-key h-14 w-14" aria-label="15 Sekunden vor">
+                    <SkipGlyph direction="forward" />
+                  </button>
+                  <button type="button" onClick={playNext} disabled={!hasNext} className={cn('rec-key h-12 w-12', !showNavigation && 'invisible')} aria-label="Nächster Titel">
+                    <SkipForward className="h-6 w-6" fill="currentColor" />
+                  </button>
+                </div>
+
+                {upNext.length > 0 ? (
+                  <div className="mt-6">
+                    <p className="text-[14px] font-semibold opacity-85">Als Nächstes</p>
+                    <div className="mt-1.5">
+                      {upNext.map(({ item, globalIndex }) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={item.conversionStatus !== 'ready'}
+                          onClick={() => playFromPlaylist(globalIndex)}
+                          className="rec-row"
+                          data-cloth={clothFor(item.trackId || item.id)}
+                        >
+                          <span aria-hidden className="rec-sleeve">
+                            <span className="rec-disc" />
+                            <span>{item.coverImageUrl ? <img src={item.coverImageUrl} alt="" /> : null}</span>
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="line-clamp-2 text-[16px] font-semibold leading-snug">{item.title}</span>
+                            {item.parentStoryTitle || item.parentDokuTitle ? <span className="block truncate text-[14px] opacity-80">{item.parentStoryTitle || item.parentDokuTitle}</span> : null}
+                          </span>
+                          {item.conversionStatus !== 'ready' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin opacity-70" aria-label="Wird vorbereitet" /> : null}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    close();
+                  }}
+                  className="rec-key rec-key--wide mx-auto mt-6 h-12 px-5 text-[15px] font-semibold md:mx-0 md:-ml-5"
+                >
+                  <Square className="h-4 w-4" fill="currentColor" />
+                  Wiedergabe beenden
+                </button>
+              </div>
             </div>
           </motion.div>
         </motion.div>

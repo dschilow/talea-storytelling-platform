@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import type { CameraMode, CosmosDomain, DomainProgress, TopicIsland } from './CosmosTypes';
 import { computePlanetEvolution, featuresFromEvo } from './CosmosEvolution';
 import { getPlanetTheme, MOON_STAGE_COLORS } from './CosmosPlanetThemes';
+import { StageDots } from './PlanetPlate';
+import { setLabelRadius } from './labelRadius';
 import {
   getNoiseSeedOffset,
   getOrbitConfig,
@@ -102,7 +104,7 @@ export const CosmosPlanetDomain: React.FC<Props> = ({
   const dustRef = useRef<THREE.Points>(null!);
   const hitRef = useRef<THREE.Mesh>(null!);
   const haloRef = useRef<THREE.Mesh>(null!);
-  const labelAnchorRef = useRef<THREE.Group>(null!);
+  const labelRef = useRef<HTMLButtonElement>(null);
   const planetRadiusRef = useRef(0.5);
   const feedbackPulseRef = useRef(0);
   const dimRef = useRef(0);
@@ -479,14 +481,11 @@ export const CosmosPlanetDomain: React.FC<Props> = ({
       }
     }
 
-    if (labelAnchorRef.current) {
-      labelAnchorRef.current.position.y = -(Math.max(radius, features.radius * 0.8) + 0.42);
-    }
+    if (labelRef.current) setLabelRadius(labelRef.current, state, group.position, Math.max(radius, features.radius * 0.8));
   });
 
   const moonTopics = isFocused && islands.length > 0 ? islands.slice(0, MAX_MOONS) : null;
   const moonCount = moonTopics ? moonTopics.length : Math.min(MAX_MOONS, Math.max(0, progress.topicsExplored || 0));
-  const showPlanetLabel = cameraMode === 'system';
   const moonsInteractive = isFocused && cameraMode !== 'system';
 
   return (
@@ -551,62 +550,30 @@ export const CosmosPlanetDomain: React.FC<Props> = ({
         );
       })}
 
-      <group ref={labelAnchorRef}>
-        <Html
-          center
-          zIndexRange={[12, 0]}
-          style={{
-            pointerEvents: 'none',
-            userSelect: 'none',
-            opacity: showPlanetLabel ? 1 : 0,
-            transition: 'opacity 0.3s ease',
-          }}
-        >
-          <PlanetLabel
-            domain={domain}
-            stage={evolution.stage}
-            stageName={evolution.current.name}
-            compact={compactLabel}
-          />
+      {cameraMode === 'system' && (
+        <Html zIndexRange={[12, 0]} style={{ pointerEvents: 'none', userSelect: 'none' }}>
+          <button
+            ref={labelRef}
+            type="button"
+            className="atlas-label"
+            data-cosmos-label={domain.id}
+            // The canvas would take the same tap for a tap on empty sky.
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              const p = groupRef.current?.position;
+              onSelect(domain.id, p ? [p.x, p.y, p.z] : [0, 0, 0]);
+            }}
+          >
+            {compactLabel ? domain.label.split(' & ')[0] : domain.label}
+            <StageDots stage={evolution.stage} />
+            <span className="sr-only">{evolution.stage === 0 ? 'Noch unentdeckt' : `Stufe ${evolution.stage}, ${evolution.current.name}`}</span>
+          </button>
         </Html>
-      </group>
+      )}
     </group>
   );
 };
-
-const PlanetLabel: React.FC<{ domain: CosmosDomain; stage: number; stageName: string; compact: boolean }> = ({
-  domain,
-  stage,
-  stageName,
-  compact,
-}) => (
-  <div
-    className="flex flex-col items-center gap-0.5 whitespace-nowrap"
-    style={{ fontFamily: '"Nunito", sans-serif' }}
-  >
-    <span
-      className={[
-        'rounded-full border border-white/15 bg-black/45 font-extrabold tracking-wide text-white backdrop-blur-md',
-        compact ? 'px-2 py-px text-[10px]' : 'px-2.5 py-0.5 text-[11px]',
-      ].join(' ')}
-      style={{ textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}
-    >
-      <span aria-hidden className="mr-1">
-        {domain.icon}
-      </span>
-      {compact ? domain.label.split(' & ')[0] : domain.label}
-    </span>
-    <span
-      className={compact ? 'text-[9px] font-bold' : 'text-[10px] font-bold'}
-      style={{
-        color: stage === 0 ? 'rgba(226,232,240,0.6)' : domain.color,
-        textShadow: '0 1px 3px rgba(0,0,0,0.9)',
-      }}
-    >
-      {stage === 0 ? 'Unentdeckt' : compact ? `Stufe ${stage}` : `Stufe ${stage} · ${stageName}`}
-    </span>
-  </div>
-);
 
 interface MoonProps {
   index: number;
@@ -771,8 +738,7 @@ const TopicMoon: React.FC<MoonProps> = ({
       {topic && showLabels && (selected || hovered) && (
         <Html center position={[0, -size * 3.4, 0]} zIndexRange={[14, 0]} style={{ pointerEvents: 'none' }}>
           <span
-            className="whitespace-nowrap rounded-full border border-white/20 bg-black/55 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md"
-            style={{ fontFamily: '"Nunito", sans-serif', boxShadow: `0 0 12px ${color}55` }}
+            className="atlas-moon-label"
           >
             {formatTopicTitle(topic.topicTitle)}
           </span>

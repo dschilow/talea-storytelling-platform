@@ -1,6 +1,6 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Loader2 } from 'lucide-react';
 import { AreaHeader } from '@/components/book/AreaHeader';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,21 +13,15 @@ import {
   getAvatarVisualPromptSignature,
   formDataToDescription,
   CHARACTER_TYPES,
-  isHumanCharacter,
-  isAnimalCharacter,
+  startingLook,
 } from '../../types/avatarForm';
 import { useBackend } from '../../hooks/useBackend';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useOptionalChildProfiles } from '../../contexts/ChildProfilesContext';
 import { cn } from '@/lib/utils';
-import {
-  TaleaActionButton,
-  TaleaPageBackground,
-  TaleaProgressSteps,
-  taleaDisplayFont,
-  taleaPageShellClass,
-  taleaSurfaceClass,
-} from '@/components/talea/TaleaPastelPrimitives';
+import { DollStage } from '@/components/paperdoll/DollStage';
+import { Studio } from '@/components/paperdoll/Studio';
+import { TaleaActionButton, TaleaPageBackground, taleaPageShellClass, taleaSurfaceClass } from '@/components/talea/TaleaPastelPrimitives';
 
 import Step1Basics from './wizard-steps/Step1Basics';
 import Step2AgeBody from './wizard-steps/Step2AgeBody';
@@ -37,46 +31,17 @@ import Step4Details from './wizard-steps/Step4Details';
 import Step5Preview from './wizard-steps/Step5Preview';
 
 
-const headingFont = taleaDisplayFont;
-
-/**
- * Kept as a thin shim so the step components below can stay untouched: every
- * value now resolves through the shared Talea theme tokens instead of the
- * wizard's own hard-coded teal/beige palette.
- */
-type WizardPalette = {
-  border: string;
-  panel: string;
-  text: string;
-  muted: string;
-  stepIdle: string;
-};
-
-const PALETTE: WizardPalette = {
-  border: 'var(--talea-border-light)',
-  panel: 'var(--talea-surface-primary)',
-  text: 'var(--talea-text-primary)',
-  muted: 'var(--talea-text-secondary)',
-  stepIdle: 'var(--talea-surface-inset)',
-};
-
-const CreatingAnimation: React.FC<{ name: string; isDark: boolean }> = ({ name, isDark }) => {
+/** The new figure hops on its workbench while it is entered into the family. */
+const CreatingAnimation: React.FC<{ formData: AvatarFormData; pictureUrl?: string }> = ({ formData, pictureUrl }) => {
   const { t } = useTranslation();
   return (
-    <div className="relative min-h-screen">
-      <TaleaPageBackground isDark={isDark} />
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center gap-6 px-6">
-        <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}>
-          <Loader2 className="h-10 w-10 text-[var(--primary)]" />
-        </motion.div>
-        <div className="text-center">
-          <h2 className="text-2xl text-[var(--talea-text-primary)]" style={{ fontFamily: headingFont }}>
-            {t('avatar.wizard.creating', '{{name}} wird gezaubert...', { name })}
-          </h2>
-          <p className="mt-1 text-sm text-[var(--talea-text-secondary)]">
-            {t('avatar.wizard.creatingSubtitle', 'Gleich ist dein Avatar fertig!')}
-          </p>
-        </div>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-7 px-5" role="status">
+      <motion.div className="w-full max-w-sm" animate={{ y: [0, -14, 0], rotate: [0, -1.2, 0] }} transition={{ duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}>
+        <DollStage look={formData} name={formData.name} pictureUrl={pictureUrl} className="h-[26rem]" />
+      </motion.div>
+      <div className="text-center">
+        <h2 className="studio-title">{t('avatar.wizard.creating', '{{name}} kommt zur Familie …', { name: formData.name })}</h2>
+        <p className="mt-2 text-[16.5px] text-[var(--talea-text-secondary)]">{t('avatar.wizard.creatingSubtitle', 'Gleich ist dein Avatar fertig!')}</p>
       </div>
     </div>
   );
@@ -92,7 +57,6 @@ const AvatarWizardScreen: React.FC = () => {
   const activeProfile = childProfiles?.activeProfile ?? null;
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
-  const palette = PALETTE;
 
   const WIZARD_STEPS = useMemo(() => [
     { key: 'basics', label: t('avatar.wizard.steps.who', 'Wer?') },
@@ -152,13 +116,7 @@ const AvatarWizardScreen: React.FC = () => {
         newData.characterType = 'human';
         newData.customCharacterType = undefined;
       } else if (updates.characterType) {
-        if (isHumanCharacter(updates.characterType)) {
-          newData.skinTone = 'medium';
-        } else if (isAnimalCharacter(updates.characterType)) {
-          newData.skinTone = 'brown';
-        } else {
-          newData.skinTone = 'golden';
-        }
+        Object.assign(newData, startingLook(updates.characterType, prev));
       }
 
       return newData;
@@ -219,14 +177,6 @@ const AvatarWizardScreen: React.FC = () => {
     return true;
   }, [activeStep, effectiveChildMode, formData.name, requestedProfileId, targetProfile]);
 
-  const handleNext = () => {
-    if (canProceed && activeStep < WIZARD_STEPS.length - 1) setActiveStep((s) => s + 1);
-  };
-
-  const handleBack = () => {
-    if (activeStep > 0) setActiveStep((s) => s - 1);
-  };
-
   const handleGeneratePreview = async () => {
     const requestSignature = visualPromptSignature;
     try {
@@ -261,9 +211,6 @@ const AvatarWizardScreen: React.FC = () => {
         generatedPreviewSignatureRef.current = requestSignature;
       }
       setPreviewUrl(result.imageUrl);
-      import('../../utils/toastUtils').then(({ showSuccessToast }) => {
-        showSuccessToast(t('avatar.wizard.previewSuccess', 'Dein Avatar-Bild ist fertig!'));
-      });
     } catch (error) {
       console.error('Error generating preview:', error);
       import('../../utils/toastUtils').then(({ showErrorToast }) => {
@@ -384,18 +331,18 @@ const AvatarWizardScreen: React.FC = () => {
             {isResolvingProfile ? (
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-[var(--primary)]" />
             ) : (
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border text-sm font-bold" style={{ borderColor: palette.border, color: palette.muted }}>
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border text-sm font-bold" style={{ borderColor: 'var(--talea-border-light)', color: 'var(--talea-text-secondary)' }}>
                 !
               </div>
             )}
-            <h2 className="mt-4 text-xl font-semibold" style={{ color: palette.text }}>
+            <h2 className="mt-4 text-xl font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
               {isResolvingProfile
                 ? 'Kinderprofil wird geladen'
                 : isProfileIncomplete
                   ? 'Alter im Kinderprofil fehlt'
                   : 'Kinderprofil nicht gefunden'}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed" style={{ color: palette.muted }}>
+            <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--talea-text-secondary)' }}>
               {isResolvingProfile
                 ? 'Einen Moment bitte. Der Avatar wird gleich dem richtigen Profil zugeordnet.'
                 : isProfileIncomplete
@@ -418,7 +365,7 @@ const AvatarWizardScreen: React.FC = () => {
   }
 
   if (isCreating) {
-    return <CreatingAnimation name={formData.name} isDark={isDark} />;
+    return <CreatingAnimation formData={formData} pictureUrl={previewUrl} />;
   }
 
   const renderStep = () => {
@@ -466,56 +413,18 @@ const AvatarWizardScreen: React.FC = () => {
         back={{ label: t('avatar.wizard.toOverview', 'Zur Übersicht'), onClick: () => navigate(backTarget) }}
       />
 
-      <div className={cn(taleaPageShellClass, 'relative z-10 pt-7')}>
-        <div className="mb-6">
-          <TaleaProgressSteps
-            steps={WIZARD_STEPS.map((step) => ({ id: step.key, label: step.label }))}
-            activeIndex={activeStep}
-          />
-        </div>
-
-        <div>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={cn(taleaSurfaceClass, 'p-5 md:p-7')}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeStep}
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.22 }}
-              >
-                {renderStep()}
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-
-          <div className="mt-5 flex items-center justify-between gap-4">
-            <TaleaActionButton
-              variant="secondary"
-              onClick={activeStep === 0 ? () => navigate(backTarget) : handleBack}
-              icon={<ArrowLeft className="h-4 w-4" />}
-            >
-              {t('avatar.wizard.back', 'Zurück')}
-            </TaleaActionButton>
-
-            {activeStep < WIZARD_STEPS.length - 1 && (
-              <div className="flex min-w-0 items-center gap-3">
-                {!canProceed && activeStep === 0 && (
-                  <p className="min-w-0 text-right text-xs text-[var(--talea-text-secondary)]">
-                    {t('avatar.wizard.nameRequiredHint', 'Dein Avatar braucht noch einen Namen.')}
-                  </p>
-                )}
-                <TaleaActionButton onClick={handleNext} disabled={!canProceed}>
-                  {t('avatar.wizard.next', 'Weiter')}
-                </TaleaActionButton>
-              </div>
-            )}
-          </div>
-        </div>
+      <div className={cn(taleaPageShellClass, 'relative z-10 pt-6')}>
+        <Studio
+          stations={WIZARD_STEPS}
+          active={activeStep}
+          onGo={setActiveStep}
+          onLeave={() => navigate(backTarget)}
+          missing={canProceed ? undefined : { hint: t('avatar.wizard.nameRequiredHint', 'Dein Avatar braucht noch einen Namen.'), fieldId: 'avatar-name' }}
+          labels={{ back: t('avatar.wizard.back', 'Zurück'), next: t('avatar.wizard.next', 'Weiter') }}
+          stage={{ look: formData, name: formData.name.trim(), focus: activeStep === 2 ? 'head' : 'full', pictureUrl: previewUrl, painting: isGeneratingPreview }}
+        >
+          {renderStep()}
+        </Studio>
       </div>
     </div>
   );

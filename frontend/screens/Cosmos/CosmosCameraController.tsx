@@ -34,6 +34,8 @@ const SYSTEM_TARGET = new THREE.Vector3(0, 0, 0);
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 const LANDSCAPE_FOV = 46;
 const PORTRAIT_FOV = 54;
+const LANDSCAPE_TILT = 24;
+const PORTRAIT_TILT = 56;
 
 interface Flight {
   active: boolean;
@@ -115,8 +117,8 @@ export const CosmosCameraController: React.FC<Props> = ({
       // Three-quarter view from the sunlit side: day side, terminator and the
       // night lights are all visible. The HUD offset is handled by the view offset.
       const viewDir = new THREE.Vector3().addScaledVector(fromStar, -0.3).addScaledVector(side, 0.95).normalize();
-      const distance = mode === 'detail' ? (isPortrait ? 5.4 : 4.4) : isPortrait ? 10.5 : 8.2;
-      const height = mode === 'detail' ? (isPortrait ? 1.6 : 1.25) : isPortrait ? 3.2 : 2.35;
+      const distance = mode === 'detail' ? (isPortrait ? 8.4 : 6.2) : isPortrait ? 10.5 : 8.2;
+      const height = mode === 'detail' ? (isPortrait ? 2.9 : 2) : isPortrait ? 3.2 : 2.35;
 
       flight.fromPos.copy(camera.position);
       flight.toPos.copy(focus).addScaledVector(viewDir, distance).add(new THREE.Vector3(0, height, 0));
@@ -190,7 +192,7 @@ export const CosmosCameraController: React.FC<Props> = ({
   });
 
   const minDistance = mode === 'detail' ? 1.6 : mode === 'focus' ? 4.5 : Math.min(12, systemDistance * 0.4);
-  const maxDistance = mode === 'detail' ? 7 : mode === 'focus' ? 16 : Math.max(52, systemDistance * 1.35);
+  const maxDistance = mode === 'detail' ? 11 : mode === 'focus' ? 16 : Math.max(52, systemDistance * 1.35);
   const minPolarAngle = mode === 'detail' ? Math.PI * 0.12 : mode === 'focus' ? Math.PI * 0.2 : Math.PI * 0.12;
   const maxPolarAngle = mode === 'detail' ? Math.PI * 0.88 : mode === 'focus' ? Math.PI * 0.55 : Math.PI * 0.58;
   const rotateSpeed = mode === 'detail' ? 0.22 : mode === 'focus' ? 0.3 : 0.34;
@@ -250,6 +252,11 @@ function getFocusViewOffset(
  * outermost orbit fits on screen. Portrait screens look down more steeply so
  * the orbit ellipses use the tall screen better.
  */
+/** How far below the horizontal the upper edge of the overview looks, in degrees. */
+export function overviewTopEdge(width: number, height: number): number {
+  return width >= height ? LANDSCAPE_FOV / 2 - LANDSCAPE_TILT : PORTRAIT_FOV / 2 - PORTRAIT_TILT;
+}
+
 function computeSystemCameraPosition(
   width: number,
   height: number,
@@ -259,7 +266,7 @@ function computeSystemCameraPosition(
 ): THREE.Vector3 {
   const aspect = Math.max(0.3, width / Math.max(1, height));
   const portrait = aspect < 1;
-  const elevation = THREE.MathUtils.degToRad(portrait ? 56 : 24);
+  const elevation = THREE.MathUtils.degToRad(portrait ? PORTRAIT_TILT : LANDSCAPE_TILT);
   const azimuth = SYSTEM_VIEW_AZIMUTH;
   const viewAxisX = Math.sin(azimuth);
   const viewAxisZ = Math.cos(azimuth);

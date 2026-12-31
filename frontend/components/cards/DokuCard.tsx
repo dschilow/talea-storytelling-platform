@@ -158,6 +158,7 @@ export const DokuCard: React.FC<DokuCardProps> = ({ doku, onRead, onDelete, onTo
 
   return (
     <DokuLibraryItem
+      id={doku.id}
       title={doku.title}
       cover={doku.coverImageUrl}
       eyebrow={doku.topic || 'Doku'}

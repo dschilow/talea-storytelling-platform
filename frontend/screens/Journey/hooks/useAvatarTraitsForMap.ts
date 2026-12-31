@@ -20,6 +20,8 @@ export interface AvatarTraitMap {
   loading: boolean;
   /** Avatar name (for display) */
   avatarName: string | null;
+  /** Picture of the avatar: the figure that stands on the map */
+  imageUrl: string | null;
   /** Avatar ID (for map context + backend queries) */
   avatarId: string | null;
   /** Backend progression model used in Avatar profile */
@@ -29,6 +31,7 @@ export interface AvatarTraitMap {
 type BackendAvatar = {
   id?: string;
   name?: string;
+  imageUrl?: string;
   personalityTraits?: unknown;
   progression?: AvatarProgression;
 };
@@ -39,12 +42,14 @@ export function useAvatarTraitsForMap(preferredAvatarId?: string | null): Avatar
   const [traits, setTraits] = useState<TraitValue[]>([]);
   const [loading, setLoading] = useState(true);
   const [avatarName, setAvatarName] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [avatarId, setAvatarId] = useState<string | null>(preferredAvatarId ?? null);
   const [progression, setProgression] = useState<AvatarProgression | null>(null);
 
   const hydrateFromAvatar = useCallback((avatar: BackendAvatar | null | undefined) => {
     setAvatarId(avatar?.id ?? null);
     setAvatarName(avatar?.name ?? null);
+    setImageUrl(avatar?.imageUrl ?? null);
     setProgression((avatar?.progression as AvatarProgression) ?? null);
 
     const raw = avatar?.personalityTraits;
@@ -139,5 +144,5 @@ export function useAvatarTraitsForMap(preferredAvatarId?: string | null): Avatar
     return map;
   }, [traits]);
 
-  return { byId, all: traits, loading, avatarName, avatarId, progression };
+  return { byId, all: traits, loading, avatarName, imageUrl, avatarId, progression };
 }

@@ -98,7 +98,9 @@ export const ReaderHeader: React.FC<{
   hidden: boolean;
   scaleId: TextScaleId;
   onScaleChange: (id: TextScaleId) => void;
-}> = ({ title, meta, backLabel, onBack, hidden, scaleId, onScaleChange }) => {
+  /** Replaces the letter-size row, for readers with more to set. */
+  settings?: React.ReactNode;
+}> = ({ title, meta, backLabel, onBack, hidden, scaleId, onScaleChange, settings }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -121,14 +123,15 @@ export const ReaderHeader: React.FC<{
           type="button"
           className={cn('rd-icon-btn', menuOpen && 'rd-icon-btn--active')}
           onClick={() => setMenuOpen((open) => !open)}
-          aria-label="Schriftgröße ändern"
+          aria-label={settings ? 'Leseeinstellungen' : 'Schriftgröße ändern'}
           aria-haspopup="true"
           aria-expanded={menuOpen}
         >
           <span className="rd-aa" aria-hidden="true">Aa</span>
         </button>
 
-        {menuOpen && (
+        {menuOpen && settings}
+        {menuOpen && !settings && (
           <div className="rd-menu" role="radiogroup" aria-label="Schriftgröße">
             {TEXT_SCALE_STEPS.map((step, stepIndex) => (
               <button

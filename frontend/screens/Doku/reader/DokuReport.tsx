@@ -1,13 +1,10 @@
 import React, { useId, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
-  Check,
   Clock,
   Eye,
   FlaskConical,
   MapPin,
-  Package,
   RotateCcw,
   ShieldAlert,
   Target,
@@ -32,13 +29,26 @@ import {
  */
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-const REVEAL = { duration: 0.5, ease: [0.2, 0.65, 0.3, 0.9] as [number, number, number, number] };
-const inView = {
-  initial: { opacity: 0, y: 14 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.3 },
-  transition: REVEAL,
-} as const;
+
+/* Marks a child would make with a pencil. They draw themselves when the sheet shows. */
+export const PencilTick: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 28 26" className={cn('rp-pencil', className)} aria-hidden="true">
+    <path pathLength={1} d="M3.5 14.2c2.4 2 4.2 4.6 5.7 8.1C12.8 13.5 17.7 7.2 25 2.6" />
+  </svg>
+);
+
+const PencilRing: React.FC = () => (
+  <svg viewBox="0 0 48 44" className="rp-pencil rp-pencil--ring" aria-hidden="true">
+    <path pathLength={1} d="M30.5 4.8C18.4 1.7 5.6 8.3 4.2 20.3 2.9 32.4 14.7 40.6 26 39.9c11.6-.8 19.5-9.2 18-20.2C42.7 9.6 32.5 3.3 20.2 5.5" />
+  </svg>
+);
+
+const PencilCross: React.FC = () => (
+  <svg viewBox="0 0 30 30" className="rp-pencil rp-pencil--cross" aria-hidden="true">
+    <path pathLength={1} d="M4.5 5.5C11 11.4 18.2 18.4 25.6 25.7" />
+    <path pathLength={1} d="M25 4.2C17.7 10.8 10.6 18.3 4.8 26" />
+  </svg>
+);
 
 export function splitParagraphs(text: string): string[] {
   return String(text || '')
@@ -77,7 +87,7 @@ export const GuessCard: React.FC<{ guess: DokuGuess; picked: number | null; onPi
 }) => {
   const questionId = useId();
   return (
-    <motion.section className="rp-guess" aria-labelledby={questionId} {...inView}>
+    <section className="rp-guess" aria-labelledby={questionId}>
       <span className="rp-sticker" aria-hidden="true">Rate mal!</span>
       <p id={questionId} className="rp-guess-question">{stripGuessLabel(guess.question)}</p>
       <div role="radiogroup" aria-labelledby={questionId} className="rp-guess-options">
@@ -90,15 +100,15 @@ export const GuessCard: React.FC<{ guess: DokuGuess; picked: number | null; onPi
             onClick={() => onPick(index)}
             className={cn('rp-guess-opt', picked === index && 'rp-guess-opt--picked')}
           >
-            <span className="rp-letter" aria-hidden="true">{LETTERS[index]}</span>
+            <span className="rp-letter" aria-hidden="true">{LETTERS[index]}{picked === index ? <PencilRing /> : null}</span>
             <span>{option}</span>
           </button>
         ))}
       </div>
       <p className="rp-guess-note" aria-live="polite">
-        {picked === null ? 'Wähl deinen Tipp. Ganz am Ende wird aufgelöst.' : 'Dein Tipp steht. Ganz am Ende wird aufgelöst.'}
+        {picked === null ? 'Wähl deinen Tipp. Auf dem letzten Blatt steht die Lösung.' : 'Dein Tipp steht. Auf dem letzten Blatt steht die Lösung.'}
       </p>
-    </motion.section>
+    </section>
   );
 };
 
@@ -107,11 +117,11 @@ export const GuessReveal: React.FC<{ guess: DokuGuess; picked: number | null }> 
   const pickedText = picked === null ? undefined : guess.options[picked];
   const right = picked === guess.answerIndex;
   return (
-    <motion.section className="rp-reveal" aria-labelledby={questionId} {...inView}>
+    <section className="rp-reveal" aria-labelledby={questionId}>
       <p className="rp-kicker">Die Auflösung</p>
       <p id={questionId} className="rp-reveal-question">{stripGuessLabel(guess.question)}</p>
       <p className="rp-reveal-answer">
-        <span className="rp-letter rp-letter--solid" aria-hidden="true">{LETTERS[guess.answerIndex]}</span>
+        <span className="rp-letter" aria-hidden="true">{LETTERS[guess.answerIndex]}<PencilRing /></span>
         {guess.options[guess.answerIndex]}
       </p>
       {guess.reveal && <p className="rp-reveal-text">{guess.reveal}</p>}
@@ -120,71 +130,60 @@ export const GuessReveal: React.FC<{ guess: DokuGuess; picked: number | null }> 
           {right ? 'Du hast richtig getippt!' : `Dein Tipp war „${pickedText}“.`}
         </p>
       )}
-    </motion.section>
+    </section>
   );
 };
 
 export const RecapChecklist: React.FC<{ points: string[] }> = ({ points }) => {
-  const reduceMotion = useReducedMotion();
   const titleId = useId();
   return (
-    <motion.section className="rp-recap" aria-labelledby={titleId} {...inView}>
-      <span className="rp-stamp" aria-hidden="true">Gecheckt</span>
+    <section className="rp-recap" aria-labelledby={titleId}>
       <h3 id={titleId} className="rp-recap-title">Das hab ich heute gecheckt</h3>
       <ul className="rp-recap-list">
         {points.map((point, index) => (
-          <motion.li
-            key={`${index}-${point}`}
-            initial={reduceMotion ? false : { opacity: 0, x: -10 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.8 }}
-            transition={{ duration: 0.4, delay: 0.15 + index * 0.12 }}
-          >
-            <span className="rp-box" aria-hidden="true">
-              <Check className="h-4 w-4" strokeWidth={3} />
-            </span>
+          <li key={`${index}-${point}`} style={{ '--at': index } as React.CSSProperties}>
+            <span className="rp-box" aria-hidden="true"><PencilTick /></span>
             <span>{point}</span>
-          </motion.li>
+          </li>
         ))}
       </ul>
-    </motion.section>
+    </section>
   );
 };
 
 export const TaviLine: React.FC<{ text: string; label?: string }> = ({ text, label = 'Tavi zum Schluss' }) => (
-  <motion.figure className="rp-tavi" {...inView}>
+  <figure className="rp-tavi">
     <span className="rp-tavi-mark" aria-hidden="true">T</span>
     <div className="rp-tavi-body">
       <figcaption className="rp-tavi-name">{label}</figcaption>
       <blockquote className="rp-tavi-bubble">{text}</blockquote>
     </div>
-  </motion.figure>
+  </figure>
 );
 
 export const WowList: React.FC<{ facts: DokuKeyFact[] }> = ({ facts }) => (
   <ul className="rp-wow-list">
     {facts.map((fact, index) => (
-      <motion.li
-        key={`${index}-${fact.fact}`}
-        className="rp-wow"
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.5 }}
-        transition={{ ...REVEAL, delay: index * 0.06 }}
-      >
+      <li key={`${index}-${fact.fact}`} className="rp-wow" data-tone={index % 4}>
         <span className="rp-wow-label">{fact.title || 'Gut zu wissen'}</span>
         <p className="rp-wow-fact">{fact.fact}</p>
         {fact.comparison && <p className="rp-wow-compare">{fact.comparison}</p>}
         {fact.whyItMatters && <p className="rp-wow-note">Warum das zählt: {fact.whyItMatters}</p>}
-      </motion.li>
+      </li>
     ))}
   </ul>
 );
 
 export const ExperimentCard: React.FC<{ item: DokuActivityItem }> = ({ item }) => {
   const titleId = useId();
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const tick = (key: string) => setTicked((before) => {
+    const after = new Set(before);
+    if (!after.delete(key)) after.add(key);
+    return after;
+  });
   return (
-    <motion.article className="rp-lab" aria-labelledby={titleId} {...inView}>
+    <article className="rp-lab" aria-labelledby={titleId}>
       <header className="rp-lab-head">
         <span className="rp-lab-icon" aria-hidden="true">
           <FlaskConical className="h-5 w-5" />
@@ -202,11 +201,13 @@ export const ExperimentCard: React.FC<{ item: DokuActivityItem }> = ({ item }) =
       </header>
       {item.description && <p className="rp-lab-desc">{item.description}</p>}
       {item.materials && item.materials.length > 0 && (
-        <ul className="rp-materials" aria-label="Das brauchst du">
+        <ul className="rp-materials" aria-label="Das brauchst du: antippen zum Abhaken">
           {item.materials.map((material, index) => (
-            <li key={`${index}-${material}`} className="rp-chip">
-              <Package className="h-3.5 w-3.5" aria-hidden="true" />
-              {material}
+            <li key={`${index}-${material}`}>
+              <button type="button" className="rp-todo" aria-pressed={ticked.has(`m${index}`)} onClick={() => tick(`m${index}`)}>
+                <span className="rp-box" aria-hidden="true">{ticked.has(`m${index}`) ? <PencilTick /> : null}</span>
+                {material}
+              </button>
             </li>
           ))}
         </ul>
@@ -214,7 +215,12 @@ export const ExperimentCard: React.FC<{ item: DokuActivityItem }> = ({ item }) =
       {item.steps && item.steps.length > 0 && (
         <ol className="rp-steps">
           {item.steps.map((step, index) => (
-            <li key={`${index}-${step}`}>{step}</li>
+            <li key={`${index}-${step}`}>
+              <button type="button" className="rp-step" aria-pressed={ticked.has(`s${index}`)} onClick={() => tick(`s${index}`)}>
+                <span className="rp-step-no" aria-hidden="true">{index + 1}{ticked.has(`s${index}`) ? <PencilTick /> : null}</span>
+                <span>{step}</span>
+              </button>
+            </li>
           ))}
         </ol>
       )}
@@ -232,7 +238,7 @@ export const ExperimentCard: React.FC<{ item: DokuActivityItem }> = ({ item }) =
           <p>{item.safetyNote}</p>
         </div>
       )}
-    </motion.article>
+    </article>
   );
 };
 
@@ -305,7 +311,7 @@ export const CheckQuiz: React.FC<{ section: DokuSection } & QuizContext> = ({ se
     percentage >= 80 ? 'Stark gecheckt!' : percentage >= 50 ? 'Gut dabei, fast alles sitzt.' : 'Kein Problem, beim nächsten Mal sitzt es.';
 
   return (
-    <motion.section className="rp-check" aria-labelledby={labelId} {...inView}>
+    <section className="rp-check" aria-labelledby={labelId}>
       <div className="rp-check-head">
         <p id={labelId} className="rp-check-label">
           <Target className="h-4 w-4" aria-hidden="true" />
@@ -328,9 +334,9 @@ export const CheckQuiz: React.FC<{ section: DokuSection } & QuizContext> = ({ se
 
       {finished ? (
         <div className="rp-result" aria-live="polite">
-          <p className="rp-result-score">{percentage}%</p>
+          <p className="rp-result-score">{correctAnswers}<small> von {total}</small></p>
           <p className="rp-result-text">
-            {correctAnswers} von {total} richtig. {verdict}
+            {verdict}
           </p>
           <button type="button" onClick={restart} className="rp-btn rp-btn--ghost">
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -360,7 +366,10 @@ export const CheckQuiz: React.FC<{ section: DokuSection } & QuizContext> = ({ se
                     checked && !isRight && !isWrong && 'rp-opt--dim',
                   )}
                 >
-                  <span className="rp-letter" aria-hidden="true">{LETTERS[optionIndex]}</span>
+                  <span className="rp-letter" aria-hidden="true">
+                    {LETTERS[optionIndex]}
+                    {isRight ? <PencilRing /> : isWrong ? <PencilCross /> : null}
+                  </span>
                   <span>{option}</span>
                 </button>
               );
@@ -388,7 +397,7 @@ export const CheckQuiz: React.FC<{ section: DokuSection } & QuizContext> = ({ se
           </div>
         </>
       )}
-    </motion.section>
+    </section>
   );
 };
 
@@ -411,88 +420,61 @@ export const ReportChapter: React.FC<{
   total: number;
   quiz: QuizContext;
   onOpenImage: (src: string, alt: string) => void;
-  registerElement: (index: number, element: HTMLElement | null) => void;
-}> = ({ section, index, total, quiz, onOpenImage, registerElement }) => {
+}> = ({ section, index, total, quiz, onOpenImage }) => {
+  const titleId = useId();
   const paragraphs = useMemo(() => splitParagraphs(section.content), [section.content]);
   const [imageFailed, setImageFailed] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const isWissen = section.kind === 'wissen';
-  const isStation = !isWissen && (section.kind === 'station' || Boolean(section.place));
-  const kicker = isWissen ? 'Check-Wissen' : isStation ? `Station ${index + 1}` : `Kapitel ${index + 1} von ${total}`;
   const facts = readableFacts(section.keyFacts);
   const experiments = section.interactive?.activities?.enabled ? section.interactive.activities.items ?? [] : [];
   const imageAlt = `${section.title} – Bild`;
 
   return (
-    <section
-      id={`section-${index}`}
-      ref={(element) => registerElement(index, element)}
-      className={cn('rp-chapter', isWissen && 'rp-chapter--wissen')}
-      aria-labelledby={`section-${index}-title`}
-    >
-      <motion.header className="rp-chapter-head" {...inView}>
-        <div className="rp-kicker-row">
-          <span className="rp-pill">{kicker}</span>
+    <article className="rp-chapter" aria-labelledby={titleId}>
+      <header className="rp-chapter-head">
+        <p className="rp-kicker-row">
+          <span className="rp-hand">{chapterKicker(section, index, total)}</span>
           {section.place && (
             <span className="rp-place">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              <MapPin className="h-4 w-4" aria-hidden="true" />
               {section.place}
             </span>
           )}
-        </div>
-        <h2 id={`section-${index}-title`} className="rp-chapter-title">
-          {section.title}
-        </h2>
-        {section.expert && <ExpertBadge expert={section.expert} />}
-      </motion.header>
-
-      {section.miniQuestion && (
-        <p className="rp-miniq">
-          <span className="rp-miniq-mark" aria-hidden="true">?</span>
-          <span>
-            <span className="rp-visually-hidden">Frage dieses Kapitels: </span>
-            {section.miniQuestion}
-          </span>
         </p>
-      )}
+        <h2 id={titleId} className="rp-chapter-title">{section.title}</h2>
+      </header>
 
-      {section.imageUrl && !imageFailed && (
-        <motion.figure className="rp-figure" {...inView}>
-          <button
-            type="button"
-            className="rp-figure-btn"
-            onClick={() => onOpenImage(section.imageUrl!, imageAlt)}
-            aria-label={`${imageAlt} – vergrößern`}
-          >
-            <img
-              src={section.imageUrl}
-              alt=""
-              className={cn('rp-figure-img', imageLoaded && 'rp-figure-img--loaded')}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              onLoad={() => setImageLoaded(true)}
-              onError={() => setImageFailed(true)}
-            />
-          </button>
-        </motion.figure>
-      )}
-
-      <div className="rp-prose">
-        {paragraphs.map((paragraph, paragraphIndex) => (
-          <p
-            key={paragraphIndex}
-            className="rp-paragraph"
-          >
-            {paragraph}
+      <div className="rp-body">
+        {section.imageUrl && !imageFailed && (
+          <figure className="rp-figure" data-lean={index % 2 ? 'left' : 'right'}>
+            <button type="button" className="rp-print" onClick={() => onOpenImage(section.imageUrl!, imageAlt)} aria-label={`${imageAlt} – vergrößern`}>
+              <span className="rp-tape rp-tape--a" aria-hidden="true" />
+              <span className="rp-tape rp-tape--b" aria-hidden="true" />
+              <img src={section.imageUrl} alt="" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} onError={() => setImageFailed(true)} />
+            </button>
+          </figure>
+        )}
+        {section.expert && <ExpertBadge expert={section.expert} />}
+        {section.miniQuestion && (
+          <p className="rp-miniq">
+            <span className="rp-visually-hidden">Frage dieses Kapitels: </span>
+            <mark>{section.miniQuestion}</mark>
           </p>
-        ))}
+        )}
+        <div className="rp-prose">
+          {paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
+        </div>
       </div>
 
       {facts.length > 0 && <WowList facts={facts} />}
-      {experiments.map((item, itemIndex) => (
-        <ExperimentCard key={`${itemIndex}-${item.title}`} item={item} />
-      ))}
+      {experiments.map((item, itemIndex) => <ExperimentCard key={`${itemIndex}-${item.title}`} item={item} />)}
       <CheckQuiz section={section} {...quiz} />
-    </section>
+    </article>
   );
 };
+
+/** "Station 2", "Check-Wissen" or, in older dokus, "Kapitel 2 von 5". */
+export function chapterKicker(section: DokuSection, index: number, total: number): string {
+  if (section.kind === 'wissen') return 'Check-Wissen';
+  if (section.kind === 'station' || section.place) return `Station ${index + 1}`;
+  return `Kapitel ${index + 1} von ${total}`;
+}

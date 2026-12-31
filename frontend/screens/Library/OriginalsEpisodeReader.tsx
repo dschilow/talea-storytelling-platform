@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ChevronDown, Clock, Headphones, Pause } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, Headphones, Pause } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useBackend } from "@/hooks/useBackend";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -12,7 +12,9 @@ import { ReaderChapter } from "../Story/reader/ReaderChapter";
 import { ImageLightbox } from "../Story/reader/ImageLightbox";
 import { clothFor } from "@/components/book/bookCloth";
 import { ReaderHeader, ReaderProgress, ReaderSectionNav, useReaderScroll } from "../Story/reader/ReaderChrome";
-import { clearChapterPosition, readSavedChapter, saveChapterPosition, useTextScale } from "../Story/reader/useReaderStorage";
+import { clearChapterPosition, readPlace, readSavedChapter, saveChapterPosition, savePlace, useReadingMode, useTextScale, type ReadingMode } from "../Story/reader/useReaderStorage";
+import { BookReader, ReadingSettings } from "../Story/reader/BookReader";
+import { chapterToSection } from "../Story/reader/readerSections";
 import { CollectibleCard } from "./components/CollectibleCard";
 import { EpisodeContinuation } from "./components/EpisodeContinuation";
 import { originalsAudioTrack } from "./originalsAudioTrack";
@@ -66,7 +68,6 @@ const OriginalsEpisodeReader: React.FC = () => {
 const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; profileId?: string }> = ({ episode, isDark, profileId }) => {
   const navigate = useNavigate();
   const backend = useBackend();
-  const { scrollerRef, heroRef, registerItem, scrollToItem, activeIndex, reading, headerHidden, progressScale, progressOpacity } = useReaderScroll();
   const { scaleId, scale, setScaleId } = useTextScale();
   const storageKey = `originals:${episode.id}`;
   const [savedChapter] = useState(() => readSavedChapter(storageKey, episode.chapters.length) ?? (episode.progress.chapterIndex > 0 && !episode.progress.finished ? episode.progress.chapterIndex : null));
@@ -77,6 +78,8 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
   const finaleRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const { originalsCompletion } = useAudioPlayer();
+  const [mode, setMode] = useReadingMode();
+  const [resume] = useState(() => readPlace(storageKey, savedChapter, episode.chapters.length));
 
   useEffect(() => {
     const source = originalsCompletion?.track.originals;
@@ -98,14 +101,16 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
     [episode],
   );
 
+  const sections = useMemo(() => chapters.map((chapter, index) => chapterToSection(chapter, index, { language: "de" })), [chapters]);
+
   // Bookmark: this device right away, the server once per chapter (another device continues there).
-  useEffect(() => {
-    if (!reading || completion.done) return;
-    saveChapterPosition(storageKey, activeIndex);
-    if (activeIndex === lastSaved.current) return;
-    lastSaved.current = activeIndex;
-    void backend.story.saveLibraryProgress({ episodeId: episode.id, profileId, chapterIndex: activeIndex, finished: false }).catch(() => undefined);
-  }, [reading, activeIndex, completion.done, storageKey, backend, episode.id, profileId]);
+  const bookmark = useCallback((chapterIndex: number) => {
+    if (completion.done) return;
+    saveChapterPosition(storageKey, chapterIndex);
+    if (chapterIndex === lastSaved.current) return;
+    lastSaved.current = chapterIndex;
+    void backend.story.saveLibraryProgress({ episodeId: episode.id, profileId, chapterIndex, finished: false }).catch(() => undefined);
+  }, [completion.done, storageKey, backend, episode.id, profileId]);
 
   const complete = useCallback(async () => {
     if (completion.pending) return;
@@ -123,6 +128,160 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
   const back = () => navigate(seriesPath(episode.seriesSlug));
   const eyebrow = [episode.seriesTitle, episodeLabel(episode), `ca. ${episode.readingMinutes} Min.`];
 
+  const longestWord = Math.max(7, ...episode.title.split(/[\s\-–]+/).map((word) => word.length));
+  const titleBlock = (
+    <>
+      <p className="rd-eyebrow">
+        {eyebrow.map((part, index) => (
+          <React.Fragment key={part}>
+            {index > 0 ? <span className="rd-eyebrow-sep" aria-hidden="true">·</span> : null}
+            <span className={index === 0 ? "rd-eyebrow-genre" : undefined}>
+              {index === eyebrow.length - 1 ? <Clock className="rd-eyebrow-icon" aria-hidden="true" /> : null}
+              {part}
+            </span>
+          </React.Fragment>
+        ))}
+      </p>
+      <h1 className="rd-hero-title" style={{ "--word": longestWord } as React.CSSProperties}>{episode.title}</h1>
+      {episode.summary ? <p className="rd-hero-summary">{episode.summary}</p> : null}
+    </>
+  );
+  const finale = (
+    <div className="rd-finale-inner og-finale">
+      <span className="rd-ornament" aria-hidden="true">
+        <span className="rd-ornament-line" />
+        <span className="rd-ornament-diamond" />
+        <span className="rd-ornament-line" />
+      </span>
+      <h2 className="rd-finale-title">Ende der Folge</h2>
+      <CollectibleCard collectible={episode.collectible} size="md" />
+      <p className="rd-finale-text">
+        {completion.done ? "Diese Karte liegt jetzt in deiner Sammlung." : "Lies bis zum Ende, dann wandert diese Karte in deine Sammlung."}
+      </p>
+      {episode.teaser ? <p className="og-finale-teaser">{episode.teaser}</p> : null}
+      <EpisodeContinuation episode={episode} profileId={profileId ?? episode.profileId} />
+      <div className="og-finale-actions">
+        {!episode.nextEpisode?.available && episode.nextEpisode?.publishAt && Date.parse(episode.nextEpisode.publishAt) > Date.now() ? (
+          <p className="rd-finale-text">Die nächste Folge erscheint {formatRelease(episode.nextEpisode.publishAt)}.</p>
+        ) : null}
+        <button type="button" className="rd-secondary-btn" onClick={back}>
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Zur Reihe
+        </button>
+      </div>
+    </div>
+  );
+  const finaleRow = completion.error && !completion.done ? (
+    <div className="rd-complete">
+      <button type="button" onClick={() => void complete()} disabled={completion.pending} className="rd-complete-btn">Speichern erneut versuchen</button>
+      <p role="alert" className="rd-complete-error">{completion.error}</p>
+    </div>
+  ) : null;
+  const overlays = (
+    <>
+      <ImageLightbox src={lightbox?.src ?? null} alt={lightbox?.alt ?? ""} onClose={() => setLightbox(null)} />
+      <RewardDialog collectible={reward} onClose={() => {
+        setReward(null);
+        finaleRef.current?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+      }} />
+    </>
+  );
+
+  if (mode === "pages") {
+    return (
+      <>
+        <BookReader
+          title={episode.title}
+          meta={`${episode.seriesTitle} · ${episodeLabel(episode)}`}
+          cloth={clothFor(episode.seriesSlug)}
+          isDark={isDark}
+          className="og-reader"
+          sections={sections}
+          language="de"
+          unit="Kapitel"
+          figureAspect={1.5}
+          coverUrl={episode.coverImageUrl || null}
+          scaleId={scaleId}
+          scale={scale}
+          onScaleChange={setScaleId}
+          onModeChange={setMode}
+          backLabel={`Zurück zu ${episode.seriesTitle}`}
+          onBack={back}
+          resume={resume}
+          opening={(start, resumeLabel) => (
+            <div className="pb-title">
+              {titleBlock}
+              <div className="og-hero-actions">
+                <button type="button" className="rd-primary-btn" onClick={start}>
+                  {resumeLabel ? `Weiterlesen · ${resumeLabel}` : "Folge lesen"}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                {episode.audio ? <AudioDramaButton episode={episode} profileId={profileId} fromChapter={savedChapter} /> : null}
+              </div>
+            </div>
+          )}
+          onPlace={(section, anchor) => {
+            if (completion.done) return;
+            bookmark(section);
+            savePlace(storageKey, anchor);
+          }}
+          onEnd={() => { if (!completion.done) void complete(); }}
+          onOpenImage={(src, alt) => setLightbox({ src, alt })}
+          ending={<div className="pb-ending">{finale}{finaleRow}</div>}
+        />
+        {overlays}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <EpisodeScroll
+        episode={episode}
+        chapters={chapters}
+        isDark={isDark}
+        profileId={profileId}
+        savedChapter={savedChapter}
+        completion={completion}
+        onComplete={complete}
+        onBookmark={bookmark}
+        onBack={back}
+        onOpenImage={(src, alt) => setLightbox({ src, alt })}
+        onModeChange={setMode}
+        text={{ scaleId, scale, setScaleId }}
+        titleBlock={titleBlock}
+        finale={finale}
+        finaleRef={finaleRef}
+      />
+      {overlays}
+    </>
+  );
+};
+
+/** The episode as one long column, for families who chose scrolling. */
+const EpisodeScroll: React.FC<{
+  episode: LibraryEpisodeResponse;
+  chapters: Chapter[];
+  isDark: boolean;
+  profileId?: string;
+  savedChapter: number | null;
+  completion: { done: boolean; pending: boolean; error: string | null };
+  onComplete: () => void;
+  onBookmark: (chapterIndex: number) => void;
+  onBack: () => void;
+  onOpenImage: (src: string, alt: string) => void;
+  onModeChange: (mode: ReadingMode) => void;
+  text: ReturnType<typeof useTextScale>;
+  titleBlock: React.ReactNode;
+  finale: React.ReactNode;
+  finaleRef: React.RefObject<HTMLElement | null>;
+}> = ({ episode, chapters, isDark, profileId, savedChapter, completion, onComplete, onBookmark, onBack, onOpenImage, onModeChange, text, titleBlock, finale, finaleRef }) => {
+  const { scrollerRef, heroRef, registerItem, scrollToItem, activeIndex, reading, headerHidden, progressScale, progressOpacity } = useReaderScroll();
+  const { scaleId, scale, setScaleId } = text;
+
+  useEffect(() => {
+    if (reading) onBookmark(activeIndex);
+  }, [reading, activeIndex, onBookmark]);
+
   return (
     <div className="rd-root rd-scope og-reader" data-cloth={clothFor(episode.seriesSlug)} data-theme={isDark ? "dark" : "light"} style={{ "--rd-scale": scale } as React.CSSProperties}>
       <ReaderProgress scale={progressScale} opacity={progressOpacity} />
@@ -130,10 +289,11 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
         title={episode.title}
         meta={reading ? `Kapitel ${activeIndex + 1} von ${chapters.length}` : `${episode.seriesTitle} · ${episodeLabel(episode)}`}
         backLabel={`Zurück zu ${episode.seriesTitle}`}
-        onBack={back}
+        onBack={onBack}
         hidden={headerHidden}
         scaleId={scaleId}
         onScaleChange={setScaleId}
+        settings={<ReadingSettings scaleId={scaleId} onScaleChange={setScaleId} mode="scroll" onModeChange={onModeChange} />}
       />
       {reading ? (
         <ReaderSectionNav
@@ -149,19 +309,7 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
           <motion.div className="rd-hero-inner" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
             {episode.coverImageUrl ? <div className="rd-hero-plate"><img src={episode.coverImageUrl} alt={`Titelbild: ${episode.title}`} className="rd-hero-cover" /></div> : null}
             <div className="rd-hero-copy">
-            <p className="rd-eyebrow">
-              {eyebrow.map((part, index) => (
-                <React.Fragment key={part}>
-                  {index > 0 ? <span className="rd-eyebrow-sep" aria-hidden="true">·</span> : null}
-                  <span className={index === 0 ? "rd-eyebrow-genre" : undefined}>
-                    {index === eyebrow.length - 1 ? <Clock className="rd-eyebrow-icon" aria-hidden="true" /> : null}
-                    {part}
-                  </span>
-                </React.Fragment>
-              ))}
-            </p>
-            <h1 className="rd-hero-title">{episode.title}</h1>
-            {episode.summary ? <p className="rd-hero-summary">{episode.summary}</p> : null}
+            {titleBlock}
             <div className="og-hero-actions">
               <motion.button type="button" whileTap={{ scale: 0.97 }} className="rd-primary-btn" onClick={() => scrollToItem(savedChapter ?? 0)}>
                 {savedChapter !== null ? `Weiterlesen · Kapitel ${savedChapter + 1}` : "Folge lesen"}
@@ -180,47 +328,21 @@ const EpisodeView: React.FC<{ episode: LibraryEpisodeResponse; isDark: boolean; 
               chapter={chapter}
               index={index}
               language="de"
-              onComplete={index === chapters.length - 1 ? complete : undefined}
+              onComplete={index === chapters.length - 1 ? onComplete : undefined}
               isCompleted={completion.done}
               isCompleting={completion.pending}
               completionError={completion.error}
-              onOpenImage={(src, alt) => setLightbox({ src, alt })}
+              onOpenImage={onOpenImage}
               registerElement={registerItem}
             />
           ))}
         </article>
 
         <section ref={finaleRef} className="rd-finale">
-          <div className="rd-finale-inner og-finale">
-            <span className="rd-ornament" aria-hidden="true">
-              <span className="rd-ornament-line" />
-              <span className="rd-ornament-diamond" />
-              <span className="rd-ornament-line" />
-            </span>
-            <h2 className="rd-finale-title">Ende der Folge</h2>
-            <CollectibleCard collectible={episode.collectible} size="md" />
-            <p className="rd-finale-text">
-              {completion.done ? "Diese Karte liegt jetzt in deiner Sammlung." : "Lies bis zum Ende, dann wandert diese Karte in deine Sammlung."}
-            </p>
-            {episode.teaser ? <p className="og-finale-teaser">{episode.teaser}</p> : null}
-            <EpisodeContinuation episode={episode} profileId={profileId ?? episode.profileId} />
-            <div className="og-finale-actions">
-              {!episode.nextEpisode?.available && episode.nextEpisode?.publishAt && Date.parse(episode.nextEpisode.publishAt) > Date.now() ? (
-                <p className="rd-finale-text">Die nächste Folge erscheint {formatRelease(episode.nextEpisode.publishAt)}.</p>
-              ) : null}
-              <button type="button" className="rd-secondary-btn" onClick={back}>
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Zur Reihe
-              </button>
-            </div>
-          </div>
+          {finale}
         </section>
       </div>
 
-      <ImageLightbox src={lightbox?.src ?? null} alt={lightbox?.alt ?? ""} onClose={() => setLightbox(null)} />
-      <RewardDialog collectible={reward} onClose={() => {
-        setReward(null);
-        finaleRef.current?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
-      }} />
     </div>
   );
 };

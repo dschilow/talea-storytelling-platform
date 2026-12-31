@@ -50,6 +50,8 @@ interface AreaHeaderProps {
   area?: Exclude<AppArea, 'home'>;
   /** For pages outside the areas (mail, settings): their own picture on the house cloth. */
   icon?: NavIconName;
+  /** Or a scenery of their own. */
+  world?: WorldName;
   cloth?: BookCloth;
   title: string;
   /** Way back, above the title. */
@@ -80,9 +82,9 @@ export const ClothBackdrop: React.FC<{ children?: React.ReactNode }> = ({ childr
  * through the same window as the start page, with the area's paper scenery
  * standing on its lower edge.
  */
-export const AreaHeader: React.FC<AreaHeaderProps> = ({ area, icon = area ?? 'home', cloth = area ? AREA_CLOTH[area] : AREA_CLOTH.home, title, back, meta, actions, figures, tabs, className }) => {
+export const AreaHeader: React.FC<AreaHeaderProps> = ({ area, icon = area ?? 'home', cloth = area ? AREA_CLOTH[area] : AREA_CLOTH.home, title, back, meta, actions, figures, tabs, world, className }) => {
   useClothBand();
-  const vista = area ? AREA_VISTA[area] : null;
+  const vista: { world: WorldName; palette?: WorldPalette } | null = area ? AREA_VISTA[area] : world ? { world } : null;
   return (
     <header className={cn('ah', vista && 'ah--vista', vista && back && !actions && !tabs && 'ah--sub', tabs ? 'ah--tabs' : null, className)} data-cloth={cloth} data-vista-field>
       <ClothBackdrop>

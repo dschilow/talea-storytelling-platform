@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, ImageOff, RefreshCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, ImageOff, RefreshCcw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -64,11 +64,7 @@ const CharacterOriginsScreen: React.FC = () => {
       {/* Same language as the rest of the library: a calm intro card, then cover-first cards. */}
       <div className="relative overflow-hidden rounded-[1.75rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] p-5 shadow-[var(--talea-shadow-soft)] sm:p-8">
         <div className="relative max-w-2xl">
-          <p className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--primary)]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Talea Origins
-          </p>
-          <h2 className="mt-1.5 text-[1.75rem] font-bold leading-tight text-[var(--talea-text-primary)] [text-wrap:balance] sm:text-[2.1rem]" style={{ fontFamily: taleaDisplayFont }}>
+          <h2 className="text-[1.75rem] font-bold leading-tight text-[var(--talea-text-primary)] [text-wrap:balance] sm:text-[2.1rem]" style={{ fontFamily: taleaDisplayFont }}>
             Die Geschichten hinter den Figuren
           </h2>
           <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-[var(--talea-text-secondary)]">
@@ -107,7 +103,7 @@ const CharacterOriginsScreen: React.FC = () => {
           <span aria-hidden className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--talea-accent-terracotta-soft)] text-[var(--primary)]">
             <NavIcon name="figures" active className="h-8 w-8" />
           </span>
-          <h3 className="text-[17px] font-semibold text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>Noch keine Origins veröffentlicht</h3>
+          <h3 className="text-[17px] font-semibold text-[var(--talea-text-primary)]" style={{ fontFamily: taleaDisplayFont }}>Noch keine Figurengeschichten</h3>
           <p className="mt-1.5 max-w-sm text-[14.5px] leading-relaxed text-[var(--talea-text-secondary)]">Sobald die Redaktion eine Charaktergeschichte veröffentlicht, erscheint sie hier.</p>
         </div>
       )}

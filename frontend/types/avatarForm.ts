@@ -200,6 +200,41 @@ export function isFantasyCharacter(type: CharacterTypeId): boolean {
   return fantasyTypes.includes(type);
 }
 
+/** People-like figures have a skin tone; everyone else has fur, scales or metal in a colour. */
+export function hasSkin(type: CharacterTypeId): boolean {
+  return type === 'human' || type === 'fairy' || type === 'wizard';
+}
+
+/** Whether a hairstyle makes sense: no hair on robots, dragons, animals and soft toys. */
+export function growsHair(type: CharacterTypeId): boolean {
+  return hasSkin(type) || type === 'unicorn' || type === 'other';
+}
+
+const STARTING_COLOR: Partial<Record<CharacterTypeId, string>> = {
+  plush: 'golden', dog: 'spotted', cat: 'striped', rabbit: 'cream', fox: 'orange', bear: 'brown', unicorn: 'white', robot: 'gray', dragon: 'orange',
+};
+
+/** The colours a newly chosen kind of figure starts with; hair and skin already chosen stay where they fit. */
+export function startingLook(
+  type: CharacterTypeId,
+  previous?: Pick<AvatarFormData, 'characterType' | 'skinTone' | 'hairColor' | 'hairStyle'>
+): Pick<AvatarFormData, 'skinTone' | 'hairColor' | 'hairStyle'> {
+  const skinTone = hasSkin(type)
+    ? (previous && hasSkin(previous.characterType) ? previous.skinTone : 'medium')
+    : STARTING_COLOR[type] ?? 'golden';
+  if (!growsHair(type)) return { skinTone, hairColor: 'none', hairStyle: 'none' };
+  const keepsHair = previous && growsHair(previous.characterType);
+  return { skinTone, hairColor: keepsHair ? previous.hairColor : 'brown', hairStyle: keepsHair ? previous.hairStyle : 'short' };
+}
+
+/** What the colour of a fantasy figure is the colour of. */
+const SURFACE: Partial<Record<CharacterTypeId, string>> = { unicorn: 'fur', robot: 'metal body', dragon: 'scales', alien: 'skin', other: 'coloring' };
+
+function fantasyColor(type: CharacterTypeId, skinTone: string): string | undefined {
+  const label = FUR_COLORS_ANIMAL.find((option) => option.id === skinTone)?.labelEn;
+  return label?.replace(/ fur$/, ` ${SURFACE[type] ?? 'coloring'}`);
+}
+
 // Helper to get age description for visual profile
 export function getAgeDescription(age: number, characterType: CharacterTypeId): string {
   if (isAnimalCharacter(characterType)) {
@@ -282,7 +317,7 @@ export function formDataToDescription(data: AvatarFormData): string {
   parts.push(`${eyeColor?.labelEn || 'brown'} eyes`);
 
   // Skin/Fur
-  if (isHumanCharacter(data.characterType)) {
+  if (hasSkin(data.characterType)) {
     const skinTone = SKIN_TONES_HUMAN.find(s => s.id === data.skinTone);
     if (skinTone) {
       parts.push(skinTone.labelEn);
@@ -292,6 +327,9 @@ export function formDataToDescription(data: AvatarFormData): string {
     if (furColor) {
       parts.push(furColor.labelEn);
     }
+  } else {
+    const color = fantasyColor(data.characterType, data.skinTone);
+    if (color) parts.push(color);
   }
 
   // Special features
@@ -382,8 +420,10 @@ function buildBaseVisualProfile(data: AvatarFormData): any {
     heightDescription: isHuman ? getHeightDescription(data.height, data.age) : undefined,
     bodyBuild: isHuman ? (bodyBuild?.labelEn || 'normal') : undefined,
     skin: {
-      tone: isHuman
+      tone: hasSkin(data.characterType)
         ? (SKIN_TONES_HUMAN.find(s => s.id === data.skinTone)?.labelEn || 'medium skin')
+        : !isAnimal && data.characterType !== 'plush'
+          ? (fantasyColor(data.characterType, data.skinTone) || 'natural coloring')
         : (FUR_COLORS_ANIMAL.find(f => f.id === data.skinTone)?.labelEn || 'natural coloring'),
       undertone: null,
       distinctiveFeatures: data.specialFeatures
@@ -488,7 +528,7 @@ const MANAGED_INVARIANT_DEFINITIONS: Record<ManagedInvariantKey, ManagedInvarian
     promptDescription: 'clearly visible wings',
     mustIncludeToken: 'wings visible',
     priority: 1,
-    labelDe: 'Flgel',
+    labelDe: 'FlÃ¼gel',
   },
   tail: {
     category: 'body',
@@ -502,7 +542,7 @@ const MANAGED_INVARIANT_DEFINITIONS: Record<ManagedInvariantKey, ManagedInvarian
     promptDescription: 'clearly visible horns',
     mustIncludeToken: 'horns visible',
     priority: 1,
-    labelDe: 'H”rner',
+    labelDe: 'HÃ¶rner',
   },
   freckles: {
     category: 'facial',
@@ -538,7 +578,7 @@ const MANAGED_INVARIANT_DEFINITIONS: Record<ManagedInvariantKey, ManagedInvarian
     mustIncludeToken: 'large tooth gap in front teeth',
     forbiddenAlternative: 'complete teeth, no gap',
     priority: 1,
-    labelDe: 'Zahnlcke vorne',
+    labelDe: 'ZahnlÃ¼cke vorne',
   },
   prominent_ears: {
     category: 'facial',
@@ -560,7 +600,7 @@ const MANAGED_INVARIANT_DEFINITIONS: Record<ManagedInvariantKey, ManagedInvarian
     promptDescription: 'dimples on the cheeks when smiling',
     mustIncludeToken: 'dimples on cheeks',
     priority: 2,
-    labelDe: 'Grbchen',
+    labelDe: 'GrÃ¼bchen',
   },
 };
 
@@ -588,7 +628,7 @@ function normalizeVisualText(value: unknown): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/á/g, 'ss');
+    .replace(/ÃŸ/g, 'ss');
 }
 
 function getManagedFeatureKey(value: unknown): ManagedInvariantKey | undefined {

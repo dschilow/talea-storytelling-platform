@@ -1,0 +1,33 @@
+/* Ideas for the next doku: ruled index cards. Used in the Lernkosmos and in the
+   doku wizard. */
+.idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: 0.85rem; }
+.idea-card { position: relative; display: grid; align-content: start; gap: 0.3rem; min-height: 9rem; padding: 0.95rem 3.1rem 1rem 1.1rem; border-radius: 8px; border-top: 5px solid var(--talea-area-accent, #1f6f6f); background: var(--talea-page-solid) var(--talea-paper-grain); background-blend-mode: multiply; text-align: left; color: var(--talea-text-primary); box-shadow: 0 1px 2px rgba(42, 21, 8, 0.2), 0 14px 22px -18px rgba(42, 21, 8, 0.6); transition: translate 0.25s var(--book-ease), box-shadow 0.25s; }
+.dark .idea-card { background: var(--talea-surface-inset); background-blend-mode: normal; }
+.idea-card:hover:not(:disabled) { translate: 0 -3px; box-shadow: 0 2px 3px rgba(42, 21, 8, 0.2), 0 22px 28px -20px rgba(42, 21, 8, 0.65); }
+.idea-card:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.idea-card:disabled { opacity: 0.65; }
+.idea-kind { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 14px; font-weight: 600; color: var(--talea-text-secondary); }
+.idea-kind svg { width: 1.05rem; height: 1.05rem; }
+.idea-title { font-family: var(--talea-font-display); font-size: 1.15rem; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
+.idea-text { font-size: 15px; line-height: 1.45; color: var(--talea-text-primary); }
+.idea-why { font-size: 14px; line-height: 1.4; color: var(--talea-text-secondary); }
+.idea-go { position: absolute; right: 1rem; top: 50%; width: 1.4rem; height: 1.4rem; margin-top: -0.7rem; color: var(--primary); transition: translate 0.2s; }
+.idea-card:hover .idea-go { translate: 3px 0; }
+.idea-card[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--primary), 0 14px 22px -18px rgba(42, 21, 8, 0.6); }
+.idea-pick { border: 2px solid var(--talea-border-strong); border-radius: 50%; }
+.idea-card--blank { animation: idea-wait 1.6s ease-in-out infinite; }
+@keyframes idea-wait { 50% { opacity: 0.55; } }
+.idea-drawer { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: max(1rem, env(safe-area-inset-top, 0px)) 0 0; pointer-events: none; }
+.idea-sheet { display: flex; width: min(100%, 52rem); max-height: min(88dvh, 46rem); flex-direction: column; border-radius: 1.4rem 1.4rem 0 0; background: var(--talea-page); background-color: var(--talea-page-solid); color: var(--talea-text-primary); box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.45); pointer-events: auto; }
+.idea-sheet > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.3rem 1.3rem 0.9rem; }
+.idea-sheet > header h2 { font-family: var(--talea-font-display); font-size: 1.5rem; line-height: 1.15; }
+.idea-sheet > header p { margin-top: 0.25rem; font-size: 16px; color: var(--talea-text-secondary); }
+.idea-sheet > div { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.3rem 1.3rem calc(max(1.3rem, env(safe-area-inset-bottom, 0px)) + 0.3rem); }
+.idea-round { display: grid; width: 3rem; height: 3rem; flex: none; place-items: center; border-radius: 50%; background: var(--talea-surface-inset); }
+.idea-more { display: inline-flex; width: 100%; min-height: 3.2rem; align-items: center; justify-content: center; gap: 0.55rem; margin-top: 1rem; border-radius: 1rem; background: var(--talea-surface-inset); font-size: 16px; font-weight: 700; box-shadow: 0 4px 0 0 var(--talea-border-strong); }
+.idea-more:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--talea-border-strong); }
+.idea-more:disabled { opacity: 0.6; }
+.idea-round:focus-visible, .idea-more:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.idea-error { margin-bottom: 0.9rem; border-radius: 0.7rem; background: var(--talea-danger-soft, #f6d9d0); padding: 0.7rem 0.9rem; font-size: 15px; color: var(--talea-danger, #8a2a16); }
+@media (min-width: 640px) { .idea-drawer { align-items: center; padding: 1.5rem; } .idea-sheet { border-radius: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .idea-card, .idea-go { transition: none; } .idea-card--blank { animation: none; } }

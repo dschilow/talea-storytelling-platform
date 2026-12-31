@@ -1,21 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Compass,
-  Loader2,
-  Minus,
-  Plus,
-  Sparkles,
-} from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, Search } from 'lucide-react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { useTranslation } from 'react-i18next';
 
 import { useBackend } from '../../hooks/useBackend';
-import { useTheme } from '../../contexts/ThemeContext';
 import { useOptionalChildProfiles } from '../../contexts/ChildProfilesContext';
 import UpgradePlanModal from '../../components/subscription/UpgradePlanModal';
 import { SuggestionGrid } from '../Cosmos/SuggestionGrid';
@@ -26,18 +16,15 @@ import { ageToAgeGroup } from '@/lib/child-profile-defaults';
 import { cn } from '@/lib/utils';
 import { AreaHeader } from '@/components/book/AreaHeader';
 import { BookInTheMaking } from '@/components/book/BookInTheMaking';
-import { WizardImage } from '../../components/avatar-form/WizardImage';
-import { useWizardAssets, type WizardAssetGroup } from '../../hooks/useWizardAssets';
+import { CheckLines, CheckPad } from '@/components/notepad/CheckPad';
+import { ChoiceArt, TopicArt } from '@/components/notepad/TopicArt';
+import { Stations } from '@/components/paperdoll/Stations';
+import { PaperDoll } from '@/components/paperdoll/PaperDoll';
+import { PLAIN_LOOK } from '@/components/paperdoll/dollLook';
+import '@/components/paperdoll/studio.css';
+import { playPaper } from '@/utils/paperSound';
 import { createStoryGenerationId, shouldAttemptStoryGenerationRecovery } from '../Story/storyGenerateWithModelFallback';
-import {
-  TaleaActionButton,
-  TaleaPageBackground,
-  TaleaProgressSteps,
-  taleaBodyFont,
-  taleaDisplayFont,
-  taleaInputClass,
-  taleaPageShellClass,
-} from '@/components/talea/TaleaPastelPrimitives';
+import { taleaPageShellClass } from '@/components/talea/TaleaPastelPrimitives';
 
 type DokuApiLanguage = 'de' | 'en' | 'fr' | 'es' | 'it' | 'nl';
 type DokuPerspective = 'science' | 'history' | 'technology' | 'nature' | 'culture';
@@ -82,21 +69,19 @@ const PHASE_START_SECONDS: Array<[GenerationPhase, number]> = [['check', 45], ['
 const RECOVERY_POLL_MS = 4000;
 const RECOVERY_ATTEMPTS = 60;
 
-const wizardSteps = [
-  { id: 'topic', label: 'Thema' },
-  { id: 'audience', label: 'Alter' },
-  { id: 'voice', label: 'Stil' },
-  { id: 'content', label: 'Inhalt' },
-  { id: 'summary', label: 'Fertig' },
+const STATIONS = [
+  { key: 'topic', label: 'Thema' },
+  { key: 'depth', label: 'Für wen?' },
+  { key: 'voice', label: 'Stil' },
+  { key: 'go', label: 'Los!' },
 ];
+const LAST = STATIONS.length - 1;
 
 interface DomainDokuPreset {
   id: string;
   label: string;
-  description: string;
   perspective: DokuPerspective;
   topics: string[];
-  emoji: string;
   isExtra?: boolean;
 }
 
@@ -104,66 +89,50 @@ const CORE_DOMAIN_PRESETS: DomainDokuPreset[] = [
   {
     id: 'nature',
     label: 'Natur & Tiere',
-    description: 'Tiere, Pflanzen und ihre Lebensräume entdecken.',
     perspective: 'nature',
     topics: ['Wie sprechen Tiere miteinander?', 'Wie bauen Ameisen ihre Stadt?', 'Warum wechseln Blätter die Farbe?'],
-    emoji: '🌿',
   },
   {
     id: 'space',
     label: 'Weltraum',
-    description: 'Planeten, Sterne und Rätsel im All.',
     perspective: 'science',
     topics: ['Unser Sonnensystem', 'Wie entstehen Sterne?', 'Warum hat der Mars rote Farbe?'],
-    emoji: '🚀',
   },
   {
     id: 'history',
     label: 'Geschichte & Kulturen',
-    description: 'Wie Menschen früher lebten und was sie gebaut haben.',
     perspective: 'history',
     topics: ['Das alte Ägypten', 'Wie lebten Kinder im Mittelalter?', 'Warum wurden Burgen gebaut?'],
-    emoji: '🏛️',
   },
   {
     id: 'tech',
     label: 'Technik & Erfindungen',
-    description: 'Maschinen, Roboter und coole Erfindungen.',
     perspective: 'technology',
     topics: ['Wie Roboter lernen', 'Wie funktioniert ein Mikrochip?', 'Wie kommt Strom ins Haus?'],
-    emoji: '🤖',
   },
   {
     id: 'body',
     label: 'Mensch & Körper',
-    description: 'Dein Körper, dein Gehirn und deine Sinne.',
     perspective: 'science',
     topics: ['Warum brauchen wir Schlaf?', 'Wie arbeitet das Gehirn?', 'Wie heilt eine Wunde?'],
-    emoji: '🧠',
   },
   {
     id: 'earth',
     label: 'Erde & Klima',
-    description: 'Wetter, Vulkane und Naturkräfte.',
     perspective: 'science',
     topics: ['Wie entstehen Wolken?', 'Warum gibt es Jahreszeiten?', 'Wie entsteht ein Vulkan?'],
-    emoji: '🌍',
   },
   {
     id: 'arts',
     label: 'Kunst & Musik',
-    description: 'Musik, Farben, Kreativität und Ausdruck.',
     perspective: 'culture',
     topics: ['Wie macht Musik Stimmung?', 'Warum harmonieren Farben?', 'Wie entsteht ein Comic?'],
-    emoji: '🎨',
   },
   {
     id: 'logic',
     label: 'Logik & Rätsel',
-    description: 'Knobeln, Muster erkennen und schlau denken.',
     perspective: 'science',
     topics: ['Wie plant man mehrere Schritte voraus?', 'Wie funktionieren Wenn-Dann-Regeln?', 'Wie löst man Knobelrätsel?'],
-    emoji: '🧩',
   },
 ];
 
@@ -171,55 +140,43 @@ const EXTRA_DOMAIN_PRESETS: DomainDokuPreset[] = [
   {
     id: 'dinosaurs',
     label: 'Dinosaurier',
-    description: 'Riesige Urzeitechsen und versteinerte Knochen.',
     perspective: 'science',
     topics: ['Warum starben Dinosaurier aus?', 'Wie entstehen Fossilien?', 'Wer war der T-Rex?'],
-    emoji: '🦕',
     isExtra: true,
   },
   {
     id: 'oceans',
     label: 'Ozeane & Tiefsee',
-    description: 'Geheimnisvolle Meere und seltsame Tiefsee-Wesen.',
     perspective: 'nature',
     topics: ['Was lebt in der Tiefsee?', 'Warum ist das Meer salzig?', 'Wie entstehen Wellen?'],
-    emoji: '🌊',
     isExtra: true,
   },
   {
     id: 'myths',
     label: 'Mythen & Legenden',
-    description: 'Drachen, Götter und spannende Sagen.',
     perspective: 'history',
     topics: ['Warum gibt es Drachen-Mythen?', 'Wer waren die Götter in Griechenland?', 'Wie entstehen Legenden?'],
-    emoji: '🐉',
     isExtra: true,
   },
   {
     id: 'coding',
     label: 'Coding & Computer',
-    description: 'Wie Computer denken und Programme funktionieren.',
     perspective: 'technology',
     topics: ['Was ist ein Algorithmus?', 'Wie lernen Computer Muster?', 'Wie denkt ein Computer?'],
-    emoji: '💻',
     isExtra: true,
   },
   {
     id: 'chemistry',
     label: 'Chemie im Alltag',
-    description: 'Coole Experimente und spannende Reaktionen.',
     perspective: 'science',
     topics: ['Warum rostet Eisen?', 'Wie funktioniert Seife?', 'Warum sprudelt eine Brausetablette?'],
-    emoji: '🧪',
     isExtra: true,
   },
   {
     id: 'sports_science',
     label: 'Sport & Bewegung',
-    description: 'Warum Bewegung so toll ist und wie Muskeln arbeiten.',
     perspective: 'science',
     topics: ['Warum wärmen wir uns auf?', 'Wie trainieren Muskeln?', 'Was macht Ausdauer aus?'],
-    emoji: '⚽',
     isExtra: true,
   },
 ];
@@ -262,36 +219,36 @@ function inferPerspectiveForDomain(domainId: string): DokuPerspective {
 }
 
 const ageOptions = [
-  { value: '3-5', label: '3-5 Jahre', desc: 'Ganz einfach erklärt', emoji: '🐣' },
-  { value: '6-8', label: '6-8 Jahre', desc: 'Spielerisch und spannend', emoji: '🌱' },
-  { value: '9-12', label: '9-12 Jahre', desc: 'Mit mehr Zusammenhängen', emoji: '🚀' },
-  { value: '13+', label: '13+ Jahre', desc: 'Für Wissensprofis', emoji: '🎓' },
+  { value: '3-5', label: '3–5 Jahre', age: 3, height: 60, hair: 'braids' },
+  { value: '6-8', label: '6–8 Jahre', age: 7, height: 110, hair: 'ponytail' },
+  { value: '9-12', label: '9–12 Jahre', age: 11, height: 160, hair: 'curly' },
+  { value: '13+', label: 'ab 13 Jahren', age: 17, height: 210, hair: 'long' },
 ] as const;
 
 const depthOptions = [
-  { value: 'basic', label: 'Kurz erklärt', desc: 'Das Wichtigste auf einen Blick', emoji: '⚡' },
-  { value: 'standard', label: 'Normal', desc: 'Gut erklärt mit Beispielen', emoji: '📖' },
-  { value: 'deep', label: 'Alles genau wissen', desc: 'Für echte Entdecker', emoji: '🔬' },
+  { value: 'basic', label: 'Kurz erklärt', desc: 'Das Wichtigste' },
+  { value: 'standard', label: 'Gut erklärt', desc: 'Mit Beispielen' },
+  { value: 'deep', label: 'Ganz genau', desc: 'Für echte Forscher' },
 ] as const;
 
 const perspectiveOptions = [
-  { value: 'science', label: 'Wie ein Forscher', desc: 'Wie funktioniert das?', emoji: '🔬' },
-  { value: 'history', label: 'Wie ein Zeitreisender', desc: 'Wie war das früher?', emoji: '⏳' },
-  { value: 'technology', label: 'Wie ein Erfinder', desc: 'Wie wird es gebaut?', emoji: '⚙️' },
-  { value: 'nature', label: 'Wie ein Entdecker', desc: 'Was lebt und wächst?', emoji: '🌿' },
-  { value: 'culture', label: 'Wie ein Weltreisender', desc: 'Was bedeutet es?', emoji: '🌍' },
+  { value: 'science', label: 'Forscher', desc: 'Wie funktioniert das?' },
+  { value: 'history', label: 'Zeitreisende', desc: 'Wie war das früher?' },
+  { value: 'technology', label: 'Erfinder', desc: 'Wie wird es gebaut?' },
+  { value: 'nature', label: 'Entdecker', desc: 'Was lebt und wächst?' },
+  { value: 'culture', label: 'Weltreisende', desc: 'Wie machen es andere?' },
 ] as const;
 
 const toneOptions = [
-  { value: 'fun', label: 'Lustig', desc: 'Lernen mit Lachen', emoji: '😄' },
-  { value: 'curious', label: 'Neugierig', desc: 'Wie ein Entdecker', emoji: '🔍' },
-  { value: 'neutral', label: 'Ruhig und klar', desc: 'Einfach gut erklärt', emoji: '✨' },
+  { value: 'fun', label: 'Lustig', desc: 'Lernen mit Lachen' },
+  { value: 'curious', label: 'Neugierig', desc: 'Frage um Frage' },
+  { value: 'neutral', label: 'Ruhig', desc: 'Klar und einfach' },
 ] as const;
 
 const lengthOptions = [
-  { value: 'short', label: 'Kurz', desc: '3 Abschnitte', emoji: '📄' },
-  { value: 'medium', label: 'Mittel', desc: '5 Abschnitte', emoji: '📰' },
-  { value: 'long', label: 'Lang', desc: '7 Abschnitte', emoji: '📚' },
+  { value: 'short', label: 'Kurz', desc: '3 Abschnitte' },
+  { value: 'medium', label: 'Mittel', desc: '5 Abschnitte' },
+  { value: 'long', label: 'Lang', desc: '7 Abschnitte' },
 ] as const;
 
 const phaseLabels: Record<GenerationPhase, string> = {
@@ -315,128 +272,24 @@ const toPerspective = (candidate?: string | null): DokuPerspective | null => {
   return null;
 };
 
-// ────────────────────────────────────────────────────────────────────────────────
-// Choice Card — schöne, einheitliche Auswahlkachel mit Animation
-// ────────────────────────────────────────────────────────────────────────────────
-function Choice({
-  selected,
-  onClick,
-  title,
-  description,
-  emoji,
-  imageGroup,
-  imageId,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  title: string;
-  description: string;
-  emoji?: string;
-  /** When set together with imageId, renders a pre-generated Talea illustration instead of the raw emoji. */
-  imageGroup?: WizardAssetGroup;
-  imageId?: string;
-}) {
-  const reduceMotion = useReducedMotion();
-  const { assetUrl } = useWizardAssets();
-  const imageUrl = imageGroup && imageId ? assetUrl(imageGroup, imageId) : undefined;
+/** A picture card: the picture says it, the word confirms it. */
+const PictureCard: React.FC<{ selected: boolean; onClick: () => void; label: string; note?: string; children: React.ReactNode }> = ({ selected, onClick, label, note, children }) => (
+  <button type="button" onClick={onClick} aria-pressed={selected} className="check-card">
+    {children}
+    <span>{label}{note ? <small>{note}</small> : null}</span>
+  </button>
+);
 
-  return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-      aria-pressed={selected}
-      className={cn(
-        'group relative flex flex-col gap-1.5 rounded-2xl border p-4 text-left transition-colors',
-        selected
-          ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,var(--talea-surface-primary))]'
-          : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] hover:border-[var(--talea-border-soft)] hover:bg-[var(--talea-surface-inset)]'
-      )}
-    >
-      {(imageUrl || emoji) && (
-        <span className="mb-0.5 inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl">
-          <WizardImage
-            url={imageUrl}
-            fallback={emoji ?? ''}
-            alt={title}
-            fallbackClassName="text-3xl leading-none"
-          />
-        </span>
-      )}
-      <p
-        className="text-sm font-semibold leading-tight"
-        style={{ color: 'var(--talea-text-primary)' }}
-      >
-        {title}
-      </p>
-      <p className="text-[14px] leading-snug" style={{ color: 'var(--talea-text-muted)' }}>
-        {description}
-      </p>
-
-      {selected && (
-        <motion.span
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-          className="absolute right-2.5 top-2.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow"
-        >
-          <Check className="h-3 w-3" strokeWidth={3} />
-        </motion.span>
-      )}
-    </motion.button>
-  );
-}
-
-// ────────────────────────────────────────────────────────────────────────────────
-// Counter
-// ────────────────────────────────────────────────────────────────────────────────
-function Counter({
-  value,
-  onChange,
-  min,
-  max,
-  label,
-}: {
-  value: number;
-  onChange: (v: number) => void;
-  min: number;
-  max: number;
-  label: string;
-}) {
-  return (
-    <div>
-      <p className="mb-2 text-[14px] font-bold text-[var(--talea-text-muted)]">
-        {label}
-      </p>
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] p-1 shadow-sm">
-        <button
-          type="button"
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)] disabled:opacity-30"
-          aria-label="Weniger"
-        >
-          <Minus className="h-4 w-4" />
-        </button>
-        <span
-          className="w-8 text-center text-base font-bold tabular-nums"
-          style={{ color: 'var(--talea-text-primary)' }}
-        >
-          {value}
-        </span>
-        <button
-          type="button"
-          onClick={() => onChange(Math.min(max, value + 1))}
-          disabled={value >= max}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)] disabled:opacity-30"
-          aria-label="Mehr"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-      </div>
-    </div>
-  );
-}
+const Counter: React.FC<{ value: number; onChange: (value: number) => void; min: number; max: number; label: string }> = ({ value, onChange, min, max, label }) => (
+  <div className="flex items-center justify-between gap-3 border-t-[1.5px] border-dotted border-[var(--talea-border-strong)] py-3">
+    <span className="text-[17px] font-semibold">{label}</span>
+    <span className="flex items-center gap-2">
+      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`Weniger ${label}`} className="studio-round"><Minus className="h-5 w-5" /></button>
+      <output className="w-9 text-center text-[1.5rem] tabular-nums [font-family:var(--talea-font-display)]">{value}</output>
+      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`Mehr ${label}`} className="studio-round"><Plus className="h-5 w-5" /></button>
+    </span>
+  </div>
+);
 
 // ────────────────────────────────────────────────────────────────────────────────
 // Main Wizard
@@ -444,7 +297,6 @@ function Counter({
 export default function ModernDokuWizard() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { assetUrl: dokuDomainAssetUrl } = useWizardAssets();
   const [searchParams] = useSearchParams();
   const backend = useBackend();
   const { userId, getToken } = useAuth();
@@ -453,10 +305,7 @@ export default function ModernDokuWizard() {
   const activeProfile = childProfiles?.activeProfile ?? null;
   const { user } = useUser();
   const { i18n } = useTranslation();
-  const { resolvedTheme } = useTheme();
-  const reduceMotion = useReducedMotion();
-
-  const isDark = resolvedTheme === 'dark';
+  const topRef = useRef<HTMLDivElement>(null);
 
   const domainParam = normalizeSuggestionDomain(searchParams.get('domain'));
   const legacyTopicParam = searchParams.get('topicTags');
@@ -471,7 +320,7 @@ export default function ModernDokuWizard() {
     inferPerspectiveForDomain(initialDomainId);
   const shouldJumpToSummary = Boolean(legacyTopicParam && !searchParams.get('domain') && !searchParams.get('topic'));
 
-  const [activeStep, setActiveStep] = useState(shouldJumpToSummary ? 4 : 0);
+  const [activeStep, setActiveStep] = useState(shouldJumpToSummary ? LAST : 0);
   const [generating, setGenerating] = useState(false);
   const [phase, setPhase] = useState<GenerationPhase>('text');
   const [generationError, setGenerationError] = useState<string | null>(null);
@@ -568,14 +417,12 @@ export default function ModernDokuWizard() {
       .map((domain) => ({
         id: domain.id,
         label: domain.label,
-        description: 'Eine neue Welt zum Entdecken!',
         perspective: inferPerspectiveForDomain(domain.id),
         topics: [
           `Wie funktioniert ${domain.label}?`,
           `Welche Geheimnisse stecken in ${domain.label}?`,
           `Warum ist ${domain.label} so spannend?`,
         ],
-        emoji: '✨',
       }));
 
     const merged = [...CORE_DOMAIN_PRESETS, ...dynamicPresets];
@@ -779,545 +626,220 @@ export default function ModernDokuWizard() {
     }
   };
 
-  const summary = [
-    { label: 'Thema', value: state.topic, icon: '💡' },
-    { label: 'Alter', value: `${state.ageGroup} Jahre`, icon: '🎂' },
-    {
-      label: 'Wie viel?',
-      value: depthOptions.find((item) => item.value === state.depth)?.label || '-',
-      icon: '📖',
-    },
-    {
-      label: 'Erklärt wie?',
-      value: perspectiveOptions.find((item) => item.value === state.perspective)?.label || '-',
-      icon: '🔭',
-    },
-    { label: 'Stimmung', value: toneOptions.find((item) => item.value === state.tone)?.label || '-', icon: '✨' },
-    { label: 'Länge', value: lengthOptions.find((item) => item.value === state.length)?.desc || '-', icon: '📏' },
-    {
-      label: 'Mitmachen',
-      value: state.includeInteractive
-        ? `${state.quizQuestions} Quiz + ${state.handsOnActivities} Aufgaben`
-        : 'Ohne',
-      icon: '🎯',
-    },
+  const labelOf = (options: ReadonlyArray<{ value: string; label: string }>, value: string) => options.find((item) => item.value === value)?.label ?? '';
+  const lines = [
+    { label: 'Für', value: labelOf(ageOptions, state.ageGroup), done: activeStep >= 1 },
+    { label: 'Tiefe', value: labelOf(depthOptions, state.depth), done: activeStep >= 1 },
+    { label: 'Blick', value: labelOf(perspectiveOptions, state.perspective), done: activeStep >= 2 },
+    { label: 'Ton', value: labelOf(toneOptions, state.tone), done: activeStep >= 2 },
+    { label: 'Länge', value: labelOf(lengthOptions, state.length), done: activeStep >= LAST },
+    { label: 'Mitmachen', value: state.includeInteractive ? `${state.quizQuestions} Fragen, ${state.handsOnActivities} ${state.handsOnActivities === 1 ? 'Aufgabe' : 'Aufgaben'}` : 'ohne', done: activeStep >= LAST },
   ];
 
-  return (
-    <div
-      className="relative min-h-screen pb-24"
-      style={{ color: 'var(--talea-text-primary)', fontFamily: taleaBodyFont }}
-    >
-      <TaleaPageBackground isDark={isDark} />
+  const go = (index: number) => {
+    if (index < 0 || index > LAST || index === activeStep) return;
+    if (index > activeStep && !canProceed) {
+      document.getElementById('doku-topic')?.focus();
+      return;
+    }
+    setActiveStep(index);
+    playPaper('turn');
+    if ((topRef.current?.getBoundingClientRect().top ?? 0) < 0) topRef.current?.scrollIntoView({ block: 'start' });
+  };
 
+  return (
+    <div className="relative min-h-screen pb-24 text-[var(--talea-text-primary)]">
       <AreaHeader area="dokus" title={generating ? 'Eure Doku entsteht' : 'Neue Doku'} back={{ label: 'Alle Dokus', onClick: () => navigate('/doku') }} />
 
       <div className={cn(taleaPageShellClass, 'relative z-10 pt-7')}>
         {generating ? (
           <GenerationView phase={phase} />
         ) : (
-          <>
-            {/* Progress steps */}
-            <div className="mb-6 flex justify-center">
-              <TaleaProgressSteps steps={wizardSteps} activeIndex={activeStep} />
-            </div>
+          <div ref={topRef} className="scroll-mt-4">
+            <Stations stations={STATIONS} active={activeStep} reachable={canProceed} onGo={go} Icon={Search} />
 
-            {/* Wizard panel */}
-            <div
-              className="rounded-[1.8rem] border p-5 shadow-[0_12px_30px_rgba(33,44,62,0.08)] md:p-7"
-              style={{
-                borderColor: 'var(--talea-border-light)',
-                background: 'var(--talea-surface-primary)',
-              }}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStep}
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {/* STEP 0: Topic */}
-                  {activeStep === 0 && (
-                    <div className="space-y-6">
-                      <StepTitle
-                        eyebrow="Schritt 1"
-                        title="Was willst du heute checken?"
-                        subtitle="Wähle eine Themen-Welt und finde dein perfektes Doku-Thema."
-                      />
+            <div className="mt-8 flex flex-col gap-x-10 gap-y-8 lg:mt-9 lg:grid lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] lg:items-start">
+              <CheckPad worldId={selectedDomainId} topic={state.topic} lines={lines} className="lg:sticky lg:top-10" />
 
-                      {/* Domain picker */}
-                      <div
-                        className="rounded-2xl border p-4"
-                        style={{
-                          borderColor: 'var(--talea-border-light)',
-                          background: 'var(--talea-surface-inset)',
-                        }}
-                      >
-                        <div className="mb-3 flex items-center justify-between gap-3">
-                          <div>
-                            <p className="text-[14px] font-bold text-[var(--talea-text-muted)]">
-                              Themen-Welten
-                            </p>
-                            <p className="text-[14px] text-[var(--talea-text-muted)]">
-                              Welche Welt fasziniert dich gerade?
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setShowMoreCategories((current) => !current)}
-                            className="inline-flex items-center gap-1 rounded-full border bg-[var(--talea-surface-primary)] px-3 py-1.5 text-[13px] font-bold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)]"
-                            style={{ borderColor: 'var(--talea-border-light)' }}
-                          >
-                            {showMoreCategories ? 'Weniger' : 'Mehr'}
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                          {categoryPresets.map((preset) => {
-                            const active = selectedDomainId === preset.id;
-                            return (
-                              <motion.button
+              <div className="min-w-0">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={activeStep} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="space-y-9">
+                    {activeStep === 0 && (
+                      <>
+                        <section>
+                          <h2 className="studio-title mb-5">Welche Welt willst du checken?</h2>
+                          <div className="check-cards">
+                            {categoryPresets.map((preset) => (
+                              <PictureCard
                                 key={preset.id}
-                                type="button"
+                                label={preset.label}
+                                selected={selectedDomainId === preset.id}
                                 onClick={() => {
                                   setSelectedDomainId(preset.id);
-                                  updateState({
-                                    perspective: preset.perspective,
-                                    topic: preset.topics[0] || state.topic,
-                                  });
+                                  updateState({ perspective: preset.perspective, topic: preset.topics[0] || state.topic });
                                 }}
-                                whileHover={reduceMotion ? undefined : { y: -2 }}
-                                whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                                className={cn(
-                                  'group flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors',
-                                  active
-                                    ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_14%,var(--talea-surface-primary))] shadow-[0_6px_18px_rgba(123,168,156,0.18)]'
-                                    : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] hover:border-[var(--talea-border-soft)]'
-                                )}
                               >
-                                <span className="mb-0.5 inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl">
-                                  <WizardImage
-                                    url={dokuDomainAssetUrl('dokuDomain', preset.id)}
-                                    fallback={preset.emoji}
-                                    alt={preset.label}
-                                    fallbackClassName="text-2xl leading-none"
-                                  />
-                                </span>
-                                <p
-                                  className="text-[14px] font-semibold leading-tight"
-                                  style={{ color: 'var(--talea-text-primary)' }}
-                                >
-                                  {preset.label}
-                                </p>
-                                <p className="text-[13px] leading-tight" style={{ color: 'var(--talea-text-muted)' }}>
-                                  {preset.description}
-                                </p>
-                              </motion.button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Topic input */}
-                      <div className="space-y-2">
-                        <label htmlFor="doku-topic" className="text-[14px] font-bold text-[var(--talea-text-muted)]">
-                          Dein Thema
-                        </label>
-                        <input
-                          id="doku-topic"
-                          type="text"
-                          value={state.topic}
-                          onChange={(e) => updateState({ topic: e.target.value })}
-                          placeholder={selectedCategory?.topics?.[0] || 'z.B. Vulkane oder Sonnensystem'}
-                          className={cn(taleaInputClass, 'h-12 text-base')}
-                        />
-                      </div>
-
-                      {/* Quick start */}
-                      {quickStartTopics.length > 0 && (
-                        <div
-                          className="rounded-2xl border p-4"
-                          style={{
-                            borderColor: 'var(--talea-border-light)',
-                            background: 'var(--talea-surface-inset)',
-                          }}
-                        >
-                          <p className="mb-2 text-[14px] font-bold text-[var(--talea-text-muted)]">
-                            Schnellstart
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {quickStartTopics.map((topic) => {
-                              const active = state.topic === topic;
-                              return (
-                                <motion.button
-                                  key={topic}
-                                  type="button"
-                                  onClick={() => updateState({ topic })}
-                                  whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                                  className={cn(
-                                    'rounded-full border px-3.5 py-1.5 text-[14px] font-semibold transition-colors',
-                                    active
-                                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                                      : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] text-[var(--talea-text-primary)] hover:bg-[var(--talea-surface-inset)]'
-                                  )}
-                                >
-                                  {topic}
-                                </motion.button>
-                              );
-                            })}
+                                <TopicArt id={preset.id} />
+                              </PictureCard>
+                            ))}
                           </div>
-                        </div>
-                      )}
+                          {!showMoreCategories && (
+                            <button type="button" onClick={() => setShowMoreCategories(true)} className="studio-key studio-key--quiet mt-6 w-full sm:w-auto"><Plus className="h-5 w-5" aria-hidden />Mehr Welten</button>
+                          )}
+                        </section>
 
-                      {/* Gemini ideas */}
-                      {suggestionDomainId && (
-                        <section
-                          className="rounded-2xl border p-4"
-                          aria-labelledby="doku-ideas-heading"
-                          style={{
-                            borderColor: 'var(--talea-border-light)',
-                            background: 'var(--talea-surface-inset)',
-                          }}
-                        >
-                          <div className="mb-3 flex items-start justify-between gap-3">
-                            <div>
-                              <p id="doku-ideas-heading" className="text-[14px] font-bold text-[var(--talea-text-muted)]">
-                                Ideen für dich
-                              </p>
-                              <p className="text-[14px] text-[var(--talea-text-muted)]" role="status" aria-live="polite">
-                                {isSuggestionsLoading
-                                  ? 'Gemini findet gerade spannende Fragen für dich ...'
-                                  : `${Math.min(topicSuggestions?.items?.length || 0, 12)} Vorschläge in ${selectedCategory?.label || 'dieser Kategorie'}`}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => void refreshOneSuggestion()}
-                              disabled={isSuggestionsLoading || isSuggestionsRefreshing}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-[var(--talea-surface-primary)] px-3 py-1.5 text-[13px] font-bold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
-                              style={{ borderColor: 'var(--talea-border-light)' }}
-                            >
-                              {isSuggestionsRefreshing ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                              ) : (
-                                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                              )}
-                              {isSuggestionsRefreshing ? 'Neue Idee kommt ...' : 'Neue Idee'}
-                            </button>
-                          </div>
-
-                          {suggestionsError && (
-                            <div role="alert" className="mb-2 rounded-lg border border-red-300/35 bg-red-500/10 px-2.5 py-1.5 text-[13px] text-red-700 dark:text-red-200">
-                              {suggestionsError}
+                        <section>
+                          <label htmlFor="doku-topic" className="studio-title mb-3 block !text-[1.5rem]">Deine Frage</label>
+                          <input
+                            id="doku-topic"
+                            type="text"
+                            value={state.topic}
+                            maxLength={160}
+                            onChange={(e) => updateState({ topic: e.target.value })}
+                            placeholder={selectedCategory?.topics?.[0] || 'Zum Beispiel: Wie entsteht ein Vulkan?'}
+                            className="studio-input"
+                          />
+                          {quickStartTopics.length > 0 && (
+                            <div className="check-asks mt-3">
+                              {quickStartTopics.map((topic) => (
+                                <button key={topic} type="button" onClick={() => updateState({ topic })} aria-pressed={state.topic === topic} className="check-ask">{topic}</button>
+                              ))}
                             </div>
                           )}
+                        </section>
 
-                          <div className="max-h-[30rem] overflow-y-auto pr-1">
+                        {suggestionDomainId && (
+                          <section aria-labelledby="doku-ideas-heading">
+                            <h3 id="doku-ideas-heading" className="studio-title mb-1 !text-[1.5rem]">Ideen für dich</h3>
+                            <p className="mb-4 text-[16px] text-[var(--talea-text-secondary)]" role="status" aria-live="polite">
+                              {isSuggestionsLoading ? 'Tavi sucht gerade spannende Fragen …' : 'Passend zu dem, was du schon gelesen hast.'}
+                            </p>
+                            {suggestionsError && <p role="alert" className="mb-3 text-[16px] text-[var(--talea-danger)]">{suggestionsError}</p>}
                             <SuggestionGrid
                               items={topicSuggestions?.items || []}
                               isLoading={isSuggestionsLoading}
                               lastInsertedSuggestionId={lastInsertedSuggestionId}
-                              maxItems={12}
-                              variant="talea"
+                              maxItems={6}
+                              selectedTitle={state.topic}
                               onSelect={handleSelectSuggestion}
                             />
+                            <button type="button" onClick={() => void refreshOneSuggestion()} disabled={isSuggestionsLoading || isSuggestionsRefreshing} className="idea-more">
+                              <Plus className="h-5 w-5" aria-hidden />{isSuggestionsRefreshing ? 'Neue Idee kommt …' : 'Noch eine Idee'}
+                            </button>
+                          </section>
+                        )}
+                      </>
+                    )}
+
+                    {activeStep === 1 && (
+                      <>
+                        <section>
+                          <h2 className="studio-title mb-5">Für wen ist die Doku?</h2>
+                          <div className="check-cards" data-count="4">
+                            {ageOptions.map((item) => (
+                              <PictureCard key={item.value} label={item.label} selected={state.ageGroup === item.value} onClick={() => updateState({ ageGroup: item.value })}>
+                                <span className="check-doll"><PaperDoll still look={{ ...PLAIN_LOOK, age: item.age, height: item.height, gender: 'female', hairStyle: item.hair }} /></span>
+                              </PictureCard>
+                            ))}
                           </div>
                         </section>
-                      )}
-                    </div>
-                  )}
-
-                  {/* STEP 1: Audience */}
-                  {activeStep === 1 && (
-                    <div className="space-y-7">
-                      <StepTitle
-                        eyebrow="Schritt 2"
-                        title="Für wen ist die Doku?"
-                        subtitle="Wähle Alter und gewünschte Tiefe."
-                      />
-
-                      <div>
-                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
-                          Alter
-                        </p>
-                        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                          {ageOptions.map((item) => (
-                            <Choice
-                              key={item.value}
-                              selected={state.ageGroup === item.value}
-                              onClick={() => updateState({ ageGroup: item.value })}
-                              title={item.label}
-                              description={item.desc}
-                              emoji={item.emoji}
-                              imageGroup="dokuAge"
-                              imageId={item.value}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
-                          Wie viel möchtest du erfahren?
-                        </p>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                          {depthOptions.map((item) => (
-                            <Choice
-                              key={item.value}
-                              selected={state.depth === item.value}
-                              onClick={() => updateState({ depth: item.value })}
-                              title={item.label}
-                              description={item.desc}
-                              emoji={item.emoji}
-                              imageGroup="dokuDepth"
-                              imageId={item.value}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* STEP 2: Voice / Perspective */}
-                  {activeStep === 2 && (
-                    <div className="space-y-7">
-                      <StepTitle
-                        eyebrow="Schritt 3"
-                        title="Wie soll es dir erklärt werden?"
-                        subtitle="Stil und Ton bestimmen, wie sich deine Doku liest."
-                      />
-
-                      <div>
-                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
-                          Erklärweise
-                        </p>
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                          {perspectiveOptions.map((item) => (
-                            <Choice
-                              key={item.value}
-                              selected={state.perspective === item.value}
-                              onClick={() => updateState({ perspective: item.value })}
-                              title={item.label}
-                              description={item.desc}
-                              emoji={item.emoji}
-                              imageGroup="dokuPerspective"
-                              imageId={item.value}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
-                          Stimmung
-                        </p>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                          {toneOptions.map((item) => (
-                            <Choice
-                              key={item.value}
-                              selected={state.tone === item.value}
-                              onClick={() => updateState({ tone: item.value })}
-                              title={item.label}
-                              description={item.desc}
-                              emoji={item.emoji}
-                              imageGroup="dokuTone"
-                              imageId={item.value}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* STEP 3: Content */}
-                  {activeStep === 3 && (
-                    <div className="space-y-7">
-                      <StepTitle
-                        eyebrow="Schritt 4"
-                        title="Wie viel Inhalt darf es sein?"
-                        subtitle="Länge und interaktive Mitmach-Elemente."
-                      />
-
-                      <div>
-                        <p className="mb-3 text-[14px] font-bold text-[var(--talea-text-muted)]">
-                          Länge
-                        </p>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                          {lengthOptions.map((item) => (
-                            <Choice
-                              key={item.value}
-                              selected={state.length === item.value}
-                              onClick={() => updateState({ length: item.value })}
-                              title={item.label}
-                              description={item.desc}
-                              emoji={item.emoji}
-                              imageGroup="dokuLength"
-                              imageId={item.value}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div
-                        className="rounded-2xl border p-4"
-                        style={{
-                          borderColor: 'var(--talea-border-light)',
-                          background: 'var(--talea-surface-inset)',
-                        }}
-                      >
-                        <div className="mb-3 flex items-center justify-between gap-3">
-                          <div>
-                            <p className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
-                              <span>🎯</span> Mitmach-Elemente
-                            </p>
-                            <p className="text-[14px] text-[var(--talea-text-muted)]">
-                              Quiz und Aufgaben einbauen?
-                            </p>
+                        <section>
+                          <h3 className="studio-title mb-5 !text-[1.5rem]">Wie tief tauchst du ein?</h3>
+                          <div className="check-cards" data-count="3">
+                            {depthOptions.map((item) => (
+                              <PictureCard key={item.value} label={item.label} note={item.desc} selected={state.depth === item.value} onClick={() => updateState({ depth: item.value })}>
+                                <ChoiceArt kind="depth" value={item.value} />
+                              </PictureCard>
+                            ))}
                           </div>
-                          <motion.button
-                            type="button"
-                            onClick={() => updateState({ includeInteractive: !state.includeInteractive })}
-                            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                            className="relative h-7 w-14 rounded-full transition-colors"
-                            style={{
-                              background: state.includeInteractive
-                                ? 'var(--primary)'
-                                : 'var(--talea-border-soft)',
-                            }}
-                            aria-pressed={state.includeInteractive}
-                          >
-                            <motion.span
-                              animate={{ x: state.includeInteractive ? 28 : 2 }}
-                              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-                              className="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow"
-                            />
-                          </motion.button>
-                        </div>
+                        </section>
+                      </>
+                    )}
 
-                        <AnimatePresence>
-                          {state.includeInteractive && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              transition={{ duration: 0.25 }}
-                              className="overflow-hidden border-t pt-4"
-                              style={{ borderColor: 'var(--talea-border-light)' }}
-                            >
-                              <div className="grid grid-cols-2 gap-4">
-                                <Counter
-                                  label="Quiz-Fragen"
-                                  value={state.quizQuestions}
-                                  onChange={(v) => updateState({ quizQuestions: v })}
-                                  min={0}
-                                  max={10}
-                                />
-                                <Counter
-                                  label="Aufgaben"
-                                  value={state.handsOnActivities}
-                                  onChange={(v) => updateState({ handsOnActivities: v })}
-                                  min={0}
-                                  max={5}
-                                />
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    </div>
+                    {activeStep === 2 && (
+                      <>
+                        <section>
+                          <h2 className="studio-title mb-5">Mit wem gehst du los?</h2>
+                          <div className="check-cards" style={{ '--card-width': '10rem' } as React.CSSProperties}>
+                            {perspectiveOptions.map((item) => (
+                              <PictureCard key={item.value} label={item.label} note={item.desc} selected={state.perspective === item.value} onClick={() => updateState({ perspective: item.value })}>
+                                <ChoiceArt kind="view" value={item.value} />
+                              </PictureCard>
+                            ))}
+                          </div>
+                        </section>
+                        <section>
+                          <h3 className="studio-title mb-5 !text-[1.5rem]">Wie soll es klingen?</h3>
+                          <div className="check-cards" data-count="3">
+                            {toneOptions.map((item) => (
+                              <PictureCard key={item.value} label={item.label} note={item.desc} selected={state.tone === item.value} onClick={() => updateState({ tone: item.value })}>
+                                <ChoiceArt kind="mood" value={item.value} />
+                              </PictureCard>
+                            ))}
+                          </div>
+                        </section>
+                      </>
+                    )}
+
+                    {activeStep === LAST && (
+                      <>
+                        <section>
+                          <h2 className="studio-title mb-5">Wie lang soll sie sein?</h2>
+                          <div className="check-cards" data-count="3">
+                            {lengthOptions.map((item) => (
+                              <PictureCard key={item.value} label={item.label} note={item.desc} selected={state.length === item.value} onClick={() => updateState({ length: item.value })}>
+                                <ChoiceArt kind="length" value={item.value} />
+                              </PictureCard>
+                            ))}
+                          </div>
+                        </section>
+                        <section>
+                          <div className="flex items-center justify-between gap-4 pb-4">
+                            <h3 id="doku-join" className="studio-title !text-[1.5rem]">Mit Quiz und Aufgaben?</h3>
+                            <button type="button" role="switch" aria-checked={state.includeInteractive} aria-labelledby="doku-join" onClick={() => updateState({ includeInteractive: !state.includeInteractive })} className="check-switch" />
+                          </div>
+                          <AnimatePresence initial={false}>
+                            {state.includeInteractive && (
+                              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
+                                <Counter label="Fragen" value={state.quizQuestions} onChange={(v) => updateState({ quizQuestions: v })} min={0} max={10} />
+                                <Counter label="Aufgaben" value={state.handsOnActivities} onChange={(v) => updateState({ handsOnActivities: v })} min={0} max={5} />
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </section>
+                        <section className="lg:hidden">
+                          <h3 className="studio-title !text-[1.5rem]">Dein Check-Zettel</h3>
+                          <CheckLines lines={lines} />
+                        </section>
+                      </>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+
+                {generationError && (
+                  <p role="alert" className="mt-7 rounded-2xl bg-[var(--talea-danger-soft)] px-4 py-3 text-[16px] font-semibold">{generationError}</p>
+                )}
+
+                <div className="mt-9 flex flex-wrap items-center justify-between gap-3">
+                  {activeStep > 0 ? (
+                    <button type="button" onClick={() => go(activeStep - 1)} className="studio-key studio-key--quiet"><ArrowLeft className="h-5 w-5" aria-hidden />Zurück</button>
+                  ) : <span />}
+                  {activeStep < LAST ? (
+                    <button type="button" onClick={() => go(activeStep + 1)} className="studio-key">Weiter<ArrowRight className="h-5 w-5" aria-hidden /></button>
+                  ) : (
+                    <button type="button" onClick={createDoku} disabled={!canProceed} className="studio-key flex-1 sm:flex-none"><Search className="h-5 w-5" aria-hidden />{generationBlocked ? 'Münzen ansehen' : 'Check starten'}</button>
                   )}
-
-                  {/* STEP 4: Summary */}
-                  {activeStep === 4 && (
-                    <div className="space-y-6">
-                      <StepTitle
-                        eyebrow="Letzter Schritt"
-                        title="Alles bereit!"
-                        subtitle="Hier ist deine Auswahl. Wenn alles passt, geht's los."
-                      />
-
-                      <div
-                        className="rounded-2xl border"
-                        style={{
-                          borderColor: 'var(--talea-border-light)',
-                          background: 'var(--talea-surface-inset)',
-                        }}
-                      >
-                        <div className="divide-y" style={{ borderColor: 'var(--talea-border-light)' }}>
-                          {summary.map((item) => (
-                            <div
-                              key={item.label}
-                              className="flex items-start justify-between gap-4 px-4 py-3"
-                              style={{ borderColor: 'var(--talea-border-light)' }}
-                            >
-                              <div className="flex items-center gap-2.5">
-                                <span className="text-base">{item.icon}</span>
-                                <span className="text-[14px] font-bold text-[var(--talea-text-muted)]">
-                                  {item.label}
-                                </span>
-                              </div>
-                              <span
-                                className="max-w-[60%] text-right text-sm font-semibold"
-                                style={{ color: 'var(--talea-text-primary)' }}
-                              >
-                                {item.value}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <TaleaActionButton onClick={createDoku} disabled={generationBlocked} className="min-h-14 w-full text-[17px]">
-                        {generationBlocked ? 'Gerade nicht möglich' : 'Check starten! (1 Münze)'}
-                      </TaleaActionButton>
-
-                      {generationError && (
-                        <p
-                          role="alert"
-                          className="rounded-2xl border px-4 py-3 text-sm font-semibold"
-                          style={{
-                            borderColor: 'color-mix(in srgb, #d9534f 45%, transparent)',
-                            background: 'color-mix(in srgb, #d9534f 10%, var(--talea-surface-primary))',
-                            color: 'var(--talea-text-primary)',
-                          }}
-                        >
-                          {generationError}
-                        </p>
-                      )}
-
-                      {credits && (
-                        <p className="text-center text-[14px]" style={{ color: 'var(--talea-text-muted)' }}>
-                          Doku-Münzen: {credits.remaining === null ? 'unbegrenzt' : credits.remaining} noch übrig
-                          {dailyCredits && dailyCredits.remaining !== null ? ` · heute noch ${dailyCredits.remaining}` : ''}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
+                </div>
+                {activeStep === LAST && (
+                  <p className="mt-3 text-right text-[15.5px] text-[var(--talea-text-secondary)]">
+                    Kostet 1 Doku-Münze.
+                    {credits && credits.remaining !== null ? ` Du hast noch ${credits.remaining}.` : ''}
+                    {dailyCredits && dailyCredits.remaining !== null && !monthlyBlocked ? ` Heute gehen noch ${dailyCredits.remaining}.` : ''}
+                  </p>
+                )}
+              </div>
             </div>
-
-            {/* Footer navigation */}
-            <div className="mt-5 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={activeStep === 0 ? () => navigate('/doku') : () => setActiveStep((prev) => prev - 1)}
-                className="inline-flex items-center gap-1.5 rounded-[1.1rem] border bg-[var(--talea-surface-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--talea-text-primary)] transition-colors hover:bg-[var(--talea-surface-inset)]"
-                style={{ borderColor: 'var(--talea-border-light)' }}
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Zurück
-              </button>
-
-              {activeStep < wizardSteps.length - 1 && (
-                <TaleaActionButton onClick={() => setActiveStep((prev) => prev + 1)} disabled={!canProceed} className="min-h-12 px-6 text-[16px]">
-                  <span className="inline-flex items-center gap-2">Weiter <ArrowRight className="h-5 w-5" aria-hidden /></span>
-                </TaleaActionButton>
-              )}
-            </div>
-          </>
+          </div>
         )}
       </div>
 
@@ -1329,37 +851,6 @@ export default function ModernDokuWizard() {
     </div>
   );
 }
-
-// ────────────────────────────────────────────────────────────────────────────────
-// Subcomponents
-// ────────────────────────────────────────────────────────────────────────────────
-const StepTitle: React.FC<{ eyebrow: string; title: string; subtitle: string }> = ({
-  eyebrow,
-  title,
-  subtitle,
-}) => (
-  <div className="space-y-1.5">
-    <span
-      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[14px] font-bold"
-      style={{
-        borderColor: 'var(--talea-border-light)',
-        background: 'var(--talea-surface-inset)',
-        color: 'var(--talea-text-muted)',
-      }}
-    >
-      {eyebrow}
-    </span>
-    <h2
-      className="text-2xl font-semibold leading-tight sm:text-[1.75rem]"
-      style={{ color: 'var(--talea-text-primary)', fontFamily: taleaDisplayFont }}
-    >
-      {title}
-    </h2>
-    <p className="text-sm" style={{ color: 'var(--talea-text-muted)' }}>
-      {subtitle}
-    </p>
-  </div>
-);
 
 const GenerationView: React.FC<{ phase: GenerationPhase }> = ({ phase }) => {
   const phases: GenerationPhase[] = ['text', 'check', 'images', 'complete'];
