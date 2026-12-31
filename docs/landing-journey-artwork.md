@@ -2,7 +2,7 @@
 
 Generated with the built-in image_gen tool on 2026-09-30. Original PNGs remain in the local Codex generated_images directory. Project assets are optimized WebP copies with their original alpha preserved; no API keys or external image services are required at runtime.
 
-Assets live in frontend/public/landing-assets/journey/. The SVG clouds, star route, waveform and supernova rays are native React artwork in frontend/screens/Landing/JourneyArtwork.tsx.
+Assets live in frontend/public/landing-assets/journey/. The SVG clouds, star route, waveform and supernova rays were native React artwork in JourneyArtwork.tsx; the island journey was replaced by the pop-up book (frontend/screens/Landing/LandingBook.tsx) on 2026-12-31 and the file is only in the git history. story-island.webp is still the fallback picture of the readers.
 
 ## Prompts
 
