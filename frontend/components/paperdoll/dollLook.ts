@@ -10,6 +10,9 @@ export const PLAIN_LOOK: DollLook = {
   hairColor: 'brown', hairStyle: 'short', eyeColor: 'brown', skinTone: 'medium', specialFeatures: [],
 };
 
+/** The child on the start page before anybody has dressed it. */
+export const FIRST_LOOK: DollLook = { ...PLAIN_LOOK, hairStyle: 'curly', hairColor: 'red', eyeColor: 'green', skinTone: 'light', age: 7, height: 124, specialFeatures: ['scarf'] };
+
 /** Paper colours of the choices; ids as in types/avatarForm. */
 export const SKIN: Record<string, string> = {
   very_light: '#f9dfc6', light: '#f3c9a4', medium: '#dfa67c', olive: '#c79a6b', tan: '#b07a4e', brown: '#8a5734', dark: '#5f3b27',

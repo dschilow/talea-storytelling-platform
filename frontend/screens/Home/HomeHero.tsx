@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useClothBand } from '@/components/book/AreaHeader';
 import { clothFor } from '@/components/book/bookCloth';
 import { NavIcon } from '@/components/navigation/NavIcon';
+import { canStandUp, rememberLostStage } from '@/components/popup/canStandUp';
 import { DAYLIGHT, daypartFor } from '@/components/popup/daylight';
 import { worldOf } from '@/components/popup/paperArt';
 import type { PopupBook, PopupFigure, PopupSpread } from '@/components/popup/popupBook';
@@ -17,7 +18,6 @@ import { HomeBook, bookmarkedStory, isReading, type HomeBookProps } from './Home
 import './HomeHero.css';
 
 const OPENED_KEY = 'talea.popup.opened';
-const LOST_KEY = 'talea.popup.lost';
 
 /** The cloths as colours for the bound book in the scene (styles/halbleinen.css holds the same values). */
 const CLOTH_COLOR: Record<string, string> = {
@@ -26,18 +26,6 @@ const CLOTH_COLOR: Record<string, string> = {
 
 const read = (key: string) => { try { return sessionStorage.getItem(key); } catch { return null; } };
 const write = (key: string) => { try { sessionStorage.setItem(key, '1'); } catch { /* private mode */ } };
-
-/** 3D needs WebGL 2 and a device that is not short of memory or data. Everything else gets the flat book. */
-function canStandUp(): boolean {
-  if (read(LOST_KEY)) return false;
-  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (device.connection?.saveData || (device.deviceMemory !== undefined && device.deviceMemory < 3)) return false;
-  try {
-    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !import.meta.env.DEV });
-    probe?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!probe;
-  } catch { return false; }
-}
 
 interface HomeHeroProps extends HomeBookProps {
   avatars: Array<{ id: string; imageUrl?: string; avatarRole?: 'child' | 'companion' }>;
@@ -61,7 +49,7 @@ export const HomeHero: React.FC<HomeHeroProps> = (props) => {
   const [flat, setFlat] = useState(() => !canStandUp());
   const { avatars: _avatars, isDark: _isDark, ...flatProps } = props;
   if (flat) return <HomeBook {...flatProps} />;
-  return <PopupHero {...props} onFail={() => { write(LOST_KEY); setFlat(true); }} />;
+  return <PopupHero {...props} onFail={() => { rememberLostStage(); setFlat(true); }} />;
 };
 
 const PopupHero: React.FC<HomeHeroProps & { onFail: () => void }> = ({ greeting, name, dateLocale, stories, avatars, isDark, onRead, onNewStory, onFail }) => {

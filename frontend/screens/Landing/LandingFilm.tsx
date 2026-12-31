@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import { Captions, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { clock } from './useSample';
 import './LandingFilm.css';
 
 const FILM = '/landing-assets/film/talea-film.mp4';
@@ -7,15 +8,9 @@ const POSTER = '/landing-assets/film/talea-film-poster.webp';
 const CAPTIONS = '/landing-assets/film/talea-film.de.vtt';
 const FILM_SECONDS = 88;
 
-const clock = (seconds: number) => {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
 /**
- * The Talea promo film on the landing page: poster with a large play button,
- * then a slim player bar that matches the night-and-gold journey design.
- * Nothing is downloaded until the visitor presses play.
+ * The Talea film in a little cinema: a cloth curtain that opens when the
+ * visitor presses play, then a slim player bar. Nothing is downloaded before.
  */
 export default function LandingFilm({ onPlay }: { onPlay?: () => void }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -112,9 +107,8 @@ export default function LandingFilm({ onPlay }: { onPlay?: () => void }) {
   return (
     <section id="film" className="landing-film" aria-labelledby="film-title">
       <div className="landing-film-heading">
-        <span className="journey-eyebrow"><Play size={13} fill="currentColor" />Talea in 90 Sekunden</span>
-        <h2 id="film-title">Einmal kurz<br /><em>hineinschauen.</em></h2>
-        <p>Vom eigenen Helden über die erste Geschichte bis zur Audio-Doku – erzählt von Tavi.</p>
+        <h2 id="film-title">Lieber zurücklehnen?</h2>
+        <p>Dann zeigt euch Tavi alles in anderthalb Minuten.</p>
       </div>
       <div
         ref={frameRef}
@@ -139,16 +133,18 @@ export default function LandingFilm({ onPlay }: { onPlay?: () => void }) {
           onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
           onLoadedMetadata={event => setDuration(event.currentTarget.duration || FILM_SECONDS)}
           onProgress={updateBuffer}
-          aria-label="Talea Werbefilm"
+          aria-label="Film über Talea"
         >
           <source src={FILM} type="video/mp4" />
           <track kind="captions" src={CAPTIONS} srcLang="de" label="Deutsch" />
         </video>
 
+        <span aria-hidden className="film-curtain"><i /><i /></span>
+
         {!started && (
-          <button type="button" className="film-start" onClick={toggle} aria-label="Film abspielen">
-            <span className="film-start-button"><Play size={34} fill="currentColor" /></span>
-            <span className="film-start-label">Film ansehen<small>{clock(FILM_SECONDS)} · mit Ton</small></span>
+          <button type="button" className="film-start" onClick={toggle} aria-label="Vorhang auf: Film abspielen">
+            <span className="film-start-button"><Play size={36} fill="currentColor" /></span>
+            <span className="film-start-label">Vorhang auf<small>{clock(FILM_SECONDS)} Minuten, mit Ton</small></span>
           </button>
         )}
 

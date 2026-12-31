@@ -1,3 +1,4 @@
+import { mix } from './paperArt';
 import type { PopupLight } from './popupBook';
 
 export type Daypart = 'morning' | 'day' | 'evening' | 'night';
@@ -33,4 +34,18 @@ export function daypartFor(hour: number): Daypart {
   if (hour >= 11 && hour < 17) return 'day';
   if (hour >= 17 && hour < 20) return 'evening';
   return 'night';
+}
+
+/** The light between two hours; `t` is the share of the second one. */
+export function mixLight(a: Daylight, b: Daylight, t: number): Daylight {
+  if (t <= 0 || a === b) return a;
+  if (t >= 1) return b;
+  const between = (from: number, to: number) => from + (to - from) * t;
+  return {
+    ground: mix(a.ground, b.ground, t), sun: mix(a.sun, b.sun, t), sky: mix(a.sky, b.sky, t), shadeTint: mix(a.shadeTint, b.shadeTint, t),
+    sunPower: between(a.sunPower, b.sunPower), skyPower: between(a.skyPower, b.skyPower), window: between(a.window, b.window), shade: between(a.shade, b.shade),
+    position: [between(a.position[0], b.position[0]), between(a.position[1], b.position[1]), between(a.position[2], b.position[2])],
+    // Lettering changes hands in the middle, where neither colour would be readable half mixed.
+    ink: t < 0.5 ? a.ink : b.ink, inkSoft: t < 0.5 ? a.inkSoft : b.inkSoft,
+  };
 }

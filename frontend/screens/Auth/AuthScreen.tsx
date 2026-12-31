@@ -1,7 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { SignIn, SignUp } from "@clerk/clerk-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, RefreshCw } from "lucide-react";
+import { PaperDoll } from "@/components/paperdoll/PaperDoll";
+import { FIRST_LOOK, type DollLook } from "@/components/paperdoll/dollLook";
+import { PaperVista } from "@/components/popup/PaperVista";
+import { FREE_TRIAL_DAYS, FREE_TRIAL_QUOTAS } from "@/constants/planCatalog";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import "./AuthScreen.css";
 import { useAndroidSSO } from '../../platform/auth';
 import LegalFooterLinks from '../Legal/LegalFooterLinks';
@@ -28,10 +33,10 @@ const clerkAppearance = {
     colorBackground: "transparent",
     colorText: "#3E281F",
     colorTextSecondary: "#786052",
-    colorInputBackground: "#FFF7EC",
+    colorInputBackground: "#FFFFFF",
     colorInputText: "#3E281F",
     colorNeutral: "#3E281F",
-    borderRadius: "14px",
+    borderRadius: "12px",
     fontFamily: "var(--talea-font-ui)",
   },
   elements: {
@@ -53,19 +58,19 @@ const clerkAppearance = {
        changes the hash, not our `mode` state). */
     footerAction: { display: "none" },
     socialButtonsBlockButton: {
-      background: "#FFF7EC",
-      border: "1px solid #DDC8B9",
+      background: "#FFFFFF",
+      border: "1px solid #CDB59F",
       color: "#3E281F",
       "&:hover": {
-        background: "#F8E9DC",
+        background: "#FFF7EC",
         borderColor: "#B95134",
       },
     },
     dividerLine: { background: "#E4D3C4" },
     dividerText: { color: "#786052" },
     formFieldInput: {
-      background: "#FFF7EC",
-      border: "1px solid #DDC8B9",
+      background: "#FFFFFF",
+      border: "1px solid #CDB59F",
       color: "#3E281F",
     },
     formButtonPrimary: {
@@ -79,19 +84,49 @@ const clerkAppearance = {
   },
 } as const;
 
+type Mode = "signin" | "signup";
+
+/** What the start page hands over; nothing of it is stored anywhere. */
+interface FromStartPage { owner?: string; look?: DollLook }
+
+/** The page opposite the form: whose book this is, and who is waiting in it. */
+const Frontispiece: React.FC<{ mode: Mode; owner?: string; look: DollLook }> = ({ mode, owner, look }) => (
+  <div className="auth-front" data-mode={mode}>
+    <div className="auth-plate">
+      <span>Dieses Buch gehört</span>
+      <strong className="talea-hand">{owner || "euch"}</strong>
+    </div>
+    <div className="auth-vista">
+      <PaperVista world={mode === "signin" ? "town" : "meadow"} seed={`auth-${mode}`} />
+      <PaperDoll look={look} still className="auth-doll" />
+    </div>
+  </div>
+);
+
 const AuthScreen: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [mode, setMode] = useState<"signin" | "signup">(() =>
+  const { owner, look = FIRST_LOOK } = (useLocation().state ?? {}) as FromStartPage;
+  const phone = useMediaQuery("(max-width: 899px)");
+  const [mode, setMode] = useState<Mode>(() =>
     searchParams.get("mode") === "signup" || window.location.hash.startsWith("#register")
       ? "signup"
       : "signin"
   );
+  /* The board swings open once. Until then it shows the page the visitor came for. */
+  const [opened, setOpened] = useState(false);
   const [clerkReady, setClerkReady] = useState(false);
   useAndroidSSO(setMode);
   const [loaderMounted, setLoaderMounted] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  /* A tab in the background plays no animation, so the board never waits for one. */
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setOpened(true), still ? 0 : 1900);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   /* Fade the loader out once Clerk paints its widget into the mount area. */
   useEffect(() => {
@@ -148,93 +183,94 @@ const AuthScreen: React.FC = () => {
   }, [clerkReady]);
 
   return (
-    <div className="auth-root">
-      {/* The folded-book mark quietly frames the warm paper background. */}
-      <div className="auth-bg" aria-hidden="true">
-        <img src="/brand/talea-icon-primary.svg" alt="" />
-      </div>
-
+    <div className="auth-root" data-cloth="brick" data-mode={mode} data-opened={opened || undefined}>
       <button type="button" className="auth-back" onClick={() => navigate("/")}>
-        <ArrowLeft size={14} /> Zurück
+        <ArrowLeft size={18} aria-hidden="true" /> Zurück
       </button>
 
-      <div className="auth-card">
-        <div className="auth-brand">
-          <img src="/brand/talea-horizontal-primary.svg" alt="Talea" width="232" height="76" />
-        </div>
+      <main className="auth-book">
+        <div className="auth-boards" aria-hidden="true" />
 
-        <div className="auth-header">
-          <span className="auth-kicker"><Sparkles size={11} /> KI-Storytelling für Familien</span>
-          <h1 className="auth-title">
-            {mode === "signin" ? (
-              <>Willkommen <em>zurück</em></>
-            ) : (
-              <>Werde Teil der <em>Geschichte</em></>
-            )}
-          </h1>
-          <p className="auth-subtitle">
-            {mode === "signin"
-              ? "Melde dich an und tauche wieder in eure Abenteuer ein."
-              : "Erstelle deinen Account und starte das erste Abenteuer."}
-          </p>
-        </div>
-
-        <div className={`auth-clerk-wrap${clerkReady ? " is-ready" : ""}`} aria-busy={!clerkReady && !loadError}>
-          {/* Branded loader — visible until Clerk's widget mounts, then removed */}
-          {loaderMounted && !loadError && (
-            <div className={`auth-loading${clerkReady ? " is-hidden" : ""}`} role="status" aria-live="polite" aria-hidden={clerkReady}>
-              <div className="auth-spinner" />
-              <span>Anmeldung wird geladen…</span>
-              <div className="auth-skeleton-btns">
-                <div className="auth-skeleton-btn talea-shimmer" />
-                <div className="auth-skeleton-btn talea-shimmer" />
-              </div>
-            </div>
-          )}
-
-          {loadError && (
-            <div className="auth-load-error" role="alert">
-              <p>Die Anmeldung braucht gerade länger als erwartet.</p>
-              <span>Prüfe deine Verbindung und lade die Seite erneut.</span>
-              <button type="button" onClick={() => window.location.reload()}>
-                <RefreshCw size={16} aria-hidden="true" /> Erneut laden
-              </button>
-            </div>
-          )}
-
-          {/* Readiness checks only inspect Clerk, never the retry button above. */}
-          <div className="auth-widget-mount" ref={wrapRef}>
-          {mode === "signin" ? (
-            <SignIn
-              appearance={clerkAppearance}
-              routing="hash"
-              signUpUrl="/auth#register"
-              forceRedirectUrl="/"
-              redirectUrl="/"
-            />
-          ) : (
-            <SignUp
-              appearance={clerkAppearance}
-              routing="hash"
-              signInUrl="/auth#login"
-              forceRedirectUrl="/"
-              redirectUrl="/"
-            />
-          )}
+        <div className="auth-page">
+          <div className="auth-head">
+            {phone && <div className="auth-strip" aria-hidden="true"><Frontispiece mode={mode} owner={owner} look={look} /></div>}
+            <img className="auth-logo" src="/brand/talea-horizontal-compact.svg" alt="Talea" width="160" height="52" />
+            <h1 className="auth-title">{mode === "signin" ? "Willkommen zurück." : "Seite eins."}</h1>
+            <p className="auth-subtitle">
+              {mode === "signin"
+                ? "Eure Geschichten liegen noch genau da, wo ihr sie gelassen habt."
+                : `Ein Konto für die ganze Familie. In den ersten ${FREE_TRIAL_DAYS} Tagen sind ${FREE_TRIAL_QUOTAS.stories}\u00A0Geschichten und ${FREE_TRIAL_QUOTAS.dokus}\u00A0Dokus dabei, ohne Bezahlabo.`}
+            </p>
           </div>
+
+          <div className={`auth-clerk-wrap${clerkReady ? " is-ready" : ""}`} aria-busy={!clerkReady && !loadError}>
+            {/* Branded loader — visible until Clerk's widget mounts, then removed */}
+            {loaderMounted && !loadError && (
+              <div className={`auth-loading${clerkReady ? " is-hidden" : ""}`} role="status" aria-live="polite" aria-hidden={clerkReady}>
+                <span>Anmeldung wird geladen…</span>
+                <i className="talea-shimmer" /><i className="talea-shimmer" /><i className="talea-shimmer" />
+              </div>
+            )}
+
+            {loadError && (
+              <div className="auth-load-error" role="alert">
+                <p>Die Anmeldung braucht gerade länger als erwartet.</p>
+                <span>Prüfe deine Verbindung und lade die Seite erneut.</span>
+                <button type="button" onClick={() => window.location.reload()}>
+                  <RefreshCw size={16} aria-hidden="true" /> Erneut laden
+                </button>
+              </div>
+            )}
+
+            {/* Readiness checks only inspect Clerk, never the retry button above. */}
+            <div className="auth-widget-mount" ref={wrapRef}>
+            {mode === "signin" ? (
+              <SignIn
+                appearance={clerkAppearance}
+                routing="hash"
+                signUpUrl="/auth#register"
+                forceRedirectUrl="/"
+                redirectUrl="/"
+              />
+            ) : (
+              <SignUp
+                appearance={clerkAppearance}
+                routing="hash"
+                signInUrl="/auth#login"
+                forceRedirectUrl="/"
+                redirectUrl="/"
+              />
+            )}
+            </div>
+          </div>
+
+          <div className="auth-toggle">
+            {mode === "signin" ? "Noch kein Konto?" : "Schon ein Konto?"}
+            <button
+              type="button"
+              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+            >
+              {mode === "signin" ? "Jetzt registrieren" : "Anmelden"}
+            </button>
+          </div>
+          <LegalFooterLinks className="auth-legal-links" />
         </div>
 
-        <div className="auth-toggle">
-          {mode === "signin" ? "Noch kein Konto?" : "Schon ein Konto?"}
-          <button
-            type="button"
-            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          >
-            {mode === "signin" ? "Jetzt registrieren" : "Anmelden"}
-          </button>
+        {/* The leaf between the two pages: it lies on the right for signing in and on the left for signing up. */}
+        {!phone && (
+          <div className="auth-leaf" aria-hidden="true">
+            <div className="auth-face" />
+            <div className="auth-face auth-face--back"><Frontispiece mode="signup" owner={owner} look={look} /></div>
+          </div>
+        )}
+        <div className="auth-lid" aria-hidden="true" onAnimationEnd={(event) => { if (event.target === event.currentTarget) setOpened(true); }}>
+          <div className="auth-face auth-cover">
+            <span>Dieses Buch gehört</span>
+            <strong className="talea-hand">{owner || "euch"}</strong>
+          </div>
+          <div className="auth-face auth-face--back">{!phone && <Frontispiece mode={opened ? "signin" : mode} owner={owner} look={look} />}</div>
         </div>
-        <LegalFooterLinks className="auth-legal-links" />
-      </div>
+      </main>
     </div>
   );
 };

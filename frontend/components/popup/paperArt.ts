@@ -643,7 +643,7 @@ export function drawFront(world: WorldName, seed: string, options: DrawOptions =
 
 /* ── The pages the scenery stands on ──────────────────────────────────────── */
 
-export interface PagePrint { title?: string; text?: string; folio?: number }
+export interface PagePrint { title?: string; text?: string; folio?: number; /** Print that is read in passing. */ large?: boolean }
 
 const PAGE = { width: 900, height: 1200 };
 
@@ -681,7 +681,25 @@ export function drawPage(world: WorldName, side: 'left' | 'right', print: PagePr
   }
   ctx.restore();
 
-  if (print.title || print.text) {
+  if (print.large) {
+    // Read in passing: a big title on the left page, the first sentences on the right one, clear of the ribbon.
+    ctx.fillStyle = '#3e281f';
+    ctx.textBaseline = 'alphabetic';
+    if (print.title) {
+      // Set as large as the longest word allows: "Monster-Müllabfuhr" has nowhere to break.
+      ctx.font = `90px "Young Serif", Georgia, serif`;
+      const longest = Math.max(...print.title.split(/\s+/).map((word) => ctx.measureText(word).width));
+      const size = Math.min(90, Math.floor((90 * (W - 150)) / longest));
+      ctx.font = `${size}px "Young Serif", Georgia, serif`;
+      const width = balanced(ctx, print.title, W - 150);
+      lines(ctx, print.title, 84, H * (ctx.measureText(print.title).width > width ? 0.75 : 0.79), width, size + 4, 2);
+    }
+    if (print.text) {
+      ctx.font = `45px Literata, Georgia, serif`;
+      ctx.fillStyle = '#4f382b';
+      lines(ctx, print.text, 262, H * 0.71, W - 262 - 64, 61, 5);
+    }
+  } else if (print.title || print.text) {
     const margin = 92;
     ctx.fillStyle = '#3e281f';
     ctx.textBaseline = 'alphabetic';

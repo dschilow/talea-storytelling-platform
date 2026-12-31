@@ -16,15 +16,32 @@ import {
 import { archCard, cutFigure, type Cutout, loadImage } from './cutout';
 import { drawBack, drawFront, drawPage, mix, sheet, WORLDS, type WorldName } from './paperArt';
 
-export interface PopupFigure { id: string; imageUrl: string }
+export interface PopupFigure {
+  id: string;
+  /** A picture on plain paper; it is cut out here. */
+  imageUrl?: string;
+  /** Or a figure that is already cut, drawn when it is needed. Its id has to change with its looks. */
+  draw?: () => Promise<HTMLCanvasElement>;
+  /** Where it stands: across, towards the reader, how tall, how far it is turned. */
+  place?: [x: number, z: number, height: number, turn: number];
+}
+/** Where the camera stands for one double page, as a difference from its usual place. */
+export interface PopupShot { turn?: number; tilt?: number; near?: number }
 export interface PopupSpread {
   key: string;
   world: WorldName;
   title: string;
   text?: string;
   imageUrl?: string;
+  /** Or a picture that is drawn when the page is built. */
+  drawPicture?: () => Promise<HTMLCanvasElement>;
   /** Up to three paper figures; the first one is the child. */
   figures: PopupFigure[];
+  /** No picture in the middle: the figures have the stage to themselves. */
+  open?: boolean;
+  /** Large print over both pages, for a book that is only looked at in passing. */
+  large?: boolean;
+  shot?: PopupShot;
 }
 
 export interface PopupLight {
@@ -53,6 +70,14 @@ export interface PopupOptions {
   belongsTo: string;
   /** Skip the opening cover, e.g. on the second visit of a session. */
   startOpen: boolean;
+  /**
+   * The pages follow `drive()` instead of turning by themselves: -1 is the
+   * closed book, 0 the first double page, 0.5 a leaf in the air, and one past
+   * the last page the book is closed again.
+   */
+  driven?: boolean;
+  /** Called with every step of a driven book. */
+  onAt?: (at: number) => void;
   /** Never lower the resolution on a slow machine (screenshots). */
   steadyQuality?: boolean;
   onIndex: (index: number) => void;
@@ -72,6 +97,9 @@ const FOV = 27;
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const ease = (t: number) => { const x = clamp(t); return x * x * x * (x * (x * 6 - 15) + 10); };
 const easeOut = (t: number) => 1 - (1 - clamp(t)) ** 3;
+
+/** Where the child and up to two others stand beside the picture. */
+const PLACES: Array<[number, number, number, number]> = [[-0.72, 0.16, 0.74, 0.16], [0.73, 0.12, 0.64, -0.18], [0.42, 0.3, 0.46, -0.08]];
 
 /** The surface of the open pages: flat, and dipping into the gutter. */
 const pageDip = (x: number) => 0.05 * Math.exp(-x * 11);
@@ -174,6 +202,7 @@ class Fold {
 
 /** A paper figure on one page. It lies down on its back when the page closes. */
 class Standee {
+  id = '';
   readonly group = new Group();
   readonly body: Mesh;
   readonly spring = new Spring(0, 95, 9.5);
@@ -294,6 +323,13 @@ export class PopupBook {
   private pace = 16;
   private paced = 0;
   private sinceDraw = 0;
+  /** A driven book: where it is, where it should be, and how fast the leaf moves. */
+  private at = -1;
+  private goal = -1;
+  private flow = 0;
+  private restedFor = 0;
+  private readonly lights: { ground: Mesh; sky: HemisphereLight; even: DirectionalLight; room: DirectionalLight };
+  private print: { ctx: CanvasRenderingContext2D; texture: CanvasTexture } | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly options: PopupOptions) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -304,22 +340,22 @@ export class PopupBook {
     this.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
     const { light } = options;
-    this.scene.background = new Color(light.ground);
-    const ground = new Mesh(new PlaneGeometry(40, 40), new MeshStandardMaterial({ color: light.ground, roughness: 1 }));
+    this.scene.background = new Color();
+    const ground = new Mesh(new PlaneGeometry(40, 40), new MeshStandardMaterial({ roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     this.scene.add(ground);
 
-    this.scene.add(new HemisphereLight(light.sky, light.ground, light.skyPower), new AmbientLight('#ffffff', 0.12));
+    const sky = new HemisphereLight();
+    this.scene.add(sky, new AmbientLight('#ffffff', 0.12));
     // Two parts of one sun: an even share that reaches everywhere, and the share that falls through the window.
-    const even = new DirectionalLight(new Color(light.sun).multiply(new Color(light.shadeTint)), light.sunPower * light.shade);
-    even.position.set(...light.position);
+    const even = new DirectionalLight();
     // The room behind the reader: it reaches what stands upright and hardly touches the table.
-    const room = new DirectionalLight(light.sky, 1.15);
+    const room = new DirectionalLight('#ffffff', 1.15);
     room.position.set(-0.6, 1.1, 6);
     this.scene.add(even, room);
-    this.sun = new SpotLight(light.sun, light.sunPower * (1 - light.shade), 0, 0.62, 0.35, 0);
-    this.sun.position.set(...light.position);
+    this.lights = { ground, sky, even, room };
+    this.sun = new SpotLight('#ffffff', 1, 0, 0.62, 0.35, 0);
     this.sun.target.position.set(0.1, 0.2, 0);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -334,6 +370,7 @@ export class PopupBook {
     this.cookieMaterial = this.makeCookie();
     this.cookieScene.add(new Mesh(new PlaneGeometry(2, 2), this.cookieMaterial));
     this.sun.map = this.cookie.texture;
+    this.setLight(light);
 
     // The bound book.
     const cloth = this.cloth(options.cloth);
@@ -371,7 +408,7 @@ export class PopupBook {
 
     this.build(0);
     this.showStatic(0, 0);
-    this.opened = options.startOpen || options.reducedMotion;
+    this.opened = !options.driven && (options.startOpen || options.reducedMotion);
     this.cover.angle = this.opened ? Math.PI : 0;
     canvas.addEventListener('webglcontextlost', this.lost);
     this.schedule();
@@ -527,6 +564,21 @@ export class PopupBook {
     const W = 900;
     const H = Math.round((W * PD) / PW);
     const { canvas, ctx } = sheet(W, H);
+    this.stamp(ctx, W, H);
+    const texture = canvasTexture(canvas, this.anisotropy);
+    this.print = { ctx, texture };
+    // Printed on the outside of the left board: readable when the book is closed.
+    const geometry = new BufferGeometry();
+    const [near, far, x] = [PD / 2, -PD / 2, -PW - 0.02];
+    geometry.setAttribute('position', new Float32BufferAttribute([-0.02, -0.003, near, x, -0.003, near, -0.02, -0.003, far, x, -0.003, far], 3));
+    geometry.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2));
+    geometry.setAttribute('normal', new Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
+    geometry.setIndex([0, 1, 2, 2, 1, 3]);
+    return new Mesh(geometry, new MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.42, polygonOffset: true, polygonOffsetFactor: -2 }));
+  }
+
+  private stamp(ctx: CanvasRenderingContext2D, W: number, H: number) {
+    ctx.clearRect(0, 0, W, H);
     const foil = ctx.createLinearGradient(0, 0, W, H);
     foil.addColorStop(0, '#f9e6b4'); foil.addColorStop(0.45, '#e0b45c'); foil.addColorStop(0.6, '#fff0c8'); foil.addColorStop(1, '#d6a54b');
     ctx.strokeStyle = foil;
@@ -550,18 +602,37 @@ export class PopupBook {
       ctx.closePath();
       ctx.fill();
     }
-    const texture = canvasTexture(canvas, this.anisotropy);
-    // Printed on the outside of the left board: readable when the book is closed.
-    const geometry = new BufferGeometry();
-    const [near, far, x] = [PD / 2, -PD / 2, -PW - 0.02];
-    geometry.setAttribute('position', new Float32BufferAttribute([-0.02, -0.003, near, x, -0.003, near, -0.02, -0.003, far, x, -0.003, far], 3));
-    geometry.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2));
-    geometry.setAttribute('normal', new Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
-    geometry.setIndex([0, 1, 2, 2, 1, 3]);
-    return new Mesh(geometry, new MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.42, polygonOffset: true, polygonOffsetFactor: -2 }));
+  }
+
+  /** Stamps another name into the cover. */
+  setOwner(owner: string) {
+    if (!this.print || owner === this.options.owner) return;
+    this.options.owner = owner;
+    this.stamp(this.print.ctx, 900, Math.round((900 * PD) / PW));
+    this.print.texture.needsUpdate = true;
+    this.wake();
   }
 
   /* ── Light ──────────────────────────────────────────────────────────────── */
+
+  /** The light of an hour; a caller can move it from the morning into the night. */
+  setLight(light: PopupLight) {
+    const { ground, sky, even, room } = this.lights;
+    (this.scene.background as Color).set(light.ground);
+    (ground.material as MeshStandardMaterial).color.set(light.ground);
+    sky.color.set(light.sky);
+    sky.groundColor.set(light.ground);
+    sky.intensity = light.skyPower;
+    even.color.set(light.sun).multiply(new Color(light.shadeTint));
+    even.intensity = light.sunPower * light.shade;
+    even.position.set(...light.position);
+    room.color.set(light.sky);
+    this.sun.color.set(light.sun);
+    this.sun.intensity = light.sunPower * (1 - light.shade);
+    this.sun.position.set(...light.position);
+    this.cookieMaterial.uniforms.pane.value = light.window;
+    this.wake();
+  }
 
   private makeCookie(): ShaderMaterial {
     // Twigs with leaves, drawn once; the shader sways and blurs them.
@@ -631,11 +702,11 @@ export class PopupBook {
   private cut(figure: PopupFigure) {
     let pending = this.cuts.get(figure.id);
     if (!pending) {
-      pending = loadImage(figure.imageUrl)
-        .then((image) => {
-          const cut = cutFigure(image) ?? archCard(image);
-          return { cut, texture: canvasTexture(cut.canvas, this.anisotropy) as Texture };
-        })
+      const cutting = figure.draw
+        ? figure.draw().then((canvas): Cutout => ({ canvas, width: canvas.width, height: canvas.height }))
+        : loadImage(figure.imageUrl ?? '').then((image) => cutFigure(image) ?? archCard(image));
+      pending = cutting
+        .then((cut) => ({ cut, texture: canvasTexture(cut.canvas, this.anisotropy) as Texture }))
         .catch(() => null);
       this.cuts.set(figure.id, pending);
     }
@@ -658,36 +729,88 @@ export class PopupBook {
       folds,
       figures: [],
       picture: null,
-      left: texture(drawPage(spread.world, 'left', { title: spread.title, text: spread.text, folio: index * 2 + 2 }, spread.key)),
-      right: texture(drawPage(spread.world, 'right', { folio: index * 2 + 3 }, spread.key)),
+      left: texture(drawPage(spread.world, 'left', { title: spread.title, text: spread.large ? undefined : spread.text, folio: index * 2 + 2, large: spread.large }, spread.key)),
+      right: texture(drawPage(spread.world, 'right', { text: spread.large ? spread.text : undefined, folio: index * 2 + 3, large: spread.large }, spread.key)),
     };
     folds.forEach((fold) => root.add(...fold.halves));
     this.book.add(root);
     this.built.set(index, built);
 
-    const picture = this.pictureCanvas(spread);
-    void picture.then((canvas) => {
-      if (!this.alive || this.built.get(index) !== built) return;
-      const fold = new Fold(texture(canvas), 0.61, 1.22, -0.34, 1.44, 0, 110);
-      fold.spring.value = 0;
-      built.picture = fold;
-      built.folds.push(fold);
-      root.add(...fold.halves);
-      this.wake();
-    });
-    const places: Array<[number, number, number, number]> = [[-0.72, 0.16, 0.74, 0.16], [0.73, 0.12, 0.64, -0.18], [0.42, 0.3, 0.46, -0.08]];
-    spread.figures.slice(0, 3).forEach((figure, position) => {
+    if (!spread.open) {
+      void this.pictureCanvas(spread).then((canvas) => {
+        if (!this.alive || this.built.get(index) !== built) return;
+        const fold = new Fold(texture(canvas), 0.61, 1.22, -0.34, 1.44, 0, 110);
+        fold.spring.value = 0;
+        built.picture = fold;
+        built.folds.push(fold);
+        root.add(...fold.halves);
+        this.wake();
+      });
+    }
+    this.cast(built, index);
+    return built;
+  }
+
+  /** Puts the paper figures of a double page on their places. */
+  private cast(built: Built, index: number) {
+    const { figures } = this.options.spreads[index];
+    figures.slice(0, 3).forEach((figure, position) => {
       void this.cut(figure).then((result) => {
-        if (!result || !this.alive || this.built.get(index) !== built) return;
-        const [x, z, height, turn] = places[position];
+        // Somebody may have picked other figures meanwhile.
+        if (!result || !this.alive || this.built.get(index) !== built || !this.options.spreads[index].figures.some((entry) => entry.id === figure.id)) return;
+        const [x, z, height, turn] = figure.place ?? PLACES[position];
         const standee = new Standee(result.cut, result.texture, x, z, height, turn);
         standee.body.userData.figure = standee;
+        standee.id = figure.id;
         built.figures.push(standee);
-        root.add(standee.group);
+        built.root.add(standee.group);
         this.wake();
       });
     });
-    return built;
+  }
+
+  /**
+   * Other pages in the same book. What changed is folded away and pops up
+   * anew, everything else stays as it stands.
+   */
+  setSpreads(spreads: PopupSpread[]) {
+    const before = this.options.spreads;
+    this.options.spreads = spreads;
+    const gone = new Set<string>();
+    for (const [index, built] of [...this.built]) {
+      const [old, next] = [before[index], spreads[index]];
+      if (!next || old.key !== next.key || old.world !== next.world || old.title !== next.title || old.text !== next.text || old.imageUrl !== next.imageUrl || old.open !== next.open) {
+        old.figures.forEach((figure) => gone.add(figure.id));
+        this.drop(index);
+        if (next) this.build(index);
+      } else {
+        const stays = new Set(next.figures.map((figure) => figure.id));
+        const leaving = built.figures.filter((figure) => !stays.has(figure.id));
+        if (!leaving.length && next.figures.every((figure) => old.figures.some((entry) => entry.id === figure.id))) continue;
+        old.figures.forEach((figure) => gone.add(figure.id));
+        built.figures.forEach((figure) => { figure.group.removeFromParent(); figure.dispose(); });
+        built.figures = [];
+        this.cast(built, index);
+      }
+    }
+    // Drawn figures come in endless variations: keep only those that are still on a page.
+    const used = new Set(spreads.flatMap((spread) => spread.figures.map((figure) => figure.id)));
+    for (const id of gone) {
+      if (used.has(id)) continue;
+      void this.cuts.get(id)?.then((entry) => entry?.texture.dispose());
+      this.cuts.delete(id);
+    }
+    this.paintPages();
+    this.wake();
+  }
+
+  /** The prints of the open pages and of the leaf between them. */
+  private paintPages() {
+    const lower = this.turning ? Math.min(this.turning.from, this.turning.to) : this.index;
+    this.showStatic(lower, this.turning ? lower + 1 : lower);
+    if (!this.turning) return;
+    this.paint(this.leafFront, this.built.get(lower)?.right);
+    this.paint(this.leafBack, this.built.get(lower + 1)?.left);
   }
 
   private async pictureCanvas(spread: PopupSpread): Promise<HTMLCanvasElement> {
@@ -696,7 +819,7 @@ export class PopupBook {
     const round = (inset: number, r: number) => { const path = new Path2D(); path.roundRect(inset, inset, size - inset * 2, size - inset * 2, r); return path; };
     ctx.fillStyle = '#fffaf0';
     ctx.fill(round(1, 34));
-    const image = spread.imageUrl ? await loadImage(spread.imageUrl).catch(() => null) : null;
+    const image = spread.drawPicture ? await spread.drawPicture().catch(() => null) : spread.imageUrl ? await loadImage(spread.imageUrl).catch(() => null) : null;
     ctx.save();
     ctx.clip(round(20, 18));
     if (image) {
@@ -787,8 +910,63 @@ export class PopupBook {
     this.wake();
   }
 
-  private prune() {
-    for (const index of [...this.built.keys()]) if (Math.abs(index - this.index) > 1) this.drop(index);
+  private prune(around = this.index) {
+    for (const index of [...this.built.keys()]) if (Math.abs(index - around) > 1.5) this.drop(index);
+  }
+
+  /** Tells a driven book which page it should be on; it follows like a hand turning pages. */
+  drive(goal: number) {
+    const next = clamp(goal, -1, this.count);
+    if (next === this.goal) return;
+    this.goal = next;
+    this.wake();
+  }
+
+  private follow(dt: number): boolean {
+    const last = this.count - 1;
+    const before = this.at;
+    if (this.options.reducedMotion) this.at = Math.round(this.goal);
+    else {
+      this.at += clamp((this.goal - this.at) * (1 - Math.exp(-dt * 7)), -dt * 3.6, dt * 3.6);
+      if (Math.abs(this.goal - this.at) < 0.0005) this.at = this.goal;
+    }
+    this.flow += ((this.at - before) / dt - this.flow) * Math.min(1, dt * 9);
+    this.restedFor = Math.abs(this.flow) > 0.05 ? 0 : this.restedFor + dt;
+
+    const cover = this.at < 0 ? this.at + 1 : this.at > last ? last + 1 - this.at : 1;
+    this.cover.angle = Math.PI * ease(cover);
+    this.opened = cover >= 1;
+
+    const page = clamp(this.at, 0, last);
+    const lower = Math.min(last, Math.floor(page + 0.0008));
+    const share = page - lower;
+    if (share > 0.0008 && lower < last) {
+      if (this.turning?.from !== lower) {
+        this.build(lower);
+        this.build(lower + 1);
+        this.index = lower;
+        this.turning = { from: lower, to: lower + 1, angle: 0, goal: Math.PI, speed: 0, held: true };
+        this.leaf.visible = true;
+        this.paintPages();
+        this.prune(lower + 0.5);
+      }
+      this.turning.angle = Math.PI * ease(share);
+    } else if (this.turning || this.index !== lower || !this.built.has(lower)) {
+      this.build(lower);
+      this.turning = null;
+      this.leaf.visible = false;
+      this.index = lower;
+      this.paintPages();
+      this.prune(lower);
+      // The neighbours are drawn while nobody turns a page.
+      window.setTimeout(() => {
+        if (!this.alive || this.turning || this.index !== lower) return;
+        this.build(lower + 1);
+        window.setTimeout(() => { if (this.alive && !this.turning && this.index === lower) this.build(lower - 1); }, 220);
+      }, 240);
+    }
+    if (this.at !== before) this.options.onAt?.(this.at);
+    return this.at !== this.goal || Math.abs(this.flow) > 0.01;
   }
 
   /** `travel` in canvas widths, to the left = forward. */
@@ -917,8 +1095,9 @@ export class PopupBook {
     let moving = this.settle > 0;
     this.settle -= 1;
 
+    if (this.options.driven) moving = this.follow(elapsed) || moving;
     // The cover opens once.
-    if (!this.opened) {
+    else if (!this.opened) {
       this.cover.start += elapsed;
       this.cover.angle = Math.PI * ease((this.cover.start - 0.55) / 1.55);
       moving = true;
@@ -937,7 +1116,9 @@ export class PopupBook {
         const passed = turning.goal > 1 ? turning.angle >= turning.goal : turning.angle <= 0;
         if (passed) turning.angle = turning.goal;
       }
-      this.bendLeaf(turning.angle, -Math.sin(turning.angle) * (turning.to > turning.from ? 0.5 : -0.5));
+      // Pushed from outside, the leaf bows as much as it is hurried; its own weight does the rest.
+      const bow = this.options.driven ? clamp(this.flow * 0.55, -0.6, 0.6) + Math.cos(turning.angle) * 0.12 : turning.to > turning.from ? 0.5 : -0.5;
+      this.bendLeaf(turning.angle, -Math.sin(turning.angle) * bow);
       if (!turning.held && turning.angle === turning.goal) this.finishTurn();
     }
     const instant = reducedMotion;
@@ -1002,6 +1183,22 @@ export class PopupBook {
     let distance = this.distance * (1 + (1 - t) * 0.04);
     const target = new Vector3(0, 0.12 + 0.42 * t, 0.06);
     let moving = false;
+    if (this.options.driven) {
+      // Every double page has its own camera; between two of them it rises and looks down on the leaf.
+      const last = this.count - 1;
+      const page = clamp(this.at, 0, last);
+      const lower = Math.floor(page);
+      const share = page - lower;
+      const from = this.options.spreads[lower]?.shot;
+      const to = this.options.spreads[Math.min(last, lower + 1)]?.shot;
+      const between = (key: keyof PopupShot, rest: number) => rest + ((from?.[key] ?? rest) * (1 - ease(share)) + (to?.[key] ?? rest) * ease(share) - rest) * t;
+      const air = Math.sin(share * Math.PI) * (this.options.reducedMotion ? 0 : 1);
+      azimuth += between('turn', 0);
+      elevation += between('tilt', 0) + air * 0.13;
+      // Upright, the cover board needs more room than the open book.
+      distance *= between('near', 1) * (1 + air * 0.05) * (1 + Math.sin(Math.PI * t) * (this.options.reducedMotion ? 0 : 0.24));
+      if (!this.options.reducedMotion && t > 0.99) distance *= 1 - 0.045 * easeOut(this.restedFor / 9);
+    }
     if (this.dive) {
       moving = true;
       const p = (this.time - this.dive.start) / 0.72;
