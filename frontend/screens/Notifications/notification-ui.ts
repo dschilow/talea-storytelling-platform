@@ -1,4 +1,4 @@
-import { Headphones, Lightbulb, Share2, Sparkles, UserRoundPlus } from 'lucide-react';
+import { Headphones, Lightbulb, Megaphone, Share2, UserRoundPlus, type LucideIcon } from 'lucide-react';
 import type { NotificationKind, NotificationPreferences } from '../../../backend/user/notification-model';
 
 export const NOTIFICATION_TOPICS: Array<{
@@ -6,9 +6,9 @@ export const NOTIFICATION_TOPICS: Array<{
   key: keyof NotificationPreferences;
   label: string;
   description: string;
-  icon: typeof Sparkles;
+  icon: LucideIcon;
 }> = [
-  { kind: 'update', key: 'updates', label: 'Updates', description: 'Neue Funktionen & Verbesserungen', icon: Sparkles },
+  { kind: 'update', key: 'updates', label: 'Updates', description: 'Neue Funktionen & Verbesserungen', icon: Megaphone },
   { kind: 'audio', key: 'audio', label: 'Audio-Dokus', description: 'Neue Folgen zum Entdecken', icon: Headphones },
   { kind: 'character', key: 'characters', label: 'Charaktere', description: 'Neue Gesichter in der Talea-Welt', icon: UserRoundPlus },
   { kind: 'sharing', key: 'sharing', label: 'Mit dir geteilt', description: 'Avatare von Familie & Freunden', icon: Share2 },

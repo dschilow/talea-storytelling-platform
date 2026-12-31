@@ -1,265 +1,95 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import {
+  EYE_COLORS,
+  FUR_COLORS_ANIMAL,
   HAIR_COLORS,
   HAIR_STYLES,
-  EYE_COLORS,
   SKIN_TONES_HUMAN,
-  FUR_COLORS_ANIMAL,
-  HairColorId,
-  HairStyleId,
-  EyeColorId,
-  isHumanCharacter,
   isAnimalCharacter,
-  CharacterTypeId,
+  hasSkin,
+  type CharacterTypeId,
+  type EyeColorId,
+  type HairColorId,
+  type HairStyleId,
 } from '../../types/avatarForm';
-import { WizardImage } from './WizardImage';
-import { useWizardAssets } from '../../hooks/useWizardAssets';
+import { PaperDoll } from '../paperdoll/PaperDoll';
+import { EYES, FUR, HAIR, PLAIN_LOOK, SKIN, tileLabel, type DollLook } from '../paperdoll/dollLook';
+import '../paperdoll/studio.css';
 
-interface ColorChipProps {
-  color: string;
-  label: string;
-  icon?: string;
-  /** Optional pre-generated Talea illustration; overrides the color swatch. */
-  imageUrl?: string;
-  isSelected: boolean;
-  onClick: () => void;
-  size?: 'sm' | 'md' | 'lg';
-  darkMode?: boolean;
-}
+const strips = (...colours: string[]) => `linear-gradient(100deg, ${colours.map((c, i) => `${c} ${(i * 100) / colours.length}% ${((i + 1) * 100) / colours.length}%`).join(', ')})`;
+const spots = 'radial-gradient(circle at 30% 34%, #8d5a35 0 17%, transparent 18%), radial-gradient(circle at 72% 62%, #8d5a35 0 14%, transparent 15%), radial-gradient(circle at 36% 80%, #8d5a35 0 9%, transparent 10%), #f1e6d4';
+const stripes = 'repeating-linear-gradient(165deg, #dd8a3c 0 9px, #4b3021 9px 14px)';
 
-const ColorChip: React.FC<ColorChipProps> = ({
-  color,
-  label,
-  icon,
-  imageUrl,
-  isSelected,
-  onClick,
-  size = 'md',
-  darkMode = false,
-}) => {
-  const sizeClasses = {
-    sm: 'w-10 h-10',
-    md: 'w-14 h-14',
-    lg: 'w-16 h-16',
-  };
+const Dot: React.FC<{ colour: string; label: string; selected: boolean; eye?: boolean; onClick: () => void }> = ({ colour, label, selected, eye, onClick }) => (
+  <button type="button" className="studio-dot" data-eye={eye ? '' : undefined} aria-pressed={selected} onClick={onClick}>
+    <i style={{ '--dot': colour } as React.CSSProperties} />
+    <span>{label}</span>
+  </button>
+);
 
-  const isGradient = color.includes('gradient');
+const Drawer: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div role="group" aria-label={title} data-cloth="mustard">
+    <p className="studio-legend">{title}</p>
+    {children}
+  </div>
+);
 
-  return (
-    <motion.button
-      type="button"
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      onClick={onClick}
-      className={`
-        ${sizeClasses[size]} rounded-full relative flex items-center justify-center overflow-hidden
-        transition-all duration-200 border-4
-        ${isSelected
-          ? 'border-[var(--primary)] shadow-lg ring-2 ring-[var(--primary)]/40 ring-offset-2 ring-offset-[var(--talea-page-solid)]'
-          : 'border-[var(--talea-surface-primary)] shadow-md hover:shadow-lg hover:border-[var(--talea-border-strong)]'
-        }
-      `}
-      style={{
-        // When a generated illustration exists we let it fill the chip; the
-        // color swatch stays as the background/fallback underneath.
-        background: isGradient ? color : color,
-      }}
-      title={label}
-    >
-      {imageUrl ? (
-        <WizardImage url={imageUrl} fallback={icon ?? ''} alt={label} className="h-full w-full object-cover" fallbackClassName="text-lg drop-shadow-md" />
-      ) : (
-        icon && <span className="text-lg drop-shadow-md">{icon}</span>
-      )}
-
-      {/* Selection checkmark */}
-      {isSelected && (
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center shadow-md bg-[var(--primary)]`}
-        >
-          <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-          </svg>
-        </motion.div>
-      )}
-    </motion.button>
-  );
-};
-
-// Hair Color Selector
-interface HairColorSelectorProps {
-  value: HairColorId;
-  onChange: (value: HairColorId) => void;
-  darkMode?: boolean;
-}
-
-export const HairColorSelector: React.FC<HairColorSelectorProps> = ({ value, onChange, darkMode = false }) => {
-  const { assetUrl } = useWizardAssets();
-  return (
-    <div className="space-y-2">
-      <label className={`text-sm font-semibold text-[var(--talea-text-secondary)]`}>Haarfarbe</label>
-      <div className="flex flex-wrap gap-3">
-        {HAIR_COLORS.map((color) => (
-          <div key={color.id} className="flex flex-col items-center gap-1">
-            <ColorChip
-              color={color.color}
-              label={color.labelDe}
-              icon={color.icon}
-              imageUrl={assetUrl('hairColor', color.id)}
-              isSelected={value === color.id}
-              onClick={() => onChange(color.id)}
-              darkMode={darkMode}
-            />
-            <span className={`text-xs ${
-              value === color.id
-                ? 'font-medium text-[var(--primary)]'
-                : 'text-[var(--talea-text-tertiary)]'
-            }`}>
-              {color.labelDe}
-            </span>
-          </div>
-        ))}
-      </div>
+export const HairColorSelector: React.FC<{ value: HairColorId; onChange: (value: HairColorId) => void; darkMode?: boolean }> = ({ value, onChange }) => (
+  <Drawer title="Haarfarbe">
+    <div className="studio-dots">
+      {HAIR_COLORS.map((colour) => (
+        <Dot
+          key={colour.id}
+          label={colour.labelDe}
+          colour={colour.id === 'colorful' ? strips('#b8452a', '#e3ad3b', '#2f8f86') : colour.id === 'none' ? 'repeating-linear-gradient(135deg, #f6ecd8 0 6px, #e3d2b2 6px 8px)' : HAIR[colour.id]}
+          selected={value === colour.id}
+          onClick={() => onChange(colour.id)}
+        />
+      ))}
     </div>
-  );
-};
+  </Drawer>
+);
 
-// Hair Style Selector
-interface HairStyleSelectorProps {
-  value: HairStyleId;
-  onChange: (value: HairStyleId) => void;
-  darkMode?: boolean;
-}
-
-export const HairStyleSelector: React.FC<HairStyleSelectorProps> = ({ value, onChange, darkMode = false }) => {
-  const { assetUrl } = useWizardAssets();
-  return (
-    <div className="space-y-2">
-      <label className={`text-sm font-semibold text-[var(--talea-text-secondary)]`}>Frisur</label>
-      <div className="flex flex-wrap gap-2">
-        {HAIR_STYLES.map((style) => {
-          const img = assetUrl('hairStyle', style.id);
-          return (
-            <motion.button
-              key={style.id}
-              type="button"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => onChange(style.id)}
-              className={`
-                px-4 py-2 rounded-xl flex items-center gap-2
-                transition-all duration-200 border-2
-                ${value === style.id
-                  ? 'border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--talea-text-primary)] font-semibold'
-                  : 'border-[var(--talea-border-light)] bg-[var(--talea-surface-primary)] text-[var(--talea-text-secondary)] hover:border-[var(--talea-border-strong)] hover:bg-[var(--talea-surface-inset)]'
-                }
-              `}
-            >
-              <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md">
-                <WizardImage url={img} fallback={style.icon} alt={style.labelDe} fallbackClassName="text-lg" />
-              </span>
-              <span className="text-sm font-medium">{style.labelDe}</span>
-            </motion.button>
-          );
-        })}
-      </div>
+export const HairStyleSelector: React.FC<{ value: HairStyleId; onChange: (value: HairStyleId) => void; darkMode?: boolean; look?: DollLook }> = ({ value, onChange, look = PLAIN_LOOK }) => (
+  <Drawer title="Frisur">
+    <div className="studio-tiles">
+      {HAIR_STYLES.map((style) => (
+        <button key={style.id} type="button" className="studio-tile" aria-pressed={value === style.id} onClick={() => onChange(style.id)}>
+          <PaperDoll look={{ ...look, hairStyle: style.id, hairColor: look.hairColor === 'none' ? 'brown' : look.hairColor, specialFeatures: [] }} crop="bust" still />
+          <span>{tileLabel(style.labelDe)}</span>
+        </button>
+      ))}
     </div>
-  );
-};
+  </Drawer>
+);
 
-// Eye Color Selector
-interface EyeColorSelectorProps {
-  value: EyeColorId;
-  onChange: (value: EyeColorId) => void;
-  darkMode?: boolean;
-}
-
-export const EyeColorSelector: React.FC<EyeColorSelectorProps> = ({ value, onChange, darkMode = false }) => {
-  const { assetUrl } = useWizardAssets();
-  return (
-    <div className="space-y-2">
-      <label className={`text-sm font-semibold text-[var(--talea-text-secondary)]`}>Augenfarbe</label>
-      <div className="flex flex-wrap gap-3">
-        {EYE_COLORS.map((color) => (
-          <div key={color.id} className="flex flex-col items-center gap-1">
-            <ColorChip
-              color={color.color}
-              label={color.labelDe}
-              icon={color.icon}
-              imageUrl={assetUrl('eyeColor', color.id)}
-              isSelected={value === color.id}
-              onClick={() => onChange(color.id)}
-              darkMode={darkMode}
-            />
-            <span className={`text-xs ${
-              value === color.id
-                ? 'font-medium text-[var(--primary)]'
-                : 'text-[var(--talea-text-tertiary)]'
-            }`}>
-              {color.labelDe}
-            </span>
-          </div>
-        ))}
-      </div>
+export const EyeColorSelector: React.FC<{ value: EyeColorId; onChange: (value: EyeColorId) => void; darkMode?: boolean }> = ({ value, onChange }) => (
+  <Drawer title="Augenfarbe">
+    <div className="studio-dots">
+      {EYE_COLORS.map((colour) => (
+        <Dot key={colour.id} eye label={colour.labelDe} colour={EYES[colour.id][0] === EYES[colour.id][1] ? EYES[colour.id][0] : strips(...EYES[colour.id])} selected={value === colour.id} onClick={() => onChange(colour.id)} />
+      ))}
     </div>
-  );
-};
+  </Drawer>
+);
 
-// Skin/Fur Color Selector (Dynamic based on character type)
-interface SkinFurColorSelectorProps {
-  value: string;
-  onChange: (value: string) => void;
-  characterType: CharacterTypeId;
-  darkMode?: boolean;
-}
-
-export const SkinFurColorSelector: React.FC<SkinFurColorSelectorProps> = ({
-  value,
-  onChange,
-  characterType,
-  darkMode = false,
-}) => {
-  const isHuman = isHumanCharacter(characterType);
-  const isAnimal = isAnimalCharacter(characterType);
-
-  const options = isHuman ? SKIN_TONES_HUMAN : FUR_COLORS_ANIMAL;
-  const label = isHuman ? 'Hautfarbe' : isAnimal ? 'Fellfarbe' : 'Farbe';
-
+export const SkinFurColorSelector: React.FC<{ value: string; onChange: (value: string) => void; characterType: CharacterTypeId; darkMode?: boolean }> = ({ value, onChange, characterType }) => {
+  const skin = hasSkin(characterType);
+  const options = skin ? SKIN_TONES_HUMAN : FUR_COLORS_ANIMAL;
   return (
-    <div className="space-y-2">
-      <label className={`text-sm font-semibold text-[var(--talea-text-secondary)]`}>{label}</label>
-      <div className="flex flex-wrap gap-3">
+    <Drawer title={skin ? 'Hautfarbe' : isAnimalCharacter(characterType) ? 'Fellfarbe' : 'Farbe'}>
+      <div className="studio-dots">
         {options.map((option) => (
-          <div key={option.id} className="flex flex-col items-center gap-1">
-            <ColorChip
-              color={option.color}
-              label={option.labelDe}
-              isSelected={value === option.id}
-              onClick={() => onChange(option.id)}
-              size="md"
-              darkMode={darkMode}
-            />
-            <span className={`text-xs ${
-              value === option.id
-                ? 'font-medium text-[var(--primary)]'
-                : 'text-[var(--talea-text-tertiary)]'
-            }`}>
-              {option.labelDe}
-            </span>
-          </div>
+          <Dot
+            key={option.id}
+            label={option.labelDe}
+            colour={skin ? SKIN[option.id] : option.id === 'spotted' ? spots : option.id === 'striped' ? stripes : FUR[option.id]}
+            selected={value === option.id}
+            onClick={() => onChange(option.id)}
+          />
         ))}
       </div>
-    </div>
+    </Drawer>
   );
 };
-
-export default {
-  HairColorSelector,
-  HairStyleSelector,
-  EyeColorSelector,
-  SkinFurColorSelector,
-};
-

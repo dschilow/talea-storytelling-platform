@@ -118,6 +118,7 @@ export interface SegmentLabel {
 
 export interface SegmentBlock {
   segmentId: string;
+  title: string;
   top: number;
   height: number;
   backgroundImage: string;
@@ -148,6 +149,7 @@ export function useMapFlowData(
 
       segmentBlocks.push({
         segmentId: seg.segmentId,
+        title: seg.title,
         top: segStartY,
         height: segHeight,
         backgroundImage: seg.backgroundImage,

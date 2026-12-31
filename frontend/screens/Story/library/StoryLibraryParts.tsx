@@ -15,6 +15,7 @@ import { StoryBook } from "@/components/book/StoryBook";
 import { HeroStage } from "@/components/book/HeroStage";
 import { clothFor } from "@/components/book/bookCloth";
 import RevealImage from "@/components/common/RevealImage";
+import { RecordSleeve } from "@/components/audio/RecordPlayer";
 import { genreLabel } from "../../../utils/genreLabel";
 import { Rail } from "../../Library/components/Rail";
 import {
@@ -191,6 +192,8 @@ export const LibraryHero: React.FC<{
   bookImprint?: string | null;
   inProgress?: boolean;
   imageUrl?: string;
+  /** Shows the picture as the sleeve of this record. */
+  recordId?: string;
   eyebrow: string;
   title: string;
   text?: string | null;
@@ -198,16 +201,18 @@ export const LibraryHero: React.FC<{
   portraitUrl?: string;
   primary: LibraryHeroAction;
   secondary?: LibraryHeroAction;
-}> = ({ ariaLabel = "Weiterlesen", bookId, bookTitle, bookImprint, inProgress, imageUrl, eyebrow, title, text, meta, portraitUrl, primary, secondary }) => {
+}> = ({ ariaLabel = "Weiterlesen", bookId, bookTitle, bookImprint, inProgress, imageUrl, recordId, eyebrow, title, text, meta, portraitUrl, primary, secondary }) => {
   const mediaRef = React.useRef<HTMLButtonElement>(null);
   // "Glühwürmchen" has to fit its column in one piece: the longest word limits the size of the title.
   const longestWord = Math.max(8, ...title.split(/[\s\-–]+/).map((word) => word.length));
   return (
     <section aria-label={ariaLabel} className="lib-hero" data-cloth={bookId ? clothFor(bookId) : undefined}>
       <div className="lib-hero-row">
-        <button ref={mediaRef} type="button" tabIndex={-1} aria-hidden onClick={() => primary.onClick(mediaRef.current)} className={bookId ? "lib-hero-book tb-hit" : "lib-hero-print"}>
+        <button ref={mediaRef} type="button" tabIndex={-1} aria-hidden onClick={() => primary.onClick(mediaRef.current)} className={bookId ? "lib-hero-book tb-hit" : recordId ? "lib-hero-record" : "lib-hero-print"}>
           {bookId ? (
             <StoryBook id={bookId} title={bookTitle ?? title} coverUrl={imageUrl} imprint={bookImprint} inProgress={inProgress} loading="eager" />
+          ) : recordId ? (
+            <RecordSleeve id={recordId} coverUrl={imageUrl} title={title} />
           ) : imageUrl ? (
             <span data-open-from className="block"><RevealImage src={imageUrl} alt="" loading="eager" draggable={false} /></span>
           ) : null}

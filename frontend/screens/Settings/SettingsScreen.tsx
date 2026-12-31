@@ -11,12 +11,9 @@ import { toast } from 'sonner';
 import { getBackendUrl } from '../../config';
 import {
   Ban,
-  BookOpen,
   Check,
   Clock3,
   CreditCard,
-  Crown,
-  FileText,
   Globe,
   Headphones,
   Info,
@@ -28,7 +25,6 @@ import {
   Plus,
   RefreshCcw,
   Shield,
-  Sparkles,
   Sun,
   Target,
   Trash2,
@@ -38,9 +34,9 @@ import {
 import { Button } from '@/components/ui/button';
 import ProfilesSettingsPanel from './ProfilesSettingsPanel';
 import BillingPlanPicker from '../../components/subscription/BillingPlanPicker';
+import LibraryCard, { CoinLine } from '../../components/subscription/LibraryCard';
 import {
   AUDIO_ACCESS_LABELS,
-  PLAN_TITLES,
   type AudioLibraryAccess,
 } from '../../constants/planCatalog';
 import type { GeneratedAudioLibraryEntry } from '../../types/generated-audio';
@@ -180,13 +176,6 @@ type ParentalControlsSnapshot = {
     stories: number | null;
     dokus: number | null;
   };
-};
-
-const PLAN_META: Record<SubscriptionPlan, { icon: typeof Sparkles; gradient: string }> = {
-  free: { icon: Sparkles, gradient: 'from-[#64748B] to-[#94A3B8]' },
-  starter: { icon: Sparkles, gradient: 'from-[#FF6B9D] to-[#A989F2]' },
-  familie: { icon: Users, gradient: 'from-[#2DD4BF] to-[#0EA5E9]' },
-  premium: { icon: Crown, gradient: 'from-[#FF9B5C] to-[#FF6B9D]' },
 };
 
 const settingsPanelClass = 'talea-settings-panel max-w-full min-w-0 overflow-x-hidden space-y-6 p-4 sm:p-6 lg:p-8';
@@ -947,54 +936,6 @@ function ParentalDashboardPanel() {
   );
 }
 
-function UsageCard(props: {
-  title: string;
-  subtitle: string;
-  usage: CreditUsage;
-  icon: React.ReactNode;
-  accentClass: string;
-}) {
-  const { t } = useTranslation();
-  const unlimitedLabel = t('settings.parentalUnlimited', 'Unbegrenzt');
-  const limitText = props.usage.limit === null ? unlimitedLabel : String(props.usage.limit);
-  const remainingText = props.usage.remaining === null ? unlimitedLabel : String(props.usage.remaining);
-  const progress =
-    props.usage.limit === null
-      ? 24
-      : props.usage.limit <= 0
-      ? 100
-      : Math.min(100, Math.round((props.usage.used / props.usage.limit) * 100));
-
-  return (
-    <div className="rounded-2xl border border-border bg-card/70 backdrop-blur-lg p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <p className="text-[14px] text-muted-foreground font-semibold">{props.title}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">{props.subtitle}</p>
-        </div>
-        <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${props.accentClass}`}>{props.icon}</div>
-      </div>
-
-      <div className="flex items-end justify-between mb-2">
-        <div>
-          <p className="text-2xl font-bold text-foreground">{remainingText}</p>
-          <p className="text-[11px] text-muted-foreground">{t('settings.billingRemaining', 'verbleibend')}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-sm font-semibold text-foreground">{props.usage.used} / {limitText}</p>
-          <p className="text-[11px] text-muted-foreground">{t('settings.billingUsedLimit', 'verbraucht / limit')}</p>
-        </div>
-      </div>
-
-      <div className="h-2 rounded-full bg-muted overflow-hidden">
-        <div className="h-full rounded-full bg-gradient-to-r from-[#A989F2] to-[#FF6B9D]" style={{ width: `${progress}%` }} />
-      </div>
-
-      <p className="text-[11px] text-muted-foreground mt-2">{t('settings.billingCostPerGen', { cost: props.usage.costPerGeneration })}</p>
-    </div>
-  );
-}
-
 function AudioLibraryPanel() {
   const { t } = useTranslation();
   const backend = useBackend();
@@ -1374,7 +1315,7 @@ function AudioLibraryPanel() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[14px] font-bold px-2 py-0.5 rounded-full ${isStory ? 'bg-[#A989F2]/15 text-[#7C6BE3]' : 'bg-[#2DD4BF]/15 text-[#0EA5E9]'}`}>
+                      <span className={`text-[14px] font-bold px-2 py-0.5 rounded-full ${isStory ? 'bg-[var(--talea-accent-terracotta-soft)] text-[var(--talea-text-primary)]' : 'bg-[var(--talea-surface-inset)] text-[var(--talea-text-primary)]'}`}>
                         {isStory ? 'Story' : 'Doku'}
                       </span>
                       <span className="text-[11px] text-muted-foreground">{formatDate(group.createdAt)}</span>
@@ -1462,6 +1403,13 @@ function SignOutPanel() {
   );
 }
 
+/** How many can still be made today, as long as the month has coins at all. */
+function dayNote(day: CreditUsage, month: CreditUsage) {
+  if (day.remaining === null || (month.remaining !== null && month.remaining <= 0)) return undefined;
+  if (day.remaining <= 0) return 'Für heute reicht es. Morgen geht es weiter.';
+  return `Heute noch ${Math.min(day.remaining, month.remaining ?? day.remaining)}.`;
+}
+
 function BillingPanel() {
   const { t } = useTranslation();
   const backend = useBackend();
@@ -1486,19 +1434,15 @@ function BillingPanel() {
 
   const billing = profile?.billing ?? null;
   const currentPlan = billing?.plan ?? profile?.subscription ?? 'free';
-  const currentPlanMeta = PLAN_META[currentPlan];
-  const CurrentPlanIcon = currentPlanMeta.icon;
-  const periodStartLabel = useMemo(() => {
-    if (!billing?.periodStart) return '-';
-    return new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' }).format(new Date(billing.periodStart));
-  }, [billing?.periodStart]);
+  const trial = currentPlan === 'free' && Boolean(billing?.permissions.freeTrialActive);
+  const spent = [billing?.storyCredits, billing?.dokuCredits].some((usage) => usage && usage.remaining !== null && usage.remaining <= 0);
 
   return (
     <div className={settingsPanelClass}>
       <SettingsPanelHeader
-        eyebrow="Plan & Nutzung"
-        title="Abo & Nutzung"
-        subtitle="Dein Verbrauch, alle Kontingente und der passende Plan für deine Familie."
+        eyebrow="Abo & Münzen"
+        title="Euer Plan"
+        subtitle="Was auf eurer Karte ist und welcher Plan zu euch passt."
         icon={<CreditCard className="h-5 w-5" />}
         action={
           <Button type="button" variant="outline" onClick={loadBilling} disabled={isLoading} className="rounded-[1.1rem]">
@@ -1514,81 +1458,34 @@ function BillingPanel() {
         </div>
       ) : billing ? (
         <>
-          {/* Dein Plan: Status, Inklusiv-Leistungen und Trial-Hinweis in EINER Karte */}
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-lg p-5">
-            <div className={`absolute -top-14 -right-10 h-32 w-32 rounded-full blur-2xl opacity-40 bg-gradient-to-br ${currentPlanMeta.gradient}`} />
-            <div className="relative">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div className="flex items-center gap-3">
-                  <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${currentPlanMeta.gradient}`}>
-                    <CurrentPlanIcon className="h-5 w-5 text-white" />
-                  </span>
-                  <div>
-                    <p className="text-[14px] text-muted-foreground">{t('settings.billingCurrentPlan', 'Dein Plan')}</p>
-                    <h3 className="text-xl font-bold text-foreground">{PLAN_TITLES[currentPlan]}</h3>
-                    <p className="text-xs text-muted-foreground">Kontingentmonat: {periodStartLabel}</p>
-                  </div>
-                </div>
+          <div className="sub-scope space-y-6">
+            <LibraryCard
+              plan={currentPlan}
+              periodStart={billing.periodStart}
+              audio={`Audio-Dokus: ${AUDIO_ACCESS_LABELS[billing.audioLibrary.access]}`}
+              includes={[
+                ...(billing.permissions.canReadCommunityDokus ? ['Dokus anderer Familien lesen'] : []),
+                ...(billing.permissions.taviCanCreate ? ['Tavi schreibt Geschichten im Chat'] : []),
+              ]}
+            />
 
-                <div className="flex gap-2 flex-wrap">
-                  <span className={`text-xs font-semibold px-3 py-1 rounded-full ${billing.permissions.canReadCommunityDokus ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}`}>
-                    {billing.permissions.canReadCommunityDokus ? t('settings.billingCommunityActive', 'Community: aktiv') : t('settings.billingCommunityLocked', 'Community: gesperrt')}
-                  </span>
-                  <span className={`text-xs font-semibold px-3 py-1 rounded-full ${billing.audioLibrary.access === 'full' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>
-                    Audio: {AUDIO_ACCESS_LABELS[billing.audioLibrary.access]}
-                  </span>
-                </div>
-              </div>
+            {currentPlan === 'free' && (
+              <p className="flex items-start gap-3 rounded-2xl bg-[var(--talea-surface-inset)] px-4 py-3.5 text-[16px] leading-snug text-[var(--talea-text-primary)]">
+                <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" aria-hidden />
+                {trial
+                  ? t('settings.billingTrialActive', { days: billing.permissions.freeTrialDaysRemaining })
+                  : t('settings.billingTrialExpired')}
+              </p>
+            )}
 
-              {currentPlan === 'free' && (
-                <div
-                  className={`mt-4 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${
-                    billing.permissions.freeTrialActive
-                      ? 'border-[#A989F2]/30 bg-[#A989F2]/10 text-foreground'
-                      : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-200'
-                  }`}
-                >
-                  <Clock3 className="h-4 w-4 shrink-0" />
-                  <span>
-                    {billing.permissions.freeTrialActive
-                      ? t('settings.billingTrialActive', { days: billing.permissions.freeTrialDaysRemaining })
-                      : t('settings.billingTrialExpired')}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Verbrauch im aktuellen Monat */}
-          <div>
-            <h3 className="mb-3 text-sm font-bold text-foreground" style={{ fontFamily: taleaDisplayFont }}>
-              {t('settings.billingUsageTitle', 'Dein Verbrauch diesen Monat')}
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <UsageCard
-                title="Story-Münzen"
-                subtitle={`1 Story = 1 Münze · heute noch ${billing.dailyStoryCredits.remaining ?? '∞'}`}
-                usage={billing.storyCredits}
-                icon={<BookOpen className="w-4 h-4 text-white" />}
-                accentClass="bg-gradient-to-br from-[#A989F2] to-[#7C6BE3]"
-              />
-              <UsageCard
-                title="Doku-Münzen"
-                subtitle={`1 Doku = 1 Münze · heute noch ${billing.dailyDokuCredits.remaining ?? '∞'}`}
-                usage={billing.dokuCredits}
-                icon={<FileText className="w-4 h-4 text-white" />}
-                accentClass="bg-gradient-to-br from-[#2DD4BF] to-[#0EA5E9]"
-              />
-              <UsageCard
-                title="Tavi-Nachrichten"
-                subtitle={billing.permissions.taviCanCreate ? 'Tavi erstellt auch direkt im Chat' : 'Im kostenlosen Plan nur Chat'}
-                usage={billing.chatCredits}
-                icon={<Sparkles className="w-4 h-4 text-white" />}
-                accentClass="bg-gradient-to-br from-[#FF9B5C] to-[#FF6B9D]"
-              />
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              Münzen gelten für alle Kinderprofile zusammen und werden nur abgezogen, wenn eine Geschichte oder Doku erfolgreich erstellt wurde.
+            <section className="sub-card" aria-label="Eure Münzen">
+              <CoinLine icon="stories" title="Geschichten" usage={billing.storyCredits} note={dayNote(billing.dailyStoryCredits, billing.storyCredits)} />
+              <CoinLine icon="dokus" title="Dokus" usage={billing.dokuCredits} note={dayNote(billing.dailyDokuCredits, billing.dokuCredits)} />
+              <CoinLine icon="tavi" title="Nachrichten an Tavi" usage={billing.chatCredits} />
+            </section>
+            <p className="text-[15px] leading-6 text-[var(--talea-text-secondary)]">
+              Eine fertige Geschichte oder Doku kostet eine Münze. Geht etwas schief, bleibt die Münze auf der Karte.
+              {spent && !trial ? ' Am Ersten des nächsten Monats ist die Karte wieder voll.' : ''}
             </p>
           </div>
 

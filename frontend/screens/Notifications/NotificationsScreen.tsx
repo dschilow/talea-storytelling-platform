@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Archive, ArchiveRestore, ArrowUpRight, Bell, BellOff, Check, CheckCheck,
+  Archive, ArchiveRestore, ArrowRight, ArrowUpRight, Bell, BellOff, Check, CheckCheck,
   ChevronDown, Inbox, LoaderCircle, MailCheck, Pin, Plus, RefreshCw, Search, SlidersHorizontal, Trash2, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -45,6 +45,26 @@ function PreferencesPanel({ preferences, busy, onChange }: {
   );
 }
 
+/** The postmark carries the day the letter was posted. */
+function Postmark({ date }: { date: Date }) {
+  const arc = useId();
+  return (
+    <svg className="letter-postmark" viewBox="0 0 168 84" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="2.2">
+        {[22, 34, 46, 58].map((y) => <path key={y} d={`M84 ${y}q10 -7 20 0t20 0t20 0t20 0`} />)}
+        <circle cx="42" cy="42" r="38" strokeWidth="2.6" />
+        <circle cx="42" cy="42" r="25" strokeWidth="1.6" />
+      </g>
+      <path id={arc} d="M42 42m-29 0a29 29 0 0 1 58 0" fill="none" />
+      <g fill="currentColor" fontWeight="800" textAnchor="middle">
+        <text fontSize="9.5" letterSpacing="1.4"><textPath href={`#${arc}`} startOffset="50%">TALEA POST</textPath></text>
+        <text x="42" y="41" fontSize="14">{date.getDate()}.{date.getMonth() + 1}.</text>
+        <text x="42" y="54" fontSize="11">{date.getFullYear()}</text>
+      </g>
+    </svg>
+  );
+}
+
 function NotificationCard({ item, busy, isAdmin, onRead, onArchive, onOpen, onDelete }: {
   item: NotificationItem; busy: boolean; isAdmin: boolean;
   onRead: () => void; onArchive: () => void; onOpen: () => void; onDelete: () => void;
@@ -54,33 +74,39 @@ function NotificationCard({ item, busy, isAdmin, onRead, onArchive, onOpen, onDe
   const [imageFailed, setImageFailed] = useState(false);
   const [expanded, setExpanded] = useState(false);
   return (
-    <article className={`notification-card notification-kind-${item.kind} ${item.read ? '' : 'is-unread'}`} aria-label={`${item.title}${item.read ? '' : ', ungelesen'}`}>
-      <div className="notification-card-visual" aria-hidden="true">
-        {item.imageUrl && !imageFailed ? <img src={item.imageUrl} alt="" loading="lazy" onError={() => setImageFailed(true)} /> : <Icon size={27} strokeWidth={1.5} />}
+    <article className={`letter notification-kind-${item.kind} ${item.read ? 'is-read' : 'is-unread'}`} aria-label={`${item.title}${item.read ? '' : ', ungelesen'}`}>
+      <span className="letter-tear" aria-hidden="true" />
+      <div className="letter-post" aria-hidden="true">
+        <span className="letter-stamp">
+          <span className="letter-stamp-paper">
+            {item.imageUrl && !imageFailed ? <img src={item.imageUrl} alt="" loading="lazy" onError={() => setImageFailed(true)} /> : <span><Icon size={36} strokeWidth={1.6} /></span>}
+          </span>
+        </span>
+        <Postmark date={new Date(item.createdAt)} />
       </div>
-      <div className="notification-card-content">
+      <div className="letter-text">
         <div className="notification-card-meta">
+          {!item.read && <span className="letter-new">Neu</span>}
           <span className="notification-topic">{topic.label}</span>
           <span className="notification-meta-dot" aria-hidden="true">·</span>
           <time dateTime={new Date(item.createdAt).toISOString()} title={new Date(item.createdAt).toLocaleString('de-DE')}>{notificationDate(item.createdAt)}</time>
-          {item.pinned && <span className="notification-pin"><Pin size={11} /> Im Fokus</span>}
-          {!item.read && <span className="notification-unread-label"><span /> Neu</span>}
+          {item.pinned && <span className="notification-pin"><Pin size={12} /> Im Fokus</span>}
         </div>
         <h3>{item.title}</h3>
         <p className={`notification-card-body${item.body.length > 300 && !expanded ? ' is-collapsed' : ''}`}>{item.body}</p>
         {item.body.length > 300 && <button type="button" className="notification-expand" aria-expanded={expanded} disabled={busy} onClick={() => { setExpanded(!expanded); if (!expanded && !item.read) onRead(); }}>{expanded ? 'Weniger anzeigen' : 'Weiterlesen'}</button>}
-        <div className="notification-card-footer">
-          {item.href && <button type="button" className="notification-action" disabled={busy} onClick={onOpen}>{item.actionLabel || 'Mehr erfahren'}<ArrowUpRight size={16} /></button>}
-          <div className="notification-card-tools">
-            {item.read ? <span className="notification-read-label"><Check size={14} /> Gelesen</span> : (
-              <button type="button" className="notification-tool" disabled={busy} onClick={onRead} aria-label={`„${item.title}“ als gelesen markieren`} title="Als gelesen markieren"><CheckCheck size={17} /><span>Gelesen</span></button>
-            )}
-            <button type="button" className="notification-tool notification-icon-button" disabled={busy} onClick={onArchive}
-              aria-label={`${item.archived ? 'Wiederherstellen' : 'Archivieren'}: ${item.title}`} title={item.archived ? 'Zurück in den Eingang' : 'Archivieren'}>
-              {item.archived ? <ArchiveRestore size={17} /> : <Archive size={17} />}
-            </button>
-            {isAdmin && item.managed && <button type="button" className="notification-tool notification-icon-button" disabled={busy} onClick={onDelete} aria-label={`Für alle entfernen: ${item.title}`} title="Für alle entfernen"><Trash2 size={16} /></button>}
-          </div>
+      </div>
+      <div className="notification-card-footer">
+        {item.href && <button type="button" className="notification-action" disabled={busy} onClick={onOpen}>{item.actionLabel || 'Mehr erfahren'}<ArrowRight size={17} /></button>}
+        <div className="notification-card-tools">
+          {item.read ? <span className="notification-read-label"><Check size={15} /> Gelesen</span> : (
+            <button type="button" className="notification-tool" disabled={busy} onClick={onRead} aria-label={`„${item.title}“ als gelesen markieren`} title="Als gelesen markieren"><CheckCheck size={18} /><span>Gelesen</span></button>
+          )}
+          <button type="button" className="notification-tool notification-icon-button" disabled={busy} onClick={onArchive}
+            aria-label={`${item.archived ? 'Wiederherstellen' : 'Archivieren'}: ${item.title}`} title={item.archived ? 'Zurück in den Eingang' : 'Archivieren'}>
+            {item.archived ? <ArchiveRestore size={18} /> : <Archive size={18} />}
+          </button>
+          {isAdmin && item.managed && <button type="button" className="notification-tool notification-icon-button" disabled={busy} onClick={onDelete} aria-label={`Für alle entfernen: ${item.title}`} title="Für alle entfernen"><Trash2 size={17} /></button>}
         </div>
       </div>
     </article>
@@ -193,7 +219,7 @@ export default function NotificationsScreen() {
 
   return (
     <>
-    <AreaHeader icon="notifications" title="Mitteilungen" meta="Neue Folgen, neue Figuren und was andere mit euch teilen." />
+    <AreaHeader world="post" title="Mitteilungen" meta="Neue Folgen, neue Figuren und was andere mit euch teilen." />
     <div className="notifications-page">
       <div className="notification-layout">
         <section className="notification-inbox" aria-label="Mitteilungseingang">

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import path from 'path'
 import fs from 'fs'
 import { createRequire } from 'module'
@@ -26,6 +26,29 @@ function resolveClerkAuthChunk(): string {
 
 const clerkAuthChunkPath = resolveClerkAuthChunk()
 
+/**
+ * A chunk the entry needs must not import the entry back: it would run first and
+ * find React undefined, and the website stays white although the build succeeds.
+ */
+const noEntryCycle = (): Plugin => ({
+  name: 'talea-no-entry-cycle',
+  generateBundle(_, bundle) {
+    for (const entry of Object.values(bundle)) {
+      if (entry.type !== 'chunk' || !entry.isEntry) continue;
+      const seen = new Set<string>();
+      const queue = [...entry.imports];
+      while (queue.length) {
+        const name = queue.pop()!;
+        if (name === entry.fileName) this.error(`Import cycle through the entry chunk ${entry.fileName}; adjust manualChunks in vite.config.ts.`);
+        if (seen.has(name)) continue;
+        seen.add(name);
+        const chunk = bundle[name];
+        if (chunk?.type === 'chunk') queue.push(...chunk.imports);
+      }
+    }
+  },
+});
+
 export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
@@ -38,6 +61,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [
+    noEntryCycle(),
     {
       name: 'talea-dev-runtime-config',
       // Production generates this file in docker-entrypoint.sh. A missing
@@ -194,10 +218,12 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         // Dozens of individual icon chunks add round trips on mobile networks.
-        // Group icons, but keep React in the shared app graph to avoid cycles.
+        // Group icons. React stands alone (with the CommonJS helpers it needs): left
+        // to the bundler it can land in the entry, which the icons then import back.
         onlyExplicitManualChunks: true,
         manualChunks(id) {
           const normalized = id.replace(/\\/g, '/');
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(normalized) || normalized.includes('commonjsHelpers')) return 'react-vendor';
           if (normalized.includes('/node_modules/lucide-react/')) return 'icons';
           if (normalized.includes('/node_modules/three/')) return 'three-vendor';
         },

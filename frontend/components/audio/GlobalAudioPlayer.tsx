@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ListMusic, Loader2, Pause, Play, RotateCw, SkipForward, Volume2, X } from 'lucide-react';
+import { ListMusic, Loader2, Pause, Play, RotateCw, SkipForward, X } from 'lucide-react';
 
 import { useAudioPlayer } from '../../contexts/AudioPlayerContext';
-import { useTheme } from '../../contexts/ThemeContext';
 import { PlaylistDrawer } from './PlaylistDrawer';
-import { WaveformEqualizer } from './WaveformEqualizer';
+import { MiniRecord } from './RecordPlayer';
+import { OPEN_RECORD_PLAYER } from './openRecordPlayer';
 import { NowPlayingSheet, formatPlaybackTime } from './NowPlayingSheet';
 import { cn } from '@/lib/utils';
 import { OriginalsAudioCompletion } from '../../screens/Library/components/OriginalsAudioCompletion';
@@ -13,13 +13,12 @@ import { OriginalsAudioCompletion } from '../../screens/Library/components/Origi
 /**
  * All audio UI in one place, iOS-style:
  * - a floating glass mini player (phones: just above the tab bar; desktop:
- *   bottom centre) with artwork, title, play/pause and a hairline progress;
- * - tapping it opens NowPlayingSheet (big artwork, scrubber, transport, up next);
+ *   bottom centre) with the turning record, title, play/pause and progress;
+ * - tapping it opens NowPlayingSheet (record player, scrubber, up next);
  * - the queue (PlaylistDrawer) opens from the sheet or the desktop bar.
  */
 export const GlobalAudioPlayer: React.FC = () => {
   const reduceMotion = useReducedMotion();
-  const { resolvedTheme } = useTheme();
   const {
     track,
     isPlaying,
@@ -42,9 +41,12 @@ export const GlobalAudioPlayer: React.FC = () => {
   const openSheet = useCallback(() => setSheetOpen(true), []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
   useEffect(() => { if (originalsCompletion) setSheetOpen(false); }, [originalsCompletion]);
+  useEffect(() => {
+    window.addEventListener(OPEN_RECORD_PLAYER, openSheet);
+    return () => window.removeEventListener(OPEN_RECORD_PLAYER, openSheet);
+  }, [openSheet]);
 
   const isVisible = Boolean(track) || waitingForConversion;
-  const isDark = resolvedTheme === 'dark';
   const currentItem = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
   const title = waitingForConversion && !track ? 'Audio wird vorbereitet' : currentItem?.title || track?.title || 'Talea';
   const subtitle = currentItem?.parentStoryTitle || currentItem?.parentDokuTitle || track?.description || 'Talea Audio';
@@ -61,26 +63,14 @@ export const GlobalAudioPlayer: React.FC = () => {
     };
   }, [isVisible]);
 
-  const artwork = (size: string) => (
-    <span className={cn('relative shrink-0 overflow-hidden rounded-[10px] bg-[var(--talea-surface-inset)] shadow-sm', size)}>
-      {playDisabled ? (
-        <span className="flex h-full w-full items-center justify-center">
-          <Loader2 className="h-4 w-4 animate-spin text-[var(--primary)]" />
-        </span>
-      ) : coverUrl ? (
-        <img src={coverUrl} alt="" className="h-full w-full object-cover" />
-      ) : (
-        <span className="flex h-full w-full items-center justify-center">
-          <Volume2 className="h-4 w-4 text-[var(--talea-text-tertiary)]" />
-        </span>
-      )}
-      {isPlaying ? (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/30">
-          <WaveformEqualizer isPlaying isWaiting={false} isDark={isDark} size="sm" />
-        </span>
-      ) : null}
-    </span>
-  );
+  const artwork = (size: string) =>
+    playDisabled ? (
+      <span className={cn('flex shrink-0 items-center justify-center rounded-full bg-[var(--talea-surface-inset)]', size)}>
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" />
+      </span>
+    ) : (
+      <MiniRecord coverUrl={coverUrl} isPlaying={isPlaying} className={size} />
+    );
 
   const playButton = (
     <button
@@ -165,7 +155,7 @@ export const GlobalAudioPlayer: React.FC = () => {
                 aria-label={`${title} – Wiedergabe öffnen`}
                 className="talea-glass relative flex h-14 cursor-pointer items-center gap-3 rounded-full pl-2 pr-1.5"
               >
-                {artwork('h-10 w-10 rounded-full')}
+                {artwork('h-11 w-11')}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold text-[var(--talea-text-primary)]">{title}</span>
                   <span className="block truncate text-[12px] text-[var(--talea-text-secondary)]">{subtitle}</span>
@@ -186,7 +176,7 @@ export const GlobalAudioPlayer: React.FC = () => {
               <AnimatePresence>{isPlaylistDrawerOpen ? <PlaylistDrawer variant="desktop" /> : null}</AnimatePresence>
               <div className="talea-glass relative flex h-16 items-center gap-3 rounded-2xl px-2.5">
                 <button type="button" onClick={openSheet} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left" aria-label={`${title} – Wiedergabe öffnen`}>
-                  {artwork('h-11 w-11')}
+                  {artwork('h-12 w-12')}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold text-[var(--talea-text-primary)]">{title}</span>
                     <span className="block truncate text-[12px] text-[var(--talea-text-secondary)]">

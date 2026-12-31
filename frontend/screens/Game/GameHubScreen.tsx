@@ -10,8 +10,8 @@ import { QuizArena } from "./quiz/QuizArena";
 type TabId = "alibi" | "quiz";
 
 const TABS: { id: TabId; title: string; sub: string; img: string }[] = [
-  { id: "alibi", title: "Mitternachts-Alibi", sub: "Krimi-Partyspiel · 4–8 Spieler", img: "/game/keyart/alibi.webp" },
-  { id: "quiz", title: "Wissens-Quiz", sub: "Fragen aus den Dokus · allein", img: "/game/keyart/quiz.webp" },
+  { id: "alibi", title: "Mitternachts-Alibi", sub: "Krimi für 4 bis 8 am Tisch", img: "/game/keyart/alibi.webp" },
+  { id: "quiz", title: "Wissens-Quiz", sub: "Fragen aus den Dokus, auch allein", img: "/game/keyart/quiz.webp" },
 ];
 
 /**
@@ -44,7 +44,7 @@ const GameHubScreen: React.FC = () => {
                   <img src={t.img} alt="" draggable={false} />
                   <span className="game-box-label">
                     <span className="block text-[1.02rem] leading-[1.08] tracking-[-0.01em] sm:text-[1.6rem]" style={{ fontFamily: "var(--talea-font-display)" }}>{t.title}</span>
-                    <span className="mt-1 hidden text-[13px] opacity-85 sm:block">{t.sub}</span>
+                    <span className="mt-1 hidden text-[15px] opacity-90 sm:block">{t.sub}</span>
                   </span>
                 </span>
                 <span aria-hidden className="game-box-side" />

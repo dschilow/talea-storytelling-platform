@@ -37,7 +37,10 @@ import { AreaHeader, clothButtonClass, clothIconButtonClass } from '@/components
 import { useOpenBook } from '@/components/book/bookOpening';
 import { useBackend } from '../../hooks/useBackend';
 import { useAudioPlayer } from '../../contexts/AudioPlayerContext';
-import { AudioPlaybackControls } from '../../components/audio/AudioPlaybackControls';
+import { RecordSleeve } from '../../components/audio/RecordPlayer';
+import { openRecordPlayer } from '../../components/audio/openRecordPlayer';
+import { clothFor } from '@/components/book/bookCloth';
+import { playPaper } from '@/utils/paperSound';
 import type { Doku } from '../../types/doku';
 import type { AudioDoku } from '../../types/audio-doku';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -165,6 +168,7 @@ const AudioDokuCard: React.FC<{
     ] : []),
   ];
   return <DokuLibraryItem
+    id={doku.id}
     title={doku.title}
     cover={doku.coverImageUrl}
     eyebrow={doku.category || 'Audio-Doku'}
@@ -179,133 +183,49 @@ const AudioDokuCard: React.FC<{
   />;
 };
 
-// ────────────────────────────────────────────────────────────────────────────────
-// Audio Modal
+// The sleeve of one audio doku, taken from the shelf
 // ────────────────────────────────────────────────────────────────────────────────
 const AudioModal: React.FC<{
   doku: AudioDoku;
   onClose: () => void;
   onPlay: () => void;
-  isPlaying: boolean;
+  isCurrent: boolean;
   audioError: string | null;
-  palette: Palette;
-}> = ({ doku, onClose, onPlay, isPlaying, audioError, palette }) => {
+}> = ({ doku, onClose, onPlay, isCurrent, audioError }) => {
   const { t } = useTranslation();
   const returnFocusRef = useRef<HTMLElement | null>(
     document.activeElement instanceof HTMLElement ? document.activeElement : null,
   );
+  const facts = [doku.category, doku.ageGroup ? `Für ${doku.ageGroup} Jahre` : null].filter(Boolean).join(' · ');
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
-        className="block max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-3xl border p-0 motion-reduce:animate-none [&>button]:hidden"
-        style={{ borderColor: palette.border, background: palette.panel }}
+        data-cloth={clothFor(doku.id)}
+        className="rec-room block max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-[52rem] overflow-y-auto overflow-x-hidden rounded-[1.6rem] border-0 p-0 motion-reduce:animate-none [&>button]:hidden"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
+          // The record player that follows takes the focus itself.
+          if (document.querySelector('.rec-deck')) return;
           if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus({ preventScroll: true });
         }}
       >
-        <div
-          className="relative aspect-square w-full overflow-hidden"
-          style={{
-            background:
-              'linear-gradient(135deg, color-mix(in srgb, var(--talea-accent-lavender) 32%, var(--talea-surface-inset)) 0%, var(--talea-surface-inset) 70%)',
-          }}
-        >
-          {doku.coverImageUrl && (
-            <div
-              className="absolute inset-0 scale-110 opacity-60 blur-2xl"
-              style={{
-                backgroundImage: `url(${doku.coverImageUrl})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}
-              aria-hidden
-            />
-          )}
-          <div className="absolute inset-0 flex items-center justify-center p-4">
-            {doku.coverImageUrl ? (
-              <img
-                src={doku.coverImageUrl}
-                alt={doku.title}
-                className="h-full w-full rounded-2xl object-cover shadow-2xl"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center">
-                <Headphones className="h-16 w-16" style={{ color: palette.muted }} />
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--talea-brand-terracotta)]"
-            style={{
-              borderColor: 'var(--talea-media-chrome-border)',
-              background: 'var(--talea-media-chrome-bg)',
-              color: 'var(--talea-media-foreground)',
-            }}
-            aria-label={t('doku.closeModal', 'Audio Modal schließen')}
-          >
-            <X className="h-4 w-4" />
-          </button>
-
-          <div className="absolute left-3 top-3 z-10">
-            <span
-              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold"
-              style={{
-                borderColor: 'var(--talea-brand-cream)',
-                background: 'var(--talea-brand-cream)',
-                color: 'var(--talea-brand-brown)',
-              }}
-            >
-              <Mic className="h-3 w-3" />
-              Audio
-            </span>
-          </div>
-        </div>
-
-        <div className="space-y-4 p-5">
-          <DialogTitle className="text-xl font-semibold leading-tight" style={{ color: palette.text, fontFamily: headingFont }}>
-            {doku.title}
-          </DialogTitle>
-          <DialogDescription className="text-sm leading-relaxed" style={{ color: palette.muted }}>
-            {doku.description}
-          </DialogDescription>
-
-          {audioError && (
-            <div
-              role="status"
-              className="rounded-xl border p-3 text-sm"
-              style={{
-                borderColor: 'var(--talea-danger-border)',
-                background: 'var(--talea-danger-soft)',
-                color: 'var(--talea-danger)',
-              }}
-            >
-              {audioError}
-            </div>
-          )}
-
-          <div className="rounded-2xl border p-4" style={{ borderColor: palette.border, background: palette.soft }}>
-            {isPlaying ? (
-              <AudioPlaybackControls variant="full" showClose />
-            ) : (
-              <button
-                type="button"
-                onClick={onPlay}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold shadow-md transition-colors hover:brightness-95"
-                style={{
-                  borderColor: 'transparent',
-                  background: palette.primary,
-                  color: palette.primaryText,
-                }}
-              >
-                <Play className="h-4 w-4" fill="currentColor" />
-                {t('doku.audioPlay', 'Abspielen')}
-              </button>
-            )}
+        <button type="button" onClick={onClose} className="rec-key !absolute right-3 top-3 z-10 h-12 w-12" aria-label={t('doku.closeModal', 'Schließen')}>
+          <X className="h-5 w-5" />
+        </button>
+        <div className="grid items-center gap-7 p-6 pt-14 sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:gap-10 sm:p-10">
+          <RecordSleeve id={doku.id} coverUrl={doku.coverImageUrl} title={doku.title} />
+          <div className="min-w-0">
+            {facts ? <p className="text-[15px] font-semibold opacity-85">{facts}</p> : null}
+            <DialogTitle className="mt-1.5 text-[clamp(1.7rem,1.2rem+2vw,2.5rem)] font-normal leading-[1.06] tracking-[-0.015em] [text-wrap:balance]" style={{ fontFamily: headingFont }}>
+              {doku.title}
+            </DialogTitle>
+            <DialogDescription className="mt-3 text-[16px] leading-relaxed text-inherit opacity-90">{doku.description}</DialogDescription>
+            {audioError ? <p role="alert" className="mt-4 rounded-xl bg-[#fffaf0] px-4 py-3 text-[15px] font-semibold text-[#8a2d18]">{audioError}</p> : null}
+            <button type="button" onClick={onPlay} className="rec-key rec-key--play rec-key--wide mt-6 min-h-14 px-6 text-[16.5px] font-bold">
+              <Play className="h-5 w-5" fill="currentColor" aria-hidden />
+              {isCurrent ? t('doku.audioToPlayer', 'Zum Plattenspieler') : t('doku.audioPlay', 'Abspielen')}
+            </button>
           </div>
         </div>
       </DialogContent>
@@ -637,6 +557,8 @@ const TaleaDokusScreen: React.FC = () => {
         },
       ]);
     }
+    playPaper('needle');
+    openRecordPlayer();
   };
 
   const handleAddAudioToQueue = (doku: AudioDoku) => {
@@ -901,7 +823,7 @@ const TaleaDokusScreen: React.FC = () => {
         <div className={cn(taleaPageShellClass, 'relative z-10 space-y-5 pt-9 sm:space-y-6 sm:pt-12')}>
           <div id={`doku-panel-${activeTab}`} role="tabpanel" aria-labelledby={iconTabId('doku', activeTab)} className="min-w-0 space-y-6 sm:space-y-8">
           {showShelves && !isInitialLoading && (activeTab === 'audio' ? featuredAudio && !audioAccessMessage ? (
-            <LibraryHero key={featuredAudio.id} ariaLabel="Audio-Doku entdecken" imageUrl={featuredAudio.coverImageUrl}
+            <LibraryHero key={featuredAudio.id} ariaLabel="Audio-Doku entdecken" recordId={featuredAudio.id} imageUrl={featuredAudio.coverImageUrl}
               eyebrow={`Deine Hörwelt · ${audioShelfLabel(featuredAudio)}`} title={featuredAudio.title}
               text={featuredAudio.description} meta={featuredAudio.ageGroup ? `Für ${featuredAudio.ageGroup} Jahre · Audio-Doku` : 'Audio-Doku'}
               primary={{ label: featuredAudio.locked ? 'Mit Abo anhören' : 'Jetzt anhören', icon: <Play className="h-5 w-5 fill-current" />, onClick: () => handlePlayAudio(featuredAudio) }}
@@ -1212,17 +1134,20 @@ const TaleaDokusScreen: React.FC = () => {
         {audioModal && (
           <AudioModal
             doku={audioModal}
-            onClose={() => {
-              if (audioPlayer.track?.id === `audiodoku-${audioModal.id}`) audioPlayer.pause();
+            onClose={() => setAudioModal(null)}
+            onPlay={() => {
+              if (audioPlayer.track?.id === `audiodoku-${audioModal.id}`) {
+                if (!audioPlayer.isPlaying) audioPlayer.togglePlay();
+                openRecordPlayer();
+              } else {
+                handlePlayAudio(audioModal);
+                // A missing file is explained here; a plan limit opens its own window.
+                if (!audioModal.locked && !audioModal.audioUrl) return;
+              }
               setAudioModal(null);
             }}
-            onPlay={() => {
-              if (audioModal.locked) setAudioModal(null);
-              handlePlayAudio(audioModal);
-            }}
-            isPlaying={audioPlayer.track?.id === `audiodoku-${audioModal.id}`}
+            isCurrent={audioPlayer.track?.id === `audiodoku-${audioModal.id}`}
             audioError={audioError}
-            palette={palette}
           />
         )}
       </SignedIn>

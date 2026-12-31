@@ -263,39 +263,6 @@ export const TaleaMetricPill: React.FC<{
   </div>
 );
 
-/**
- * Wizard progress as one slim segmented bar plus "Schritt 2 von 7 · Label".
- * A row of seven labelled circles wrapped onto three lines on a phone.
- */
-export const TaleaProgressSteps: React.FC<{
-  steps: Array<{ id: string; label: string }>;
-  activeIndex: number;
-}> = ({ steps, activeIndex }) => {
-  const current = steps[Math.min(Math.max(activeIndex, 0), steps.length - 1)];
-  return (
-    <div className="w-full" role="group" aria-label="Fortschritt">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="truncate text-[15px] font-semibold text-[var(--talea-text-primary)]">{current?.label}</span>
-        <span className="shrink-0 text-[13px] font-medium tabular-nums text-[var(--talea-text-tertiary)]">
-          Schritt {activeIndex + 1} von {steps.length}
-        </span>
-      </div>
-      <div className="mt-2.5 flex gap-1" aria-hidden>
-        {steps.map((step, index) => (
-          <span
-            key={step.id}
-            className={cn(
-              "h-1 flex-1 rounded-full transition-colors duration-300",
-              index <= activeIndex ? "bg-[var(--primary)]" : "bg-[var(--talea-progress-track)]"
-            )}
-          />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-/** One shimmering placeholder block in the warm skeleton tone (never a blue-grey box). */
 export const TaleaSkeletonBlock: React.FC<{ className?: string }> = ({ className }) => (
   <span aria-hidden className={cn("talea-shimmer block rounded-lg bg-[var(--talea-media-skeleton)]", className)} />
 );

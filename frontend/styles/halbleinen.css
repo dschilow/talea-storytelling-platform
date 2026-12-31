@@ -46,6 +46,8 @@ body { font-variant-numeric: lining-nums; }
 :root {
   --talea-font-hand: 'Playwrite DE Grund', 'Young Serif', cursive;
   --talea-linen: url('/textures/book/linen.webp');
+  /* One wire ring with its hole, 34 × 46: the binding of a field pad. */
+  --talea-rings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='46'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%235f625f'/%3E%3Cstop offset='.4' stop-color='%23f4f3ee'/%3E%3Cstop offset='1' stop-color='%2374766f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='10.5' y='30' width='13' height='9' rx='4.5' fill='%232a2119' fill-opacity='.72'/%3E%3Cpath d='M14 35V9.5a3 4.5 0 0 1 6 0V35' fill='none' stroke='%231e1710' stroke-opacity='.28' stroke-width='4' transform='translate(1.5 1.5)'/%3E%3Cpath d='M14 35V9.5M20 9.5V35' fill='none' stroke='url(%23g)' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M14 35V9.5a3 4.5 0 0 1 6 0V35' fill='none' stroke='%23b9bab3' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M13.3 33V9.5a3.7 5 0 0 1 3-4.7' fill='none' stroke='%23fff' stroke-opacity='.75' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E");
   --talea-paper-grain: url('/textures/book/paper.webp');
   --talea-foil: #f4dcae;
   --talea-book-paper: #fffaf0;
@@ -597,6 +599,8 @@ body { font-variant-numeric: lining-nums; }
 .ah-vista--solo .pv-cast { height: 74%; }
 @media (min-width: 768px) {
   .ah--vista .ah-title { font-size: clamp(2.8rem, 4.5vw, 4.9rem); }
+  /* A long title breaks before it runs into the paper world. */
+  .ah--sub .ah-title { max-width: max(19rem, calc(100vw - 19rem - clamp(18rem, 36vw, 33rem))); text-wrap: balance; }
   .ah--vista > .mx-auto { min-height: 19.5rem; display: flex; flex-direction: column; justify-content: flex-end; }
 }
 @media (max-width: 767px) {
@@ -762,6 +766,26 @@ body { font-variant-numeric: lining-nums; }
 }
 
 .book-opening-stage .tb { perspective-origin: 50% 40%; perspective: 2200px; }
+
+/* The linen table of the page book (PagedBook.css): shelf and reader share it. */
+.book-opening-table {
+  background-color: color-mix(in oklab, var(--cloth-deep) 78%, #140a05);
+  background-image: radial-gradient(90% 75% at 34% 8%, rgba(255, 232, 192, 0.24), transparent 70%), var(--talea-linen);
+  background-size: auto, 256px;
+}
+
+.dark .book-opening-table {
+  background-color: color-mix(in oklab, var(--cloth-deep) 38%, #0b0705);
+  background-image: radial-gradient(80% 60% at 40% 0%, rgba(255, 214, 150, 0.1), transparent 70%), var(--talea-linen);
+}
+.book-opening-table ~ .book-opening-stage .tb-inside {
+  background-color: var(--cloth);
+  background-image: radial-gradient(80% 60% at 45% 40%, rgba(255, 240, 214, 0.2), transparent 75%), var(--talea-linen);
+  background-size: auto, 256px;
+}
+
+.book-opening-spread { background: linear-gradient(to right, transparent 47%, rgba(60, 32, 16, 0.3) 50%, transparent 53%), #fffaf0; }
+.dark .book-opening-spread { background: #211a15; }
 
 /* ── Navigation: a ribbon over the open tab, a cloth spine in the sidebar ── */
 .talea-nav-ribbon {
@@ -985,6 +1009,8 @@ body { font-variant-numeric: lining-nums; }
 .lib-hero-title { font-size: min(clamp(2rem, 1.2rem + 2.9vw, 3.9rem), calc(100cqi / (var(--word, 10) * 0.66))); overflow-wrap: break-word; }
 .lib-hero-board { display: none; }
 
+.lib-hero-record { display: block; width: min(100%, 27rem); }
+@media (min-width: 900px) { .lib-hero-record { width: clamp(20rem, 34vw, 28rem); margin-block: 0.5rem 1rem; } }
 .lib-hero-print {
   display: block;
   width: min(100%, 30rem);
@@ -1060,83 +1086,90 @@ body { font-variant-numeric: lining-nums; }
 @keyframes self-bar { from { transform: scaleX(0); } }
 .self-card-bar { transform-origin: 0 50%; animation: self-bar 0.9s var(--book-ease) both; }
 
-/* ── Dokus: prints from the field book, records for the ears ──────────────── */
+/* ── Dokus: field pads to read, records for the ears ──────────────── */
 .doku-item { --tilt: -0.9deg; }
 .doku-item:nth-child(3n + 2) { --tilt: 0.7deg; }
 .doku-item:nth-child(3n) { --tilt: -0.3deg; }
 .doku-item:nth-child(4n) { --tilt: 1deg; }
 
-.doku-frame { position: relative; display: block; transition: transform 0.45s var(--book-ease), box-shadow 0.45s; }
-.doku-picture { position: relative; z-index: 1; display: block; aspect-ratio: 1; overflow: hidden; background: var(--talea-media-skeleton); }
-.doku-caption { display: block; }
-
-.doku-item--print .doku-frame {
-  padding: 0.55rem;
-  transform: rotate(var(--tilt));
-  border-radius: 3px;
-  background: var(--talea-surface-primary);
-  box-shadow: 0 0 0 1px rgba(62, 40, 31, 0.06), 0 1px 2px rgba(62, 40, 31, 0.12), 0 20px 26px -20px rgba(62, 40, 31, 0.6);
+/* A field pad on the shelf: cardboard, rings, a taped photo and a label. The
+   reader opens the same object at full size (components/notepad). */
+.pad {
+  --band: #4f6426;
+  position: relative;
+  display: block;
+  padding-top: 0.55rem;
+  container-type: inline-size;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.45s var(--book-ease);
 }
-.doku-item--print .doku-caption { padding: 0.75rem 0.35rem 0.55rem; }
-.doku-item--audio .doku-caption { padding: 0.85rem 0.1rem 0; }
-.doku-item--audio .doku-picture { width: 87%; border-radius: 4px; box-shadow: 6px 14px 22px -14px rgba(30, 16, 8, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.pad[data-band='1'] { --band: #b04a2c; }
+.pad[data-band='2'] { --band: #21566a; }
+.pad[data-band='3'] { --band: #c98a1d; }
 
-/* The record: peeks out of the sleeve, slides out and turns under the pointer. */
-.doku-disc {
+.pad-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 100 / 134;
+  padding: 11cqi 14cqi 6cqi 7cqi;
+  border-radius: 4px 6px 7px 5px;
+  background-color: #c89f69;
+  background-image: radial-gradient(90% 70% at 30% 10%, rgba(255, 240, 206, 0.36), transparent 70%), var(--talea-paper-grain);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 224, 0.6),
+    inset 0 -1px 0 rgba(80, 46, 10, 0.4),
+    0 1.5px 0 #f4ecd9, 0 3px 0 #d8c8a6, 0 4.5px 0 #f4ecd9, 0 6px 0 #8f6a3b,
+    0 24px 24px -16px rgba(62, 40, 14, 0.72);
+}
+.dark .pad-board { background-color: #87663d; box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.25), 0 1.5px 0 #8f8774, 0 3px 0 #5d5646, 0 4.5px 0 #8f8774, 0 6px 0 #3f2d17, 0 24px 24px -16px rgba(0, 0, 0, 0.9); }
+
+/* The rubber band. */
+.pad-board::after {
+  content: '';
   position: absolute;
   top: 0;
-  right: 0;
-  width: 87%;
-  aspect-ratio: 1;
-  padding: 2.5%;
-  transition: transform 0.6s var(--book-ease);
+  bottom: 0;
+  right: 5cqi;
+  width: 4cqi;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), transparent 40%, rgba(0, 0, 0, 0.36)), var(--band);
+  box-shadow: 1.5px 0 3px -1px rgba(40, 24, 4, 0.6);
 }
-.doku-disc i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #f6ead6 0 3%, transparent 3.4%),
-    radial-gradient(circle, #93a75c 0 17%, #566b2c 17.4% 18.4%, transparent 18.8%),
-    conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.2) 13%, transparent 19% 50%, rgba(255, 255, 255, 0.16) 57%, transparent 64%),
-    repeating-radial-gradient(circle, #241a16 0 1.4px, #372a24 1.4px 2.8px);
-  box-shadow: 0 10px 16px -9px rgba(20, 10, 5, 0.75);
-}
-@keyframes doku-spin { to { transform: rotate(360deg); } }
 
+.pad-rings { position: absolute; z-index: 2; top: 0; left: 4cqi; right: 4cqi; height: 23px; background: var(--talea-rings) 0 0 / 17px 23px round; pointer-events: none; }
+
+.pad-photo { position: relative; display: block; flex: none; width: 100%; padding: 2.6cqi 2.6cqi 5cqi; background: #fffefa; box-shadow: 0 1px 2px rgba(50, 30, 6, 0.3), 0 8px 10px -7px rgba(50, 30, 6, 0.7); transform: rotate(-1.5deg); }
+.pad-photo::before { content: ''; position: absolute; z-index: 1; top: -3.4cqi; left: 50%; width: 26cqi; height: 7cqi; margin-left: -13cqi; transform: rotate(2.6deg); background: rgba(231, 208, 138, 0.84); box-shadow: 0 1px 1px rgba(50, 36, 12, 0.18); clip-path: polygon(0 0, 3% 25%, 0 50%, 3% 75%, 0 100%, 100% 100%, 97% 75%, 100% 50%, 97% 25%, 100% 0); }
+.pad-photo > .pad-picture { position: relative; display: block; aspect-ratio: 1 / 0.86; overflow: hidden; background: color-mix(in srgb, var(--band) 16%, #fffefa); }
+.pad-picture > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pad-picture img { object-fit: cover; object-position: 50% 28%; }
+
+.pad-label { display: flex; flex-direction: column; justify-content: center; flex: 1; min-height: 0; margin-top: 4.5cqi; padding: 2.4cqi 4cqi; border-radius: 2px; background: #fffdf4; color: #2a2d26; box-shadow: inset 0 0 0 1px rgba(80, 50, 14, 0.14), 0 3px 5px -3px rgba(50, 30, 6, 0.6); }
+.pad-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-family: var(--talea-font-display); font-size: var(--pad-title, 9cqi); line-height: 1.08; letter-spacing: -0.01em; overflow-wrap: break-word; }
+.pad-meta { display: block; overflow: hidden; margin-top: 1.15rem; font-size: 13px; line-height: 1.35; color: var(--talea-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.pad--blank .pad-picture { display: grid; place-items: center; outline: 1.5px dashed color-mix(in srgb, #566b2c 48%, transparent); outline-offset: -0.5rem; }
+.pad--blank .pad-picture > * { position: static; width: 38%; height: 38%; color: #566b2c; transition: transform 0.5s var(--book-spring); }
+
+.doku-hit:active .pad { transform: rotate(0deg) scale(0.98); }
 @media (hover: hover) and (pointer: fine) {
-  .doku-hit:hover .doku-frame { transform: translateY(-5px) rotate(0deg); }
-  .doku-item--print .doku-hit:hover .doku-frame { box-shadow: 0 0 0 1px rgba(62, 40, 31, 0.06), 0 30px 34px -22px rgba(62, 40, 31, 0.68); }
-  .doku-hit:hover .doku-disc { transform: translateX(12%); }
-  .doku-hit:hover .doku-disc i { animation: doku-spin 3.4s linear infinite; }
+  .doku-hit:hover .pad { transform: translateY(-6px) rotate(0deg); }
+  .doku-hit:hover .pad--blank .pad-picture > * { transform: scale(1.12) rotate(6deg); }
 }
-.doku-hit:focus-visible { outline: none; }
-.doku-hit:focus-visible .doku-frame { outline: 3px solid var(--primary); outline-offset: 5px; }
+.doku-hit:focus-visible .pad-board { outline: 3px solid var(--primary); outline-offset: 6px; }
 
-/* Prints on the start page: four in a row, on a phone they are pushed along. */
+/* On the way to the reader: only the bare cardboard grows, the photo stays behind. */
+.pad-fly { position: absolute; transform-origin: 0 0; border-radius: 6px; background-color: #c89f69; background-image: radial-gradient(90% 70% at 30% 10%, rgba(255, 240, 206, 0.36), transparent 70%), var(--talea-paper-grain); box-shadow: 0 24px 40px -16px rgba(8, 14, 2, 0.75); }
+.dark .pad-fly { background-color: #5a452b; }
+.pad-fly-print { position: absolute; transform-origin: 50% 50%; }
+
+.doku-hit:focus-visible { outline: none; }
+
+
+/* Pads on the start page: four in a row, on a phone they are pushed along. */
 .doku-pins { display: flex; gap: 1.1rem; margin-inline: -1rem; padding: 1.1rem 1rem 1.8rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: none; }
 .doku-pins::-webkit-scrollbar { display: none; }
 .doku-pins > * { flex: 0 0 min(66vw, 15rem); scroll-snap-align: start; }
 @media (min-width: 900px) { .doku-pins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8rem; margin-inline: 0; padding-inline: 0.2rem; overflow: visible; } }
-.doku-pins .doku-frame::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: -0.72rem;
-  left: 50%;
-  width: 4.6rem;
-  height: 1.35rem;
-  transform: translateX(-50%) rotate(calc(var(--tilt) * -2.4));
-  background: color-mix(in srgb, #8fa353 46%, #fbeecb);
-  opacity: 0.88;
-  clip-path: polygon(0 8%, 3% 0, 6% 9%, 94% 0, 97% 8%, 100% 0, 100% 92%, 97% 100%, 94% 91%, 6% 100%, 3% 92%, 0 100%);
-}
-.doku-blank .doku-picture { display: grid; place-items: center; background: color-mix(in srgb, #566b2c 15%, var(--talea-surface-inset)); outline: 1.5px dashed color-mix(in srgb, #566b2c 48%, transparent); outline-offset: -0.7rem; }
-.doku-blank-glyph { width: 34%; height: 34%; color: #566b2c; transition: transform 0.5s var(--book-spring); }
-.dark .doku-blank-glyph { color: #b9cf8a; }
-.doku-blank:hover .doku-blank-glyph { transform: scale(1.12) rotate(6deg); }
-
 /* The two kinds of stories in the wizard, each as a little paper stage. */
 .kind-stage { position: relative; display: block; height: 8.6rem; overflow: hidden; background-color: var(--cloth); background-image: var(--talea-linen); background-size: 256px; }
 .kind-stage .kind-vista { left: 50%; width: 11.4rem; margin-left: -5.7rem; }
@@ -1182,8 +1215,7 @@ body { font-variant-numeric: lining-nums; }
   position: relative;
   display: block;
   text-align: left;
-  opacity: 0.86;
-  transition: transform 0.4s var(--book-ease), opacity 0.3s;
+  transition: transform 0.4s var(--book-ease);
 }
 .game-box-lid {
   position: relative;
@@ -1195,8 +1227,9 @@ body { font-variant-numeric: lining-nums; }
   color: var(--on-cloth);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
-.game-box-lid img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-@media (min-width: 640px) { .game-box-lid img { aspect-ratio: 5 / 2; } }
+.game-box-lid img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: filter 0.3s; }
+.game-box:not([aria-selected='true']):not(:hover) .game-box-lid img { filter: saturate(0.72) brightness(0.86); }
+@media (min-width: 640px) { .game-box-lid img { aspect-ratio: 3.1 / 1; } }
 .game-box-label {
   display: block;
   min-height: 4.4rem;
@@ -1214,14 +1247,14 @@ body { font-variant-numeric: lining-nums; }
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 60%), var(--cloth-deep);
   box-shadow: 0 18px 20px -10px rgba(24, 12, 5, 0.55);
 }
-.game-box[aria-selected='true'] { opacity: 1; transform: translateY(-9px); }
+.game-box[aria-selected='true'] { transform: translateY(-9px); }
 .game-box[aria-selected='true'] .game-box-lid { box-shadow: 0 0 0 3px var(--talea-page-solid), 0 0 0 6px var(--cloth); }
-.game-box:not([aria-selected='true']):hover { opacity: 1; transform: translateY(-3px); }
+.game-box:not([aria-selected='true']):hover { transform: translateY(-3px); }
 .game-box:focus-visible { outline: 3px solid var(--primary); outline-offset: 9px; border-radius: 7px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .self-card-bar, .doku-hit:hover .doku-disc i { animation: none; }
-  .doku-frame, .doku-disc, .game-box { transition: none; }
+  .self-card-bar { animation: none; }
+  .pad, .pad-picture > *, .game-box { transition: none; }
 }
 
 /* ── Talea Originals: landscape volumes, the billboard and the series page ── */

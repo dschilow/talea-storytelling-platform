@@ -12,11 +12,12 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { AnimatePresence, motion } from 'framer-motion';
 import * as THREE from 'three';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, X } from 'lucide-react';
 import { useAuth } from '@clerk/clerk-react';
 import { CosmosStarCenter } from './CosmosStarCenter';
 import { CosmosPlanetDomain, PLANET_GROWTH_DURATION, type PlanetGrowthOverride } from './CosmosPlanetDomain';
 import { CosmosOrbitRig } from './CosmosOrbitRig';
-import { CosmosCameraController } from './CosmosCameraController';
+import { CosmosCameraController, overviewTopEdge } from './CosmosCameraController';
 import { CosmosStarfield } from './CosmosStarfield';
 import { CosmosShootingStars } from './CosmosShootingStars';
 import { CosmosDeepSpaceBackdrop } from './CosmosDeepSpaceBackdrop';
@@ -29,6 +30,10 @@ import {
   type TopicSuggestionItemDTO,
 } from './apiCosmosClient';
 import { SuggestionDrawer } from './SuggestionDrawer';
+import { CosmosConstellations } from './CosmosConstellations';
+import { PlanetPlate, StageDots } from './PlanetPlate';
+import { arrangeLabels } from './labelPlaces';
+import './atlas.css';
 import {
   getDomainById,
   getDomainLearningPreset,
@@ -59,7 +64,6 @@ interface Props {
   cameraModeOverride?: CameraMode;
   onCameraModeChange?: (mode: CameraMode) => void;
   onFocusAvailabilityChange?: (hasFocusedDomain: boolean) => void;
-  showInternalModeTabs?: boolean;
   onSceneReady?: () => void;
   /** Planet to fly to once the scene is ready (e.g. /cosmos?planet=nature). */
   initialFocusDomainId?: string | null;
@@ -88,7 +92,6 @@ export const CosmosSceneRoot: React.FC<Props> = ({
   cameraModeOverride,
   onCameraModeChange,
   onFocusAvailabilityChange,
-  showInternalModeTabs = true,
   onSceneReady,
   initialFocusDomainId = null,
   onSceneFailed,
@@ -127,6 +130,7 @@ export const CosmosSceneRoot: React.FC<Props> = ({
     width: typeof window === 'undefined' ? 1280 : window.innerWidth,
     height: typeof window === 'undefined' ? 800 : window.innerHeight,
   }));
+  const rootRef = useRef<HTMLDivElement>(null);
   const domainPositionMapRef = useRef<Map<string, [number, number, number]>>(new Map());
   const orbitAnglesRef = useRef<Map<string, number>>(new Map());
   const topicTimelineCacheRef = useRef<Map<string, TopicTimelineDTO>>(new Map());
@@ -592,10 +596,10 @@ export const CosmosSceneRoot: React.FC<Props> = ({
         setActiveIslands(domainTopics.activeIslands || []);
         setOtherTopics(domainTopics.otherTopics || []);
         setSelectedTopic((current) => {
-          if (current && domainTopics.activeIslands.some((island) => island.topicId === current.topicId)) {
+          if (current && (domainTopics.activeIslands || []).some((island) => island.topicId === current.topicId)) {
             return current;
           }
-          return domainTopics.activeIslands[0] || null;
+          return domainTopics.activeIslands?.[0] || null;
         });
       } catch (error) {
         if (!active) return;
@@ -671,6 +675,13 @@ export const CosmosSceneRoot: React.FC<Props> = ({
     };
   }, [activeAvatarId, activeChildId, cameraMode, compact, getToken, selectedTopic]);
 
+  // Names step aside for each other while the worlds move.
+  useEffect(() => {
+    if (cameraMode !== 'system') return;
+    const timer = window.setInterval(() => rootRef.current && arrangeLabels(rootRef.current), 260);
+    return () => window.clearInterval(timer);
+  }, [cameraMode]);
+
   const [webglSupported] = useState(() => {
     try {
       const canvas = document.createElement('canvas');
@@ -730,7 +741,7 @@ export const CosmosSceneRoot: React.FC<Props> = ({
   const currentGrowthDomain = currentGrowth ? getDomainById(currentGrowth.domainId, sceneDomains) ?? null : null;
 
   return (
-    <div className="relative w-full" style={{ height }}>
+    <div ref={rootRef} className="relative w-full" style={{ height }}>
       <CosmosCanvasBoundary fallback={fallbackList} onError={onSceneFailed}>
       <Canvas
         camera={{
@@ -802,6 +813,7 @@ export const CosmosSceneRoot: React.FC<Props> = ({
             twinkleStrength={0.4}
             opacity={0.45}
           />
+          <CosmosConstellations dimmed={cameraMode !== 'system'} horizon={overviewTopEdge(viewport.width, viewport.height)} />
           {!compact && effectsEnabled && <CosmosShootingStars />}
 
           <SceneReadyProbe onReady={handleSceneReady} />
@@ -937,8 +949,7 @@ export const CosmosSceneRoot: React.FC<Props> = ({
         <button
           type="button"
           onClick={finishGrowth}
-          className="absolute right-3 z-40 rounded-xl border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] font-bold text-white/70 backdrop-blur hover:text-white"
-          style={{ bottom: 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem))' }}
+          className="atlas-key atlas-key--quiet absolute bottom-8 right-8 z-40"
         >
           Überspringen
         </button>
@@ -966,38 +977,20 @@ export const CosmosSceneRoot: React.FC<Props> = ({
                     domainPositionMapRef.current.get(nextStepDomain.id) ?? [0, 0, 0]
                   )
                 }
-                className="absolute left-1/2 z-30 flex w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-3 rounded-2xl border px-3.5 py-3 text-left backdrop-blur-xl active:scale-[0.98]"
-                style={{
-                  bottom: 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem))',
-                  borderColor: `${nextStepDomain.color}44`,
-                  background: 'linear-gradient(135deg, rgba(13,14,34,0.88) 0%, rgba(24,19,50,0.9) 100%)',
-                  boxShadow: `0 16px 44px rgba(0,0,0,0.45), 0 0 30px ${nextStepDomain.color}22`,
-                }}
+                className="atlas-sheet atlas-center atlas-next"
+                style={{ x: '-50%' }}
+                data-cosmos-sheet
               >
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
-                  style={{ background: `${nextStepDomain.color}26`, border: `1px solid ${nextStepDomain.color}55` }}
-                >
-                  {nextStepDomain.icon}
-                </span>
+                <PlanetPlate planetType={nextStepDomain.planetType} stage={nextStep.evolution.stage} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/50">
-                    Dein nächster Schritt
-                  </span>
-                  <span className="block truncate text-sm font-extrabold text-white">
+                  <b>{nextStepDomain.label}</b>
+                  <small>
                     {nextStep.evolution.stage === 0
-                      ? `Entdecke ${nextStepDomain.label}`
-                      : `${nextStepDomain.label}: noch ${nextStep.evolution.pointsToNext} ⭐`}
-                  </span>
-                  <span className="block truncate text-[11px] font-semibold" style={{ color: nextStepDomain.color }}>
-                    {nextStep.evolution.stage === 0
-                      ? 'Aus Sternenstaub wird ein Planet'
-                      : `bis Stufe ${nextStep.evolution.stage + 1}: ${nextStep.evolution.next?.name ?? ''}`}
-                  </span>
+                      ? 'Mach aus Sternenstaub einen Planeten'
+                      : `Noch ${nextStep.evolution.pointsToNext} ${nextStep.evolution.pointsToNext === 1 ? 'Punkt' : 'Punkte'} bis „${nextStep.evolution.next?.name ?? ''}“`}
+                  </small>
                 </span>
-                <span className="text-lg text-white/50" aria-hidden>
-                  ›
-                </span>
+                <ArrowRight aria-hidden />
               </motion.button>
             )}
         </AnimatePresence>
@@ -1011,32 +1004,18 @@ export const CosmosSceneRoot: React.FC<Props> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               transition={{ type: 'spring', stiffness: 240, damping: 26, delay: 0.6 }}
-              className="absolute left-1/2 z-40 w-[min(92vw,26rem)] -translate-x-1/2"
-              style={{ bottom: 'max(1.25rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))' }}
+              className="atlas-sheet atlas-center text-center"
+              style={{ x: '-50%' }}
+              data-cosmos-sheet
             >
-              <div
-                className="rounded-3xl border border-white/12 p-5 text-center backdrop-blur-xl"
-                style={{
-                  background: 'linear-gradient(160deg, rgba(14,16,40,0.94) 0%, rgba(24,18,52,0.96) 100%)',
-                  boxShadow: '0 24px 70px rgba(0,0,0,0.55), 0 0 60px rgba(168,85,247,0.18)',
-                }}
-              >
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#f3c3a6]/80">
-                  Willkommen
-                </p>
-                <h3 className="mt-1 text-xl font-extrabold text-white">Dein Lernkosmos</h3>
-                <p className="mt-2 text-sm font-semibold leading-relaxed text-white/75">
-                  Jede Welt wächst, wenn du lernst: aus Sternenstaub werden Planeten mit Ozeanen,
-                  Wolken und Leben. Jedes Thema kreist als Mond um seinen Planeten.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowIntro(false)}
-                  className="mt-4 w-full rounded-full bg-[var(--talea-brand-cream)] px-4 py-3 text-[15px] font-semibold text-[var(--talea-brand-brown)] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.7)] active:scale-[0.98]"
-                >
-                  Los geht's!
-                </button>
+              <div className="atlas-grow" aria-hidden>
+                <PlanetPlate planetType="lush" stage={0} />
+                <ArrowRight data-arrow />
+                <PlanetPlate planetType="lush" stage={7} />
               </div>
+              <h2 className="atlas-title">Deine eigenen Welten</h2>
+              <p className="atlas-text mt-2">Jede Doku und jede Geschichte lässt eine Welt wachsen. Jedes neue Thema wird ein Mond.</p>
+              <button type="button" onClick={() => setShowIntro(false)} className="atlas-key mt-4 w-full">Los geht’s!</button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1045,8 +1024,7 @@ export const CosmosSceneRoot: React.FC<Props> = ({
       {!compact && focusedDomain && (
         <SuggestionDrawer
           open={isSuggestionDrawerOpen}
-          title={`Weiterlernen in ${focusedDomain.label}`}
-          subtitle="Wähle ein Thema oder lass dir ein neues vorschlagen."
+          title={focusedDomain.label}
           items={suggestions?.items || []}
           isLoading={isLoadingSuggestions}
           isRefreshing={isRefreshingSuggestions}
@@ -1061,116 +1039,23 @@ export const CosmosSceneRoot: React.FC<Props> = ({
       )}
 
       {!compact && isChildInfoVisible && (
-        <div
-          className="absolute left-3 right-3 top-20 z-40 md:left-6 md:right-auto md:top-20 md:w-[24rem]"
-          style={{
-            top: 'max(6.25rem, calc(env(safe-area-inset-top, 0px) + 5.4rem))',
-          }}
-        >
-          <div
-            className="rounded-3xl border border-white/15 p-4 md:p-5 backdrop-blur-xl"
-            style={{
-              background: 'linear-gradient(145deg, rgba(11,16,36,0.92) 0%, rgba(18,24,52,0.95) 100%)',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.45)',
-            }}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                {cosmosState.avatarImageUrl && (
-                  <img
-                    src={cosmosState.avatarImageUrl}
-                    alt=""
-                    className="h-12 w-12 rounded-2xl border border-amber-200/40 object-cover"
-                    style={{ boxShadow: '0 0 18px rgba(251,191,36,0.35)' }}
-                  />
-                )}
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200/70">
-                    Dein Wissensstern
-                  </p>
-                  <h3 className="mt-0.5 text-lg font-extrabold text-white">
-                    {cosmosState.childName || 'Du'}
-                  </h3>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsChildInfoVisible(false)}
-                className="rounded-lg border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                Schließen
-              </button>
+        <div className="atlas-sheet atlas-center" style={{ transform: 'translateX(-50%)' }} data-cosmos-sheet>
+          <div className="atlas-head">
+            {cosmosState.avatarImageUrl && <img src={cosmosState.avatarImageUrl} alt="" className="h-16 w-16 rounded-full object-cover object-top" />}
+            <div className="min-w-0 flex-1">
+              <h2 className="atlas-title">{cosmosState.childName || 'Dein Stern'}</h2>
+              <p className="atlas-sub">Alle Welten kreisen um dich.</p>
             </div>
-            <p className="mt-2 text-xs text-white/65">
-              Alle Welten kreisen um deinen Stern. Je mehr du lernst, desto größer werden sie.
-            </p>
-
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <InfoPill label="Geschichten" value={cosmosState.totalStoriesRead} />
-              <InfoPill label="Dokus" value={cosmosState.totalDokusRead} />
-              <InfoPill
-                label="Aktive Welten"
-                value={
-                  cosmosState.domains.filter(
-                    (entry) =>
-                      entry.topicsExplored > 0 ||
-                      entry.mastery > 0 ||
-                      entry.confidence > 0 ||
-                      entry.stage !== "discovered"
-                  ).length
-                }
-              />
-            </div>
+            <button type="button" onClick={() => setIsChildInfoVisible(false)} aria-label="Schließen" className="atlas-round self-start"><X /></button>
+          </div>
+          <div className="atlas-counts">
+            <div><b>{cosmosState.totalStoriesRead}</b><span>Geschichten</span></div>
+            <div><b>{cosmosState.totalDokusRead}</b><span>Dokus</span></div>
+            <div><b>{sceneDomains.filter((domain) => computePlanetEvolution(getProgress(domain.id), domain.planetType).stage > 0).length}</b><span>Welten</span></div>
           </div>
         </div>
       )}
 
-      {!compact && showInternalModeTabs && (
-        <div
-          className="absolute left-1/2 z-20 -translate-x-1/2 flex items-center gap-1 rounded-xl border border-white/15 bg-black/35 px-2 py-1 backdrop-blur max-w-[94vw]"
-          style={{ top: 'max(5.1rem, calc(env(safe-area-inset-top, 0px) + 4.3rem))' }}
-        >
-          <ZoomButton
-            active={cameraMode === 'system'}
-            label="Übersicht"
-            onClick={handleResetFocus}
-          />
-          <ZoomButton
-            active={cameraMode === 'focus'}
-            label="Planet"
-            disabled={!focusedDomainId}
-            onClick={() => focusedDomainId && setCameraMode('focus')}
-          />
-          <ZoomButton
-            active={cameraMode === 'detail'}
-            label="Monde"
-            disabled={!focusedDomainId}
-            onClick={() => focusedDomainId && setCameraMode('detail')}
-          />
-        </div>
-      )}
-
-      {compact && (
-        <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-4">
-          <div className="text-center">
-            <p
-              className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#f3c3a6]"
-              style={{ fontFamily: '"Nunito", sans-serif' }}
-            >
-              Dein Universum
-            </p>
-            <h2
-              className="text-lg font-extrabold text-white mt-0.5"
-              style={{
-                fontFamily: '"Nunito", sans-serif',
-                textShadow: '0 2px 8px rgba(0,0,0,0.6)',
-              }}
-            >
-              Lernkosmos
-            </h2>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
@@ -1186,35 +1071,6 @@ const SceneReadyProbe: React.FC<{ onReady: () => void }> = ({ onReady }) => {
 
   return null;
 };
-
-const ZoomButton: React.FC<{
-  active: boolean;
-  label: string;
-  disabled?: boolean;
-  onClick: () => void;
-}> = ({ active, label, disabled = false, onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    className="rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors disabled:opacity-35"
-    style={{
-      background: active ? 'rgba(164, 120, 255, 0.35)' : 'transparent',
-      color: active ? '#f5eaff' : '#d6d8ec',
-    }}
-  >
-    {label}
-  </button>
-);
-
-const InfoPill: React.FC<{ label: string; value: number | string }> = ({ label, value }) => (
-  <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-    <div className="text-[10px] font-semibold uppercase tracking-wide text-white/50">
-      {label}
-    </div>
-    <div className="mt-0.5 text-sm font-extrabold text-white">{value}</div>
-  </div>
-);
 
 function playFocusSound() {
   if (typeof window === 'undefined') return;
@@ -1278,49 +1134,29 @@ class CosmosCanvasBoundary extends React.Component<
   }
 }
 
-/** The 2D view: every world as a card with its stage; works on any device. */
-export const CosmosFallbackList: React.FC<{ cosmosState: CosmosState }> = ({
-  cosmosState,
-}) => {
+/** The 2D view: every world as a printed plate; works on any device. */
+export const CosmosFallbackList: React.FC<{ cosmosState: CosmosState }> = ({ cosmosState }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto grid h-full max-w-3xl auto-rows-min grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-3">
+    <div className="atlas-plates">
       {resolveCosmosDomains(cosmosState.domains.map((entry) => entry.domainId)).map((domain) => {
         const progress = cosmosState.domains.find((d) => d.domainId === domain.id);
         const evolution = computePlanetEvolution(progress ?? emptyProgress(domain.id), domain.planetType);
+        const preset = getDomainLearningPreset(domain.id);
 
         return (
           <button
             key={domain.id}
-            onClick={() => {
-              const preset = getDomainLearningPreset(domain.id);
-              const params = new URLSearchParams({
-                domain: domain.id,
-                topic: preset.topic,
-                perspective: preset.perspective,
-              });
-              navigate(`/doku/create?${params.toString()}`);
-            }}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm transition-all hover:bg-white/10 hover:scale-[1.02]"
+            type="button"
+            onClick={() => navigate(`/doku/create?${new URLSearchParams({ domain: domain.id, topic: preset.topic, perspective: preset.perspective })}`)}
+            className="atlas-sheet atlas-plate"
           >
-            <span className="text-3xl">{domain.icon}</span>
-            <span className="text-sm font-bold text-white">{domain.label}</span>
-            <span className="text-[11px] font-semibold text-white/60">
-              {evolution.stage === 0 ? 'Unentdeckt' : `Stufe ${evolution.stage} · ${evolution.current.name}`}
-            </span>
-            <div className="h-1.5 w-full rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${Math.round(evolution.progressToNext * 100)}%`,
-                  background: domain.color,
-                }}
-              />
-            </div>
-            <span className="text-[11px] font-bold" style={{ color: domain.color }}>
-              Neue Doku dazu ›
-            </span>
+            <PlanetPlate planetType={domain.planetType} stage={evolution.stage} />
+            <h2>{domain.label}</h2>
+            <StageDots stage={evolution.stage} />
+            <p>{evolution.stage === 0 ? 'Noch Sternenstaub' : `Stufe ${evolution.stage}: ${evolution.current.name}`}</p>
+            <span><BookOpen aria-hidden />Neue Doku</span>
           </button>
         );
       })}

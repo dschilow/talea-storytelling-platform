@@ -1,164 +1,64 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 
-interface Artifact {
-    id: string;
-    name: string;
-    icon: string;
-    rarity: 'common' | 'rare' | 'epic';
-}
+import type { BookCloth } from '@/components/book/bookCloth';
 
-interface Props {
-    artifactId: string;
-    rarity: 'common' | 'rare' | 'epic';
-    onClose: () => void;
-    isDark: boolean;
-}
+type Rarity = 'common' | 'rare' | 'epic';
 
-const RARITY_COLORS = {
-    common: '#94a3b8',
-    rare: '#3b82f6',
-    epic: '#a855f7',
+const PARCEL: Record<Rarity, { cloth: BookCloth; label: string }> = {
+  common: { cloth: 'moss', label: 'Ein Fundstück' },
+  rare: { cloth: 'petrol', label: 'Ein seltenes Fundstück' },
+  epic: { cloth: 'mustard', label: 'Ein sagenhaftes Fundstück' },
 };
 
-const TaleaChestReward: React.FC<Props> = ({ artifactId, rarity, onClose, isDark }) => {
-    const [stage, setStage] = useState<'closed' | 'open'>('closed');
-    useEffect(() => {
-        const back = () => onClose();
-        window.addEventListener('talea:android-back', back);
-        return () => window.removeEventListener('talea:android-back', back);
-    }, [onClose]);
+/** A parcel at the end of a station: the lid lifts and shows what was found. */
+const TaleaChestReward: React.FC<{ artifactId: string; rarity: Rarity; onClose: () => void }> = ({ artifactId, rarity, onClose }) => {
+  const reduceMotion = useReducedMotion();
+  const [open, setOpen] = useState(Boolean(reduceMotion));
+  const name = artifactId.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  const parcel = PARCEL[rarity] ?? PARCEL.common;
 
-    // Real artifact data lookup (stubbed for now, should come from a central registry)
-    const artifactName = artifactId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    const color = RARITY_COLORS[rarity];
+  useEffect(() => {
+    window.addEventListener('talea:android-back', onClose);
+    return () => window.removeEventListener('talea:android-back', onClose);
+  }, [onClose]);
 
-    useEffect(() => {
-        // Auto-open after a short delay
-        const t = setTimeout(() => {
-            setStage('open');
-            void confetti({
-                particleCount: 150,
-                spread: 70,
-                origin: { y: 0.6 },
-                colors: [color, '#f5a623', '#ffffff']
-            });
-        }, 1800);
-        return () => clearTimeout(t);
-    }, [color]);
+  useEffect(() => {
+    if (open) return undefined;
+    const timer = window.setTimeout(() => setOpen(true), 1300);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
-    return (
-        <div data-talea-android-back="event" className="fixed inset-0 z-[100] flex items-center justify-center p-6 backdrop-blur-md">
-            <motion.div
-                className="fixed inset-0 bg-black/60"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-            />
+  useEffect(() => {
+    if (open && !reduceMotion) void confetti({ particleCount: 90, spread: 74, origin: { y: 0.5 }, colors: ['#b3402a', '#efb53f', '#4f6426', '#21566a', '#fffaf0'], disableForReducedMotion: true });
+  }, [open, reduceMotion]);
 
-            <div className="relative flex flex-col items-center">
-                <AnimatePresence mode="wait">
-                    {stage === 'closed' ? (
-                        <motion.div
-                            key="chest-closed"
-                            className="relative cursor-pointer"
-                            initial={{ scale: 0, rotate: -20 }}
-                            animate={{
-                                scale: 1,
-                                rotate: [0, -5, 5, -5, 5, 0],
-                                transition: {
-                                    scale: { type: 'spring', stiffness: 260, damping: 20 },
-                                    rotate: { delay: 0.6, duration: 0.5, repeat: 2 }
-                                }
-                            }}
-                            exit={{ scale: 1.2, opacity: 0, transition: { duration: 0.2 } }}
-                            onClick={() => setStage('open')}
-                        >
-                            <div className="text-[120px] drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)]">🎁</div>
-                            <motion.div
-                                className="absolute inset-x-0 -bottom-4 flex justify-center"
-                                animate={{ opacity: [0.4, 1, 0.4] }}
-                                transition={{ duration: 1.5, repeat: Infinity }}
-                            >
-                                <div className="rounded-full bg-white/20 px-4 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                                    Wird geöffnet...
-                                </div>
-                            </motion.div>
-                        </motion.div>
-                    ) : (
-                        <motion.div
-                            key="chest-open"
-                            className="flex flex-col items-center"
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                        >
-                            <div className="relative mb-6">
-                                <motion.div
-                                    className="absolute inset-0 rounded-full"
-                                    style={{ background: color, filter: 'blur(60px)', opacity: 0.3 }}
-                                    animate={{ scale: [1, 1.4, 1], opacity: [0.2, 0.4, 0.2] }}
-                                    transition={{ duration: 3, repeat: Infinity }}
-                                />
-                                <div className="relative text-[100px] drop-shadow-2xl">
-                                    {rarity === 'epic' ? '💎' : rarity === 'rare' ? '⚔️' : '📜'}
-                                </div>
-                                <motion.div
-                                    className="absolute -right-4 -top-4 text-4xl"
-                                    animate={{ scale: [1, 1.3, 1], rotate: [0, 20, -20, 0] }}
-                                    transition={{ duration: 2, repeat: Infinity }}
-                                >
-                                    ✨
-                                </motion.div>
-                            </div>
-
-                            <div className="text-center">
-                                <motion.p
-                                    className="text-[10px] font-black uppercase tracking-[0.2em]"
-                                    style={{ color }}
-                                    initial={{ y: 10, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    transition={{ delay: 0.2 }}
-                                >
-                                    {rarity} Artefakt gefunden!
-                                </motion.p>
-                                <motion.h2
-                                    className="mt-1 text-3xl font-black text-white drop-shadow-sm"
-                                    initial={{ y: 10, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    transition={{ delay: 0.3 }}
-                                >
-                                    {artifactName}
-                                </motion.h2>
-                                <motion.p
-                                    className="mt-3 max-w-xs text-sm text-white/70"
-                                    initial={{ y: 10, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    transition={{ delay: 0.4 }}
-                                >
-                                    Dein Avatar hat ein neues Item für seine Schatzkammer erhalten.
-                                </motion.p>
-                            </div>
-
-                            <motion.button
-                                type="button"
-                                data-talea-android-back onClick={onClose}
-                                className="mt-8 flex items-center gap-2 rounded-2xl bg-white px-8 py-3.5 text-sm font-bold text-black shadow-xl"
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                initial={{ y: 20, opacity: 0 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                transition={{ delay: 0.6 }}
-                            >
-                                Super!
-                            </motion.button>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-        </div>
-    );
+  return (
+    <div data-talea-android-back="event" role="dialog" aria-modal="true" aria-label={`${parcel.label}: ${name}`} className="map-veil !z-[1300] grid place-items-center p-6" data-cloth={parcel.cloth}>
+      <div className="flex w-full max-w-sm flex-col items-center text-center text-[#fff8ea]">
+        <motion.svg viewBox="0 0 240 230" className="w-52 overflow-visible" initial={reduceMotion ? false : { scale: 0.4, opacity: 0, rotate: -14 }} animate={open || reduceMotion ? { scale: 1, opacity: 1, rotate: 0 } : { scale: 1, opacity: 1, rotate: [0, -4, 4, -3, 0] }} transition={{ duration: 0.7, rotate: { delay: 0.6, duration: 0.55 } }} aria-hidden="true">
+          <ellipse cx="120" cy="214" rx="96" ry="11" fill="#1d0f06" opacity=".45" />
+          <path d="M36 104h168v96q0 8-8 8H44q-8 0-8-8z" fill="var(--cloth)" />
+          <path d="M36 104h168v17H36z" fill="#1d0f06" opacity=".26" />
+          <path d="M107 104h26v104h-26z" fill="#fff3d8" />
+          <motion.g initial={false} animate={open ? { y: -74, x: 46, rotate: 24 } : { y: 0, x: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 170, damping: 15 }} style={{ transformOrigin: '204px 104px' }}>
+            <path d="M26 74q0-6 6-6h176q6 0 6 6v32H26z" fill="var(--cloth)" />
+            <path d="M26 74q0-6 6-6h176q6 0 6 6v3H26z" fill="#fff" opacity=".3" />
+            <path d="M107 68h26v38h-26z" fill="#fff3d8" />
+            <path d="M120 68C96 26 58 32 66 52c6 16 34 18 54 16 20 2 48 0 54-16 8-20-30-26-54 16z" fill="#fff3d8" stroke="#d6bf92" strokeWidth="2.5" />
+            <circle cx="120" cy="66" r="10" fill="#f0dcae" />
+          </motion.g>
+        </motion.svg>
+        <motion.div initial={false} animate={open ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: 0.4, delay: open ? 0.25 : 0 }} inert={!open}>
+          <p className="mt-5 text-[16px] font-semibold">{parcel.label}</p>
+          <h2 className="mt-1 text-[2.1rem] leading-[1.05]" style={{ fontFamily: 'var(--talea-font-display)' }}>{name}</h2>
+          <p className="mt-3 text-[16px] opacity-90">Es liegt jetzt in deiner Schatzkammer.</p>
+          <button type="button" data-talea-android-back onClick={onClose} className="talea-key-paper mt-6 inline-flex min-h-13 items-center rounded-2xl px-8 py-3 text-[17px] font-bold">Super!</button>
+        </motion.div>
+      </div>
+    </div>
+  );
 };
 
 export default TaleaChestReward;

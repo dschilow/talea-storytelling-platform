@@ -144,19 +144,19 @@ const AdminDashboard: React.FC = () => {
     const confirmName = (u.name || u.email || u.id).trim();
     const typedName = window.prompt(
       [
-        `Benutzer "${u.name}" wird endgültig gelöscht.`,
-        "Es werden alle Inhalte des Accounts gelöscht (Profile, Avatare, Stories, Dokus, Audio).",
-        "Falls ein Paid-Abo aktiv ist, wird es zum nächsten Abrechnungszeitpunkt gekündigt.",
-        "Dieser Vorgang kann nicht rückgängig gemacht werden.",
+        `Benutzer "${u.name}" wird endgÃ¼ltig gelÃ¶scht.`,
+        "Es werden alle Inhalte des Accounts gelÃ¶scht (Profile, Avatare, Stories, Dokus, Audio).",
+        "Falls ein Paid-Abo aktiv ist, wird es zum nÃ¤chsten Abrechnungszeitpunkt gekÃ¼ndigt.",
+        "Dieser Vorgang kann nicht rÃ¼ckgÃ¤ngig gemacht werden.",
         "",
-        `Bitte zur Bestätigung den Namen exakt eingeben: ${confirmName}`,
+        `Bitte zur BestÃ¤tigung den Namen exakt eingeben: ${confirmName}`,
       ].join("\n"),
       ""
     );
 
     if (typedName === null) return;
     if (typedName.trim() !== confirmName) {
-      alert("Name stimmt nicht exakt überein. Löschung abgebrochen.");
+      alert("Name stimmt nicht exakt Ã¼berein. LÃ¶schung abgebrochen.");
       return;
     }
 
@@ -165,7 +165,7 @@ const AdminDashboard: React.FC = () => {
       setUsers(users.filter(x => x.id !== u.id));
     } catch (e) {
       console.error("Failed to delete user", e);
-      alert("Fehler beim Löschen.");
+      alert("Fehler beim LÃ¶schen.");
     }
   };
 

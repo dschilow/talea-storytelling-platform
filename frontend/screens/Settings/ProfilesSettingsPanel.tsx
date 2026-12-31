@@ -386,7 +386,7 @@ const ProfilesSettingsPanel: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex">
+          <div className="grid shrink-0 grid-cols-2 gap-2 whitespace-nowrap sm:flex">
             <div className="rounded-[1.15rem] border border-[var(--talea-border-light)] bg-[var(--talea-surface-inset)] px-4 py-3">
               <p className="text-[14px] font-semibold text-muted-foreground">Plan</p>
               <p className="mt-0.5 text-sm font-bold text-foreground">{planLabel}</p>
@@ -597,7 +597,7 @@ const ProfilesSettingsPanel: React.FC = () => {
                       {profile.childAvatarId ? <Check className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-foreground">{profile.childAvatarId ? `${profile.name}s Kind-Avatar ist verbunden` : `${profile.name} hat noch keinen Kind-Avatar`}</p>
+                      <p className="text-sm font-bold text-foreground">{profile.childAvatarId ? `Der Kind-Avatar von ${profile.name} ist verbunden` : `${profile.name} hat noch keinen Kind-Avatar`}</p>
                       <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
                         {profile.childAvatarId
                           ? `Dieser Avatar stellt ${profile.name} dar und gehört eindeutig zu diesem Kinderprofil.`

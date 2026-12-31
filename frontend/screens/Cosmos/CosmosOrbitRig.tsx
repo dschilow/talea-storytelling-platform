@@ -72,7 +72,7 @@ export const CosmosOrbitRig: React.FC<Props> = ({
         geometry.setAttribute('aAngle', new THREE.BufferAttribute(angles, 1));
         const material = new THREE.ShaderMaterial({
           uniforms: {
-            uColor: { value: new THREE.Color(domain.color).lerp(new THREE.Color('#c7d2fe'), 0.45) },
+            uColor: { value: new THREE.Color(domain.color).lerp(new THREE.Color('#e6c98d'), 0.7) },
             uPlanetAngle: { value: domain.startAngle },
             uBase: { value: 0.05 },
             uTrail: { value: 0.4 },
@@ -112,10 +112,10 @@ export const CosmosOrbitRig: React.FC<Props> = ({
 
       const isFocused = orbit.id === focusedDomainId;
       const isNeighbor = focusedIndex >= 0 && Math.abs(index - focusedIndex) === 1;
-      let base = 0.05;
+      let base = 0.13;
       let trail = 0.42;
       if (cameraMode === 'focus') {
-        base = isFocused ? 0.07 : isNeighbor ? 0.02 : 0;
+        base = isFocused ? 0.14 : isNeighbor ? 0.05 : 0;
         trail = isFocused ? 0.3 : isNeighbor ? 0.1 : 0;
       } else if (cameraMode === 'detail') {
         base = isFocused ? 0.05 : 0;

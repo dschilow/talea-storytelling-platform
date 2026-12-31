@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, RefreshCw, Save, Scan, Sparkles } from 'lucide-react';
+import { RefreshCw, Save, Scan } from 'lucide-react';
 
 import { useBackend } from '../../hooks/useBackend';
 import { AreaHeader } from '@/components/book/AreaHeader';
@@ -728,98 +728,41 @@ const EditAvatarScreen: React.FC = () => {
         back={{ label: 'Zum Profil', onClick: () => navigate(`/avatar/${avatar.id}`) }}
       />
       <div className="mx-auto w-full max-w-7xl space-y-5 px-3 pt-6 sm:px-5">
-        {hasChanges ? (
-          <div className="sticky top-16 z-20 flex justify-end sm:top-3">
-            <TaleaActionButton
-              onClick={handleSave}
-              disabled={saving || regeneratingImage || !formData.name.trim()}
-              icon={saving ? <RefreshCw className="h-5 w-5 animate-spin" aria-hidden /> : <Save className="h-5 w-5" aria-hidden />}
-            >
-              Speichern
-            </TaleaActionButton>
-          </div>
-        ) : null}
+        <AvatarForm
+          initialData={formData}
+          onChange={handleFormChange}
+          onPreview={handleGeneratePreview}
+          previewUrl={previewUrl}
+          isGeneratingPreview={regeneratingImage}
+          onComplete={handleSave}
+          isCompleting={saving}
+          childMode={avatar?.avatarRole === 'child'}
+          lockedName={isChildAvatar ? avatarProfile?.name : undefined}
+          lockedAge={isChildAvatar ? avatarProfile?.age : undefined}
+          lookTool={avatar.imageUrl && !avatar.visualProfile ? (
+            <button type="button" onClick={handleAnalyzeImage} disabled={analyzingImage} className="studio-key studio-key--quiet mt-8 py-2">
+              {analyzingImage ? <RefreshCw className="h-5 w-5 motion-safe:animate-spin" aria-hidden /> : <Scan className="h-5 w-5" aria-hidden />}
+              Aussehen aus dem Bild übernehmen
+            </button>
+          ) : undefined}
+        />
 
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.3fr_0.7fr]">
-          <section
-            className="rounded-3xl border p-4 sm:p-5"
-            style={{
-              borderColor: 'var(--talea-border-soft)',
-              background: 'var(--talea-surface-primary)',
-            }}
-          >
-            <AvatarForm
-              initialData={formData}
-              onChange={handleFormChange}
-              onPreview={handleGeneratePreview}
-              previewUrl={previewUrl}
-              isGeneratingPreview={regeneratingImage}
-              onComplete={handleSave}
-              isCompleting={saving}
-              mode="edit"
-              childMode={avatar?.avatarRole === 'child'}
-              lockedName={isChildAvatar ? avatarProfile?.name : undefined}
-              lockedAge={isChildAvatar ? avatarProfile?.age : undefined}
-            />
-          </section>
+        <div className="flex flex-col gap-3 border-t border-dashed border-[var(--talea-border-strong)] pt-6 sm:flex-row sm:justify-end">
+          <button type="button" onClick={() => navigate(`/avatar/${avatar.id}`)} className="studio-key studio-key--quiet">Abbrechen</button>
+          <button type="button" onClick={handleSave} disabled={saving || regeneratingImage || !formData.name.trim() || !hasChanges} className="studio-key">
+            {saving ? <RefreshCw className="h-5 w-5 motion-safe:animate-spin" aria-hidden /> : <Save className="h-5 w-5" aria-hidden />}
+            {hasChanges ? 'Änderungen speichern' : 'Alles gespeichert'}
+          </button>
+        </div>
 
-          <aside className="space-y-4">
-            <section
-              className="rounded-3xl border p-4"
-              style={{
-                borderColor: 'var(--talea-border-soft)',
-                background: 'var(--talea-surface-primary)',
-              }}
-            >
-              <h2 className="text-lg font-semibold" style={{ color: 'var(--talea-text-primary)' }}>
-                Vorschau
-              </h2>
-              <p className="mt-1 text-sm" style={{ color: 'var(--talea-text-tertiary)' }}>
-                So sieht die Figur in neuen Geschichten aus.
-              </p>
-
-              <div className="mt-3 overflow-hidden rounded-2xl border" style={{ borderColor: 'var(--talea-border-soft)' }}>
-                {previewUrl ? (
-                  <img src={previewUrl} alt={formData.name} className="h-64 w-full object-cover" />
-                ) : (
-                  <div className="flex h-64 w-full items-center justify-center" style={{ background: 'var(--talea-border-light)', color: 'var(--talea-text-tertiary)' }}>
-                    <Sparkles className="h-8 w-8" />
-                  </div>
-                )}
-              </div>
-
-              {avatar.imageUrl && !avatar.visualProfile && (
-                <button
-                  type="button"
-                  onClick={handleAnalyzeImage}
-                  disabled={analyzingImage}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-60"
-                  style={{
-                    borderColor: 'var(--talea-border-soft)',
-                    color: 'var(--talea-text-tertiary)',
-                    background: 'var(--talea-surface-primary)',
-                  }}
-                >
-                  {analyzingImage ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Scan className="h-4 w-4" />}
-                  Bild analysieren
-                </button>
-              )}
-            </section>
-
-            <section
-              className="rounded-3xl border p-4"
-              style={{
-                borderColor: 'var(--talea-border-soft)',
-                background: 'var(--talea-surface-primary)',
-              }}
-            >
+            <section className="studio-sheet !mt-12" data-cloth="mustard">
               <h2 className="text-[1.35rem] leading-tight" style={{ color: 'var(--talea-text-primary)', fontFamily: 'var(--talea-font-display)' }}>
                 Stärken
               </h2>
               <p className="mt-1 text-[15px]" style={{ color: 'var(--talea-text-secondary)' }}>
                 Sie wachsen mit Geschichten und Dokus und lassen sich hier nicht ändern.
               </p>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-5 grid gap-x-10 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
                 {Object.entries(TRAIT_LABELS).map(([trait, label]) => {
                   const value = Math.round(personalityTraits[trait] ?? 0);
                   return (
@@ -834,35 +777,7 @@ const EditAvatarScreen: React.FC = () => {
                 })}
               </ul>
             </section>
-          </aside>
-        </div>
 
-        <footer
-          className="flex flex-col gap-2 rounded-2xl border p-3 sm:flex-row sm:justify-end"
-          style={{
-            borderColor: 'var(--talea-border-soft)',
-            background: 'var(--talea-surface-primary)',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => navigate(`/avatar/${avatar.id}`)}
-            className="rounded-full border px-4 py-2 text-sm font-semibold"
-            style={{ borderColor: 'var(--talea-border-soft)', color: 'var(--talea-text-tertiary)' }}
-          >
-            Abbrechen
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || regeneratingImage || !formData.name.trim() || !hasChanges}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-transparent px-5 py-2 text-sm font-semibold text-[var(--primary-foreground)] [background:var(--talea-gradient-brand)] shadow-[0_8px_18px_-10px_color-mix(in_srgb,var(--primary)_70%,transparent)] transition-[filter,transform] hover:brightness-105 active:scale-[0.98] disabled:opacity-55 disabled:shadow-none"
-          >
-            {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {hasChanges ? 'Änderungen speichern' : 'Alles gespeichert'}
-          </button>
-        </footer>
       </div>
     </div>
   );

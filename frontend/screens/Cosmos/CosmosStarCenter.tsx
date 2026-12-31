@@ -9,6 +9,7 @@ import { useFrame, ThreeEvent, useLoader } from '@react-three/fiber';
 import { Sphere, Billboard, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { CameraMode } from './CosmosTypes';
+import { setLabelRadius } from './labelRadius';
 
 interface Props {
   avatarImageUrl?: string;
@@ -271,6 +272,7 @@ const CORONA_FRAGMENT = `
 `;
 
 const STAR_RADIUS = 0.95;
+const SUN_CENTER = new THREE.Vector3(0, 0, 0);
 
 export const CosmosStarCenter: React.FC<Props> = ({
   childName,
@@ -279,6 +281,7 @@ export const CosmosStarCenter: React.FC<Props> = ({
   onSelect,
 }) => {
   const meshRef = useRef<THREE.Mesh>(null!);
+  const labelRef = useRef<HTMLButtonElement>(null);
   const glowSpriteRef = useRef<THREE.Mesh>(null!);
   const coronaSpriteRef = useRef<THREE.Mesh>(null!);
   const lightRef = useRef<THREE.PointLight>(null!);
@@ -336,7 +339,9 @@ export const CosmosStarCenter: React.FC<Props> = ({
     sunTexture.wrapT = THREE.RepeatWrapping;
   }, [sunTexture]);
 
-  useFrame(({ clock }) => {
+  useFrame((state) => {
+    const { clock } = state;
+    if (labelRef.current) setLabelRadius(labelRef.current, state, SUN_CENTER, STAR_RADIUS * 1.25);
     const t = clock.getElapsedTime();
     const pulse = 1 + Math.sin(t * 1.2) * 0.01;
     const introBlend = Math.max(0.42, 1 - t / (godRaysDuration * 1.9));
@@ -419,27 +424,13 @@ export const CosmosStarCenter: React.FC<Props> = ({
         decay={1.2}
       />
 
-      <Html
-        position={[0, -(STAR_RADIUS + 0.75), 0]}
-        center
-        zIndexRange={[12, 0]}
-        style={{
-          pointerEvents: 'none',
-          userSelect: 'none',
-          opacity: cameraMode === 'system' ? 1 : 0,
-          transition: 'opacity 0.3s ease',
-        }}
-      >
-        <div className="flex flex-col items-center whitespace-nowrap" style={{ fontFamily: '"Nunito", sans-serif' }}>
-          <span
-            className="text-[12px] font-extrabold text-amber-100"
-            style={{ textShadow: '0 0 10px rgba(251,191,36,0.75), 0 1px 3px rgba(0,0,0,0.9)' }}
-          >
-            {childName ? `⭐ ${childName}` : '⭐ Dein Stern'}
-          </span>
-          <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-amber-200/60">Wissensstern</span>
-        </div>
-      </Html>
+      {cameraMode === 'system' && (
+        <Html zIndexRange={[12, 0]} style={{ pointerEvents: 'none', userSelect: 'none' }}>
+          <button ref={labelRef} type="button" className="atlas-label" data-star data-cosmos-label="star" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onSelect?.(); }}>
+            {childName || 'Dein Stern'}
+          </button>
+        </Html>
+      )}
 
       {/* Ambient fill */}
       <ambientLight intensity={0.045} color="#9bb3ff" />

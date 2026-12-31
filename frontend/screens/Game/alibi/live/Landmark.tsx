@@ -33,7 +33,7 @@ export const LandmarkStandee: React.FC<{
   return (
     <div className="absolute" style={{ left: `${x}%`, top: `${yy}%`, transformStyle: "preserve-3d", zIndex: Math.round(yy * 10) }}>
       <span className="alibi-landmark-shadow absolute left-0 top-0" style={{ width: w * 0.95, height: w * 0.42, marginTop: -((front / 100) * boardPx) }} />
-      <div className="absolute left-0 top-0" style={{ transform: `translate(-50%, -100%) rotateX(${-tilt}deg)`, transformOrigin: "50% 100%" }}>
+      <div className="absolute left-0 top-0" style={{ transform: `translate(-50%, -100%) rotateX(${-tilt}deg)`, transformOrigin: "50% 100%", paddingTop: below ? 16 : 0 }}>
         <div className={`alibi-standee alibi-landmark relative ${dim ? "is-dim" : ""} ${className || ""}`} style={{ width: w, height: h }}>
           <img src={landmarkSrc(id)} alt="" className="absolute inset-0 h-full w-full select-none" draggable={false} />
           {fx.glow.map(([gu, gv, r, col], k) => (
@@ -65,13 +65,13 @@ export const LandmarkStandee: React.FC<{
             </React.Fragment>
           ) : null}
           {children}
-          {/* Schild über dem Dach: Figuren, die davor stehen, verdecken es nicht */}
-          {below ? (
-            <div className="pointer-events-none absolute left-1/2 top-0" style={{ transform: "translate(-50%, -55%)" }}>
-              {below}
-            </div>
-          ) : null}
         </div>
+        {/* Schild über dem Dach. Der Rahmen lässt oben Platz dafür: Chrome schneidet ab, was über ihn hinausragt. */}
+        {below ? (
+          <div className="pointer-events-none absolute left-1/2 top-[3px] -translate-x-1/2">
+            {below}
+          </div>
+        ) : null}
       </div>
     </div>
   );

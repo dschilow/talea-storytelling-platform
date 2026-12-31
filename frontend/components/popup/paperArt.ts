@@ -6,7 +6,7 @@
  */
 import { normalizeGenreId } from '../../utils/genreLabel';
 
-export type WorldName = 'meadow' | 'forest' | 'castle' | 'sea' | 'town' | 'space' | 'science';
+export type WorldName = 'meadow' | 'forest' | 'castle' | 'sea' | 'town' | 'space' | 'science' | 'post';
 
 export interface WorldPalette {
   far: string;
@@ -24,6 +24,7 @@ export const WORLDS: Record<WorldName, WorldPalette> = {
   sea: { far: '#a5cfd0', mid: '#45929d', near: '#1c5a6b', accent: '#ef9f6a', page: '#cfe4e0' },
   town: { far: '#eec594', mid: '#d0744a', near: '#87392a', accent: '#ffd98a', page: '#f3dfc0' },
   science: { far: '#a9bd8a', mid: '#6f8a45', near: '#3f5524', accent: '#ef8d55', page: '#dfe6c4' },
+  post: { far: '#e9b184', mid: '#d58457', near: '#7c2d1b', accent: '#efb53f', page: '#f3dfc0' },
   space: { far: '#6f82bd', mid: '#3f5097', near: '#222d60', accent: '#f0b64a', page: '#ced5ea' },
 };
 
@@ -77,7 +78,7 @@ export function sheet(width: number, height: number, scale = 1): { canvas: HTMLC
 }
 
 /** One piece of paper: rim light on its upper edges, a shade towards its foot. */
-function paper(ctx: Ctx, path: Path2D, color: string, options: { rim?: number; foot?: number; cast?: boolean } = {}) {
+export function paper(ctx: Ctx, path: Path2D, color: string, options: { rim?: number; foot?: number; cast?: boolean } = {}) {
   const { rim = 4, foot = 0.2, cast = true } = options;
   const { height } = sizeOf(ctx);
   ctx.save();
@@ -137,7 +138,7 @@ function hill(width: number, height: number, base: number, amp: number, random: 
 }
 
 /** A hill that begins and ends on its own, so no sheet stops at a straight cut. */
-function mound(from: number, to: number, top: number, foot: number): Path2D {
+export function mound(from: number, to: number, top: number, foot: number): Path2D {
   const path = new Path2D();
   const w = to - from;
   path.moveTo(from, foot);
@@ -166,14 +167,14 @@ function lumps(path: Path2D, discs: ReadonlyArray<readonly [number, number, numb
   path.closePath();
 }
 
-function cloud(x: number, y: number, size: number): Path2D {
+export function cloud(x: number, y: number, size: number): Path2D {
   const path = new Path2D();
   const at = (dx: number, lift: number, r: number) => [x + size * dx, y + size * (0.14 - lift), size * r] as const;
   lumps(path, [at(-0.78, 0.2, 0.2), at(-0.38, 0.36, 0.33), at(0.12, 0.5, 0.41), at(0.52, 0.3, 0.29), at(0.84, 0.17, 0.17)], Math.PI / 2, Math.PI / 2);
   return path;
 }
 
-function fir(x: number, foot: number, height: number): Path2D {
+export function fir(x: number, foot: number, height: number): Path2D {
   const path = new Path2D();
   const half = height * 0.27;
   path.moveTo(x, foot - height);
@@ -200,7 +201,7 @@ function fir(x: number, foot: number, height: number): Path2D {
   return path;
 }
 
-function roundTree(x: number, foot: number, height: number): Path2D {
+export function roundTree(x: number, foot: number, height: number): Path2D {
   const path = new Path2D();
   const trunk = height * 0.032;
   const at = (dx: number, up: number, r: number) => [x + height * dx, foot - height * up, height * r] as const;
@@ -224,14 +225,14 @@ function star(x: number, y: number, r: number, points = 5, inner = 0.46, turn = 
   return path;
 }
 
-function disc(x: number, y: number, r: number): Path2D {
+export function disc(x: number, y: number, r: number): Path2D {
   const path = new Path2D();
   path.arc(x, y, r, 0, Math.PI * 2);
   return path;
 }
 
 /** A tuft of blades growing out of one point. */
-function tuft(x: number, foot: number, height: number, random: () => number): Path2D {
+export function tuft(x: number, foot: number, height: number, random: () => number): Path2D {
   const path = new Path2D();
   const blades = 5 + Math.floor(random() * 3);
   for (let index = 0; index < blades; index += 1) {
@@ -264,7 +265,7 @@ function flower(ctx: Ctx, x: number, foot: number, height: number, color: string
   paper(ctx, disc(x, foot - height, r * 0.6), '#fff1cc', { rim: 1, foot: 0, cast: false });
 }
 
-function house(ctx: Ctx, x: number, foot: number, w: number, h: number, wall: string, roof: string, light: string, stepped: boolean) {
+export function house(ctx: Ctx, x: number, foot: number, w: number, h: number, wall: string, roof: string, light: string, stepped: boolean) {
   const body = new Path2D();
   body.rect(x, foot - h, w, h + 30);
   const top = new Path2D();
@@ -326,7 +327,7 @@ function house(ctx: Ctx, x: number, foot: number, w: number, h: number, wall: st
   }
 }
 
-function tower(ctx: Ctx, x: number, foot: number, w: number, h: number, wall: string, roof: string, flag: string) {
+export function tower(ctx: Ctx, x: number, foot: number, w: number, h: number, wall: string, roof: string, flag: string) {
   const cone = new Path2D();
   cone.moveTo(x - w * 0.68, foot - h + 6);
   cone.quadraticCurveTo(x - w * 0.12, foot - h - w * 0.7, x, foot - h - w * 1.7);
@@ -522,6 +523,56 @@ export function drawBack(world: WorldName, seed: string, options: DrawOptions = 
     for (const [x, y, r] of [[0.22, 0.72, 15], [0.255, 0.695, 20], [0.295, 0.7, 14], [0.27, 0.755, 11]] as const) paper(ctx, disc(W * x, H * y, r), '#86b3a5', { rim: 0, foot: 0, cast: false });
     for (const [x, h] of [[0.52, 300], [0.6, 380], [0.045, 250]] as const) paper(ctx, fir(W * x, H * 0.95, h), mix(mid, near, 0.5));
     paper(ctx, hill(W, H, H * 0.92, 22, random, 2.2), near);
+  } else if (world === 'post') {
+    for (const [x, y, s] of [[0.2, 0.2, 150], [0.62, 0.13, 120]] as const) paper(ctx, cloud(W * x, H * y, s), cream, { foot: 0.06 });
+    paper(ctx, mound(W * 0.03, W * 0.7, H * 0.6, H), far);
+    paper(ctx, mound(W * 0.36, W * 0.99, H * 0.68, H), mid);
+    for (const [x, h] of [[0.11, 330], [0.19, 250], [0.93, 300]] as const) paper(ctx, roundTree(W * x, H * 0.95, h), '#8b9a43');
+    // The mailbox on its post, a letter still looking out.
+    const post = new Path2D();
+    post.rect(W * 0.735, H * 0.62, W * 0.03, H * 0.34);
+    paper(ctx, post, '#8a5a34');
+    const letter = (x: number, y: number, w: number, turn: number) => {
+      ctx.save(); ctx.translate(W * x, H * y); ctx.rotate(turn);
+      const h = w * 0.66;
+      const envelope = new Path2D(); envelope.rect(-w / 2, -h / 2, w, h); paper(ctx, envelope, cream, { rim: 2, foot: 0.05 });
+      ctx.strokeStyle = 'rgba(112, 62, 30, 0.42)'; ctx.lineWidth = Math.max(2, w * 0.02);
+      ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, h * 0.1); ctx.lineTo(w / 2, -h / 2); ctx.stroke();
+      paper(ctx, disc(0, h * 0.08, w * 0.09), '#c8492e', { rim: 1, foot: 0, cast: false });
+      ctx.restore();
+    };
+    letter(0.655, 0.4, 170, 0.2);
+    const box = new Path2D();
+    box.moveTo(W * 0.63, H * 0.66); box.lineTo(W * 0.63, H * 0.42); box.quadraticCurveTo(W * 0.63, H * 0.27, W * 0.7, H * 0.27);
+    box.lineTo(W * 0.83, H * 0.27); box.quadraticCurveTo(W * 0.885, H * 0.27, W * 0.885, H * 0.42); box.lineTo(W * 0.885, H * 0.66); box.closePath();
+    paper(ctx, box, accent);
+    const door = new Path2D();
+    door.moveTo(W * 0.63, H * 0.66); door.lineTo(W * 0.63, H * 0.42); door.bezierCurveTo(W * 0.635, H * 0.22, W * 0.765, H * 0.22, W * 0.77, H * 0.42); door.lineTo(W * 0.77, H * 0.66); door.closePath();
+    paper(ctx, door, mix(accent, '#8a4a10', 0.14));
+    const slot = new Path2D(); slot.roundRect(W * 0.652, H * 0.4, W * 0.096, H * 0.03, 8);
+    paper(ctx, slot, '#4a2412', { rim: 0, foot: 0, cast: false });
+    letter(0.7, 0.53, 92, -0.05);
+    const flag = new Path2D();
+    flag.rect(W * 0.838, H * 0.16, W * 0.011, H * 0.3); flag.rect(W * 0.838, H * 0.16, W * 0.062, H * 0.095);
+    paper(ctx, flag, '#c8492e', { rim: 2 });
+    // The carrier pigeon.
+    const tail = new Path2D();
+    tail.moveTo(W * 0.3, H * 0.4); tail.lineTo(W * 0.215, H * 0.36); tail.lineTo(W * 0.226, H * 0.415); tail.lineTo(W * 0.205, H * 0.455); tail.lineTo(W * 0.31, H * 0.465); tail.closePath();
+    paper(ctx, tail, '#9fb4b6');
+    const bird = new Path2D();
+    bird.moveTo(W * 0.27, H * 0.41); bird.bezierCurveTo(W * 0.31, H * 0.34, W * 0.38, H * 0.37, W * 0.4, H * 0.31);
+    bird.bezierCurveTo(W * 0.41, H * 0.25, W * 0.462, H * 0.25, W * 0.468, H * 0.31); bird.bezierCurveTo(W * 0.47, H * 0.42, W * 0.41, H * 0.52, W * 0.34, H * 0.5);
+    bird.bezierCurveTo(W * 0.3, H * 0.49, W * 0.28, H * 0.46, W * 0.27, H * 0.41); bird.closePath();
+    const beak = new Path2D(); beak.moveTo(W * 0.464, H * 0.29); beak.lineTo(W * 0.497, H * 0.318); beak.lineTo(W * 0.466, H * 0.335); beak.closePath();
+    paper(ctx, beak, accent, { rim: 2 });
+    paper(ctx, bird, '#c9d6d2');
+    const wing = new Path2D();
+    wing.moveTo(W * 0.39, H * 0.4); wing.bezierCurveTo(W * 0.38, H * 0.26, W * 0.33, H * 0.17, W * 0.262, H * 0.15); wing.bezierCurveTo(W * 0.268, H * 0.25, W * 0.28, H * 0.4, W * 0.335, H * 0.435); wing.closePath();
+    paper(ctx, wing, '#9fb4b6');
+    paper(ctx, disc(W * 0.442, H * 0.295, 8), '#2a2420', { rim: 0, foot: 0, cast: false });
+    ctx.strokeStyle = '#7c2d1b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W * 0.49, H * 0.322); ctx.lineTo(W * 0.482, H * 0.4); ctx.stroke();
+    letter(0.482, 0.45, 112, 0.1);
+    paper(ctx, hill(W, H, H * 0.93, 20, random, 2.2), near);
   } else if (world === 'town') {
     paper(ctx, disc(W * 0.68, H * 0.16, 116), '#fff1cc', { foot: 0 });
     for (const [x, y, s] of [[0.24, 0.17, 170], [0.8, 0.22, 130]] as const) paper(ctx, cloud(W * x, H * y, s), cream, { foot: 0.06 });

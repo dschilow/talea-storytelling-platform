@@ -30,6 +30,7 @@ import { StoryBook } from "@/components/book/StoryBook";
 import { BlankBook, BookShelf } from "@/components/book/BookShelf";
 import { useClothBand } from "@/components/book/AreaHeader";
 import { useOpenBook } from "@/components/book/bookOpening";
+import { PadCover } from "@/components/notepad/PadCover";
 import { isNewStory, seriesIdOf } from "../Story/library/storyShelves";
 import { DAYLIGHT, daypartFor } from "@/components/popup/daylight";
 import { HomeHero } from "./HomeHero";
@@ -151,28 +152,19 @@ const StoryCard: React.FC<{
   );
 };
 
-/** A documentary as a print pinned to the wall. */
-const DokuPrint: React.FC<{ doku: Doku; onRead: (source: HTMLElement) => void; onDelete: () => void }> = ({ doku, onRead, onDelete }) => {
+/** A documentary: a field pad on the shelf. */
+const DokuPad: React.FC<{ doku: Doku; onRead: (source: HTMLElement) => void; onDelete: () => void }> = ({ doku, onRead, onDelete }) => {
   const { t, i18n } = useTranslation();
   const date = formatDate(doku.createdAt, getDateLocale(i18n.language));
+  const meta = doku.status !== "complete"
+    ? <span className={doku.status === "error" ? "font-semibold text-[var(--talea-danger)]" : "font-semibold"}>{t(`homeScreen.status.${doku.status}`)}</span>
+    : [doku.topic && doku.topic !== doku.title ? doku.topic : null, date].filter(Boolean).join(" · ");
   return (
-    <article className="group doku-item doku-item--print relative min-w-0">
+    <article className="group doku-item relative min-w-0">
       <button type="button" onClick={(event) => onRead(event.currentTarget)} className="doku-hit block w-full text-left">
-        <span className="doku-frame">
-          <span data-open-from className="doku-picture">
-            {doku.coverImageUrl ? <RevealImage src={doku.coverImageUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <NavIcon name="dokus" className="absolute inset-0 m-auto h-12 w-12 text-[#566b2c]" />}
-          </span>
-          <span className="doku-caption">
-            <span role="heading" aria-level={3} className="line-clamp-3 text-[1.2rem] leading-[1.14] tracking-[-0.01em] text-[var(--talea-text-primary)] sm:text-[1.3rem]" style={{ fontFamily: headingFont }}>{doku.title}</span>
-            <span className="mt-1.5 block text-[13px] leading-snug text-[var(--talea-text-secondary)]">
-              {doku.status !== "complete"
-                ? <span className={doku.status === "error" ? "font-semibold text-[var(--talea-danger)]" : "font-semibold"}>{t(`homeScreen.status.${doku.status}`)}</span>
-                : [doku.topic && doku.topic !== doku.title ? doku.topic : null, date].filter(Boolean).join(" · ")}
-            </span>
-          </span>
-        </span>
+        <PadCover id={doku.id} title={doku.title} coverUrl={doku.coverImageUrl} meta={meta} />
       </button>
-      <TaleaCardMenu actions={[{ label: t("homeScreen.deleteDoku"), icon: <Trash2 className="h-4 w-4" />, onSelect: onDelete, destructive: true }]} label={`${t("common.actions", "Aktionen")}: ${doku.title}`} tone="surface" revealOnHover className="!absolute right-2 top-2 z-10" />
+      <TaleaCardMenu actions={[{ label: t("homeScreen.deleteDoku"), icon: <Trash2 className="h-4 w-4" />, onSelect: onDelete, destructive: true }]} label={`${t("common.actions", "Aktionen")}: ${doku.title}`} tone="surface" revealOnHover className="!absolute right-1 top-6 z-10" />
     </article>
   );
 };
@@ -297,13 +289,10 @@ const HomeSignedInContent: React.FC<HomeSignedInContentProps> = ({
           <TaleaSectionHeading title={t("homeScreen.yourDokus")} actionLabel={all(t("homeScreen.allDokus"), dokusTotal)} onAction={() => goTo("/doku")} icon="dokus" />
           {dokus.length === 0 ? <EmptyStateContainer title={t("homeScreen.noDokusTitle")} description={t("homeScreen.noDokusDesc")} icon={<NavIcon name="dokus" active className="h-8 w-8" />} actionLabel={t("homeScreen.createFirstDoku")} onAction={() => goTo("/doku/create")} /> : (
             <div className="doku-pins">
-              {dokus.slice(0, 3).map((doku) => <DokuPrint key={doku.id} doku={doku} onRead={(source) => (doku.status === "complete" ? openBook(`/doku-reader/${doku.id}`, source) : goTo(`/doku-reader/${doku.id}`))} onDelete={() => onDeleteDoku(doku.id, doku.title)} />)}
-              <div className="doku-item doku-item--print">
-                <button type="button" onClick={() => goTo("/doku/create")} className="doku-hit doku-blank block w-full text-left">
-                  <span className="doku-frame">
-                    <span className="doku-picture"><NavIcon name="dokus" active className="doku-blank-glyph" /></span>
-                    <span className="doku-caption"><span className="block text-[1.2rem] leading-[1.14] text-[var(--talea-text-primary)] sm:text-[1.3rem]" style={{ fontFamily: headingFont }}>{t("homeScreen.knowledgeJourney")}</span></span>
-                  </span>
+              {dokus.slice(0, 3).map((doku) => <DokuPad key={doku.id} doku={doku} onRead={(source) => (doku.status === "complete" ? openBook(`/doku-reader/${doku.id}`, source) : goTo(`/doku-reader/${doku.id}`))} onDelete={() => onDeleteDoku(doku.id, doku.title)} />)}
+              <div className="doku-item">
+                <button type="button" onClick={() => goTo("/doku/create")} className="doku-hit block w-full text-left">
+                  <PadCover id="new" title={t("homeScreen.knowledgeJourney")} blank />
                 </button>
               </div>
             </div>

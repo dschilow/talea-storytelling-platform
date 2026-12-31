@@ -9,7 +9,8 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Billboard } from '@react-three/drei';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { PlanetPlate } from './PlanetPlate';
 import confetti from 'canvas-confetti';
 import * as THREE from 'three';
 import type { CosmosDomain } from './CosmosTypes';
@@ -206,67 +207,25 @@ export const CelebrationCard: React.FC<CardProps> = ({ domain, event, visible, i
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-          className="absolute left-1/2 z-40 w-[min(92vw,26rem)] -translate-x-1/2"
-          style={{ bottom: 'max(1.25rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))' }}
+          className="atlas-sheet atlas-center text-center"
+          style={{ x: '-50%' }}
           role="status"
           aria-live="polite"
         >
-          <div
-            className="relative overflow-hidden rounded-3xl border p-5 text-center backdrop-blur-xl"
-            style={{
-              borderColor: `${domain.color}55`,
-              background: 'linear-gradient(160deg, rgba(14,16,40,0.94) 0%, rgba(24,18,52,0.96) 100%)',
-              boxShadow: `0 24px 70px rgba(0,0,0,0.55), 0 0 60px ${domain.color}33`,
-            }}
-          >
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full blur-3xl"
-              style={{ background: `${domain.color}40` }}
-            />
-            <p className="relative text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/60">
-              {stageUp ? 'Dein Planet ist gewachsen' : 'Ein neuer Wissensmond'}
-            </p>
-            <h3 className="relative mt-1 text-xl font-extrabold text-white">
-              <span aria-hidden className="mr-1.5">
-                {domain.icon}
-              </span>
-              {domain.label}
-            </h3>
-
-            {stageUp && copy && (
-              <div className="relative mt-3 flex flex-col items-center gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold"
-                  style={{ background: `${domain.color}26`, color: domain.color, border: `1px solid ${domain.color}55` }}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Stufe {event.toStage}: {copy.name}
-                </span>
-                <p className="text-sm font-semibold text-white/80">{copy.unlock}</p>
-              </div>
-            )}
-
-            {newMoons > 0 && (
-              <p className="relative mt-3 text-sm font-semibold text-white/75">
-                {newMoons === 1
-                  ? 'Ein neues Thema kreist jetzt als Mond um deinen Planeten.'
-                  : `${newMoons} neue Themen kreisen jetzt als Monde um deinen Planeten.`}
-              </p>
-            )}
-
-            <button
-              type="button"
-              onClick={onNext}
-              className="relative mt-4 w-full rounded-2xl px-4 py-3 text-sm font-extrabold text-white transition-transform active:scale-[0.98]"
-              style={{
-                background: `linear-gradient(135deg, ${domain.color}, ${domain.emissiveColor})`,
-                boxShadow: `0 10px 28px ${domain.color}45`,
-              }}
-            >
-              {isLast ? 'Super!' : `Weiter (${index + 1}/${total})`}
-            </button>
+          <div className="atlas-grow" aria-hidden>
+            {stageUp && <><PlanetPlate planetType={domain.planetType} stage={event.fromStage} /><ArrowRight data-arrow /></>}
+            <PlanetPlate planetType={domain.planetType} stage={event.toStage} />
           </div>
+          <h2 className="atlas-title">{stageUp ? `${domain.label} ist gewachsen!` : `Ein neuer Mond für ${domain.label}`}</h2>
+          {stageUp && copy && <p className="atlas-text mt-2">Stufe {event.toStage}: {copy.name}. {copy.unlock}</p>}
+          {newMoons > 0 && (
+            <p className="atlas-text mt-2">
+              {newMoons === 1 ? 'Ein neues Thema kreist jetzt als Mond.' : `${newMoons} neue Themen kreisen jetzt als Monde.`}
+            </p>
+          )}
+          <button type="button" onClick={onNext} className="atlas-key mt-4 w-full">
+            {isLast ? 'Super!' : `Weiter (${index + 1} von ${total})`}
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

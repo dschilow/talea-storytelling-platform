@@ -1,19 +1,15 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Check, ChevronDown, LoaderCircle, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Binoculars, CircleHelp, Clock, Flag, LoaderCircle, Stamp } from 'lucide-react';
 
 import type { Doku } from '../../../types/doku';
-import { cn } from '../../../lib/utils';
+import { FlipPad, type FlipPadHandle, type PadSheet } from '../../../components/notepad/FlipPad';
+import { playPaper, warmPaper } from '../../../utils/paperSound';
+import { ReadingMenu } from '../../Story/reader/BookReader';
 import { ImageLightbox } from '../../Story/reader/ImageLightbox';
 import { estimateReadingMinutes } from '../../Story/reader/readerText';
-import { ReaderHeader, ReaderProgress, ReaderSectionNav, useReaderScroll } from '../../Story/reader/ReaderChrome';
+import { clearChapterPosition, readSavedChapter, saveChapterPosition, useTextScale } from '../../Story/reader/useReaderStorage';
 import {
-  clearChapterPosition,
-  readSavedChapter,
-  saveChapterPosition,
-  useTextScale,
-} from '../../Story/reader/useReaderStorage';
-import {
+  chapterKicker,
   GuessCard,
   GuessReveal,
   RecapChecklist,
@@ -24,6 +20,7 @@ import {
   WowList,
 } from './DokuReport';
 import '../../Story/reader/StoryReader.css';
+import '../../../components/pagebook/PagedBook.css';
 import './DokuReport.css';
 
 export interface DokuReaderCompletion {
@@ -45,17 +42,12 @@ interface DokuReaderViewProps {
 }
 
 /**
- * Doku reader in the reportage format (see DokuReport.tsx). Shares the scroll
- * chrome with the story reader; the look is its own (DokuReport.css).
+ * The doku reader: a reporter's ring-bound pad on a green cutting mat. The
+ * cardboard cover, a sheet with the assignment and the guess, one sheet per
+ * station, and the last sheet with the solution, the checklist and the stamp.
  */
 export const DokuReaderView: React.FC<DokuReaderViewProps> = ({
-  doku,
-  dokuId,
-  avatarId,
-  isDark,
-  initialSectionIndex,
-  onNavigate,
-  completion,
+  doku, dokuId, avatarId, isDark, initialSectionIndex, onNavigate, completion,
 }) => {
   const content = doku.content;
   const sections = useMemo(() => content?.sections ?? [], [content?.sections]);
@@ -66,20 +58,12 @@ export const DokuReaderView: React.FC<DokuReaderViewProps> = ({
   const closing = content?.closingLine || content?.finale || '';
   const wowFallback = recap.length === 0 ? content?.wowFacts ?? [] : [];
   const stations = sections.filter((section) => section.kind === 'station' || Boolean(section.place)).length;
+  const hasIntro = hook.length > 0 || Boolean(guess) || Boolean(content?.mainQuestion);
+  const firstSection = hasIntro ? 2 : 1;
 
   // Separate key space from stories so a doku never resumes at a story's chapter.
   const positionKey = `doku:${doku.id}`;
-  const {
-    scrollerRef,
-    heroRef,
-    registerItem,
-    scrollToItem,
-    activeIndex,
-    reading,
-    headerHidden,
-    progressScale,
-    progressOpacity,
-  } = useReaderScroll();
+  const padRef = useRef<FlipPadHandle>(null);
   const { scaleId, scale, setScaleId } = useTextScale();
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
   const [coverFailed, setCoverFailed] = useState(false);
@@ -88,179 +72,141 @@ export const DokuReaderView: React.FC<DokuReaderViewProps> = ({
 
   const coverUrl = !coverFailed ? doku.coverImageUrl || sections.find((section) => section.imageUrl)?.imageUrl || null : null;
   const minutes = useMemo(() => estimateReadingMinutes(sections), [sections]);
-  const eyebrow = [
-    doku.topic || 'Wissen',
-    stations > 0 ? `${stations} ${stations === 1 ? 'Station' : 'Stationen'}` : `${sections.length} Kapitel`,
-    `ca. ${minutes} Min.`,
-  ];
-  const hasIntro = hook.length > 0 || Boolean(guess);
+  const length = stations > 0 ? `${stations} ${stations === 1 ? 'Station' : 'Stationen'}` : `${sections.length} Kapitel`;
 
   useEffect(() => {
-    if (reading && !completion.isCompleted) saveChapterPosition(positionKey, activeIndex);
-  }, [reading, activeIndex, completion.isCompleted, positionKey]);
+    const timer = window.setTimeout(() => warmPaper('turn'), 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
 
+  const onSheet = useCallback((sheet: number) => {
+    const section = sheet - firstSection;
+    if (section >= 0 && section < sections.length) saveChapterPosition(positionKey, section);
+  }, [firstSection, positionKey, sections.length]);
+
+  const wasCompleted = useRef(completion.isCompleted);
   useEffect(() => {
-    if (completion.isCompleted) clearChapterPosition(positionKey);
+    if (!completion.isCompleted) return;
+    clearChapterPosition(positionKey);
+    if (!wasCompleted.current) playPaper('stamp');
+    wasCompleted.current = true;
   }, [completion.isCompleted, positionKey]);
 
   useEffect(() => {
-    if (initialSectionIndex === null) return;
-    const timer = window.setTimeout(() => scrollToItem(initialSectionIndex), 160);
+    if (initialSectionIndex === null) return undefined;
+    const timer = window.setTimeout(() => padRef.current?.goTo(firstSection + initialSectionIndex, '.rp-check'), 500);
     return () => window.clearTimeout(timer);
-  }, [initialSectionIndex, scrollToItem]);
+  }, [initialSectionIndex, firstSection]);
 
   const openLightbox = useCallback((src: string, alt: string) => setLightbox({ src, alt }), []);
   const closeLightbox = useCallback(() => setLightbox(null), []);
-
-  const startReading = () => {
-    if (savedSection !== null) return scrollToItem(savedSection);
-    if (hasIntro) {
-      document.getElementById('rp-start')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    scrollToItem(0);
-  };
-
   const quizContext = useMemo(
     () => ({ avatarId, dokuTitle: doku.title, dokuId, dokuTopic: doku.topic, dokuMetadata: doku.metadata }),
     [avatarId, doku.title, dokuId, doku.topic, doku.metadata],
   );
+  const longestWord = Math.max(6, ...doku.title.split(/\s+/).map((word) => word.length));
+
+  const sheets: PadSheet[] = [
+    {
+      key: 'cover',
+      kind: 'cover',
+      tab: <Binoculars aria-hidden />,
+      label: 'Umschlag',
+      content: (
+        <div className="rp-cover">
+          {coverUrl && (
+            <div className="rp-cover-photo">
+              <div className="rp-cover-print">
+                <span className="rp-tape rp-tape--a" aria-hidden="true" />
+                <span className="rp-tape rp-tape--b" aria-hidden="true" />
+                <img src={coverUrl} alt={`Titelbild: ${doku.title}`} draggable={false} onError={() => setCoverFailed(true)} />
+              </div>
+            </div>
+          )}
+          <div className="rp-label">
+            <p className="rp-hand">{doku.topic || 'Wissen'}</p>
+            <h1 className="rp-title" style={{ '--word': longestWord } as React.CSSProperties}>{doku.title}</h1>
+            {doku.summary && <p className="rp-summary">{doku.summary}</p>}
+            <p className="rp-meta">{sections.length > 0 ? `${length} · ` : null}<Clock aria-hidden /> ca. {minutes} Min.</p>
+            <button type="button" className="rp-start" onClick={() => padRef.current?.goTo(savedSection !== null ? firstSection + savedSection : 1)}>
+              {savedSection !== null ? `Weiter bei ${chapterKicker(sections[savedSection], savedSection, sections.length).replace(/ von \d+$/, '')}` : 'Los geht’s'}
+              <ArrowRight aria-hidden />
+            </button>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  if (hasIntro) {
+    sheets.push({
+      key: 'intro',
+      tab: <CircleHelp aria-hidden />,
+      label: content?.mainQuestion ? 'Die Leitfrage' : 'Der Einstieg',
+      content: (
+        <div className="rp-intro">
+          {content?.mainQuestion && <ReportAssignment question={content.mainQuestion} />}
+          {hook.length > 0 && <div className="rp-prose">{hook.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>}
+          {guess && <GuessCard guess={guess} picked={guessPick} onPick={setGuessPick} />}
+        </div>
+      ),
+    });
+  }
+
+  sections.forEach((section, index) => sheets.push({
+    key: `${index}-${section.title}`,
+    tab: index + 1,
+    label: `${chapterKicker(section, index, sections.length)}: ${section.title}`,
+    content: <ReportChapter section={section} index={index} total={sections.length} quiz={quizContext} onOpenImage={openLightbox} />,
+  }));
+
+  sheets.push({
+    key: 'end',
+    tab: <Flag aria-hidden />,
+    label: 'Das letzte Blatt',
+    content: (
+      <div className="rp-finale">
+        {guess && <GuessReveal guess={guess} picked={guessPick} />}
+        {recap.length > 0 && <RecapChecklist points={recap} />}
+        {closing && <TaviLine text={closing} label={content?.closingLine ? 'Tavi zum Schluss' : 'Zum Schluss'} />}
+        {wowFallback.length > 0 && <WowList facts={wowFallback.map((fact) => ({ title: 'Staunen', fact }))} />}
+
+        <div className="rp-complete">
+          {completion.isCompleted ? (
+            <p className="rp-stamp" role="status">
+              <strong>Gecheckt</strong>
+              <span>{new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            </p>
+          ) : (
+            <button type="button" className="rp-start" onClick={completion.onComplete} disabled={completion.isCompleting} aria-busy={completion.isCompleting}>
+              {completion.isCompleting ? <LoaderCircle className="animate-spin" aria-hidden /> : <Stamp aria-hidden />}
+              {completion.isCompleting ? 'Wird gespeichert …' : completion.error ? 'Noch einmal versuchen' : 'Doku abschließen'}
+            </button>
+          )}
+          {completion.error && !completion.isCompleted && <p role="alert" className="rp-complete-error">{completion.error}</p>}
+          <button type="button" onClick={() => onNavigate('/doku')} className="rp-btn rp-btn--ghost">
+            <ArrowLeft aria-hidden />
+            Zu allen Dokus
+          </button>
+        </div>
+      </div>
+    ),
+  });
 
   return (
     <div
-      className="rd-root rd-scope rd-knowledge rp-root"
+      className="pb-root rd-scope nb-root"
+      data-book-landing
+      data-cloth="moss"
       data-theme={isDark ? 'dark' : 'light'}
       style={{ '--rd-scale': scale } as React.CSSProperties}
     >
-      <ReaderProgress scale={progressScale} opacity={progressOpacity} />
-
-      <ReaderHeader
-        title={doku.title}
-        meta={reading && sections.length > 1 ? `Kapitel ${activeIndex + 1} von ${sections.length}` : eyebrow.join(' · ')}
-        backLabel="Zurück zu Dokus"
-        onBack={() => onNavigate('/doku')}
-        hidden={headerHidden}
-        scaleId={scaleId}
-        onScaleChange={setScaleId}
-      />
-
-      {reading && sections.length > 1 && (
-        <ReaderSectionNav
-          ariaLabel="Kapitel-Navigation"
-          activeIndex={activeIndex}
-          onSelect={scrollToItem}
-          items={sections.map((section, index) => ({
-            key: `${section.title}-${index}`,
-            label: `Kapitel ${index + 1}: ${section.title}`,
-            title: section.title,
-          }))}
-        />
-      )}
-
-      <div ref={scrollerRef} className="rd-scroller">
-        <section ref={heroRef} className="rp-hero">
-          <motion.div
-            className="rp-hero-inner"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }}
-          >
-            {coverUrl && (
-              <div className="rp-polaroid">
-                <span className="rp-tape" aria-hidden="true" />
-                <img src={coverUrl} alt={`Titelbild: ${doku.title}`} onError={() => setCoverFailed(true)} />
-              </div>
-            )}
-            <div className="rp-hero-copy">
-            <p className="rp-stamp-pill">Reportage</p>
-            <p className="rp-eyebrow">{eyebrow.join(' · ')}</p>
-            <h1 className="rp-hero-title">{doku.title}</h1>
-            {doku.summary && <p className="rp-hero-summary">{doku.summary}</p>}
-            {content?.mainQuestion && <ReportAssignment question={content.mainQuestion} />}
-            <button type="button" onClick={startReading} className="rp-primary-btn">
-              {savedSection !== null ? `Weiterlesen · Kapitel ${savedSection + 1}` : 'Check starten'}
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </button>
-            </div>
-          </motion.div>
-        </section>
-
-        {hasIntro && (
-          <div id="rp-start" className="rp-article">
-            {hook.length > 0 && (
-              <div className="rp-intro">
-                <p className="rp-kicker">Der Einstieg</p>
-                {hook.map((paragraph, index) => (
-                  <p key={index} className="rp-intro-text">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            )}
-            {guess && <GuessCard guess={guess} picked={guessPick} onPick={setGuessPick} />}
-          </div>
-        )}
-
-        <article className="rp-article">
-          {sections.map((section, index) => (
-            <ReportChapter
-              key={`${section.title}-${index}`}
-              section={section}
-              index={index}
-              total={sections.length}
-              quiz={quizContext}
-              onOpenImage={openLightbox}
-              registerElement={registerItem}
-            />
-          ))}
-        </article>
-
-        <section className="rp-finale" aria-label="Abschluss">
-          <div className="rp-finale-inner">
-            {guess && <GuessReveal guess={guess} picked={guessPick} />}
-            {recap.length > 0 && <RecapChecklist points={recap} />}
-            {closing && <TaviLine text={closing} label={content?.closingLine ? 'Tavi zum Schluss' : 'Zum Schluss'} />}
-            {wowFallback.length > 0 && <WowList facts={wowFallback.map((fact) => ({ title: 'Staunen', fact }))} />}
-
-            <div className="rp-complete">
-              <button
-                type="button"
-                onClick={completion.onComplete}
-                disabled={completion.isCompleted || completion.isCompleting}
-                aria-busy={completion.isCompleting}
-                className={cn('rp-complete-btn', completion.isCompleted && 'rp-complete-btn--done')}
-              >
-                {completion.isCompleting ? (
-                  <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-                ) : completion.isCompleted ? (
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                )}
-                {completion.isCompleted
-                  ? 'Abgeschlossen'
-                  : completion.isCompleting
-                    ? 'Fortschritt wird gespeichert …'
-                    : completion.error
-                      ? 'Speichern erneut versuchen'
-                      : 'Doku abschließen'}
-              </button>
-              {completion.error && !completion.isCompleted && (
-                <p role="alert" className="rp-complete-error">
-                  {completion.error}
-                </p>
-              )}
-            </div>
-            <div className="rp-back">
-              <button type="button" onClick={() => onNavigate('/doku')} className="rp-btn rp-btn--ghost">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Zurück zur Übersicht
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-
+      <header className="pb-head-bar">
+        <button type="button" className="pb-round" onClick={() => onNavigate('/doku')} aria-label="Zurück zu Dokus"><ArrowLeft aria-hidden /></button>
+        <div className="pb-head-text"><strong>{doku.title}</strong></div>
+        <ReadingMenu scaleId={scaleId} onScaleChange={setScaleId} />
+      </header>
+      <FlipPad ref={padRef} sheets={sheets} label="Blätter dieser Doku" onSheet={onSheet} />
       <ImageLightbox src={lightbox?.src ?? null} alt={lightbox?.alt ?? ''} onClose={closeLightbox} />
     </div>
   );

@@ -1,18 +1,20 @@
 import React from 'react';
 import { FlaskConical, Headphones } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { RecordSleeve } from '../audio/RecordPlayer';
 import ProgressiveImage from '../common/ProgressiveImage';
+import { PadCover } from '../notepad/PadCover';
 import { TaleaCardMenu, type TaleaCardMenuAction } from '../talea/TaleaCardMenu';
 import { taleaDisplayFont } from '../talea/TaleaPastelPrimitives';
 
 export type DokuViewMode = 'grid' | 'list' | 'shelf';
 
 /**
- * One doku. A text doku is a print from the field book, slightly askew like
- * something a child pinned up; an audio doku is a record that slides out of its
- * sleeve. The list view stays a plain row.
+ * One doku. A text doku is a ring-bound field pad with a taped photo; an audio
+ * doku is a record that slides out of its sleeve. The list view stays a plain row.
  */
 export const DokuLibraryItem: React.FC<{
+  id: string;
   title: string;
   cover?: string;
   eyebrow?: string;
@@ -24,25 +26,28 @@ export const DokuLibraryItem: React.FC<{
   viewMode?: DokuViewMode;
   actions: TaleaCardMenuAction[];
   onOpen: (source: HTMLElement) => void;
-}> = ({ title, cover, eyebrow, description, metadata, badge, audio, loading = 'lazy', viewMode = 'grid', actions, onOpen }) => {
+}> = ({ id, title, cover, eyebrow, description, metadata, badge, audio, loading = 'lazy', viewMode = 'grid', actions, onOpen }) => {
   const list = viewMode === 'list';
   const shelf = viewMode === 'shelf';
   const FallbackIcon = audio ? Headphones : FlaskConical;
+  if (!list && !audio) {
+    return (
+      <article className={cn('group doku-item relative', shelf ? 'w-[12.5rem] shrink-0 snap-start sm:w-[14.5rem]' : 'min-w-0')}>
+        <button type="button" onClick={(event) => onOpen(event.currentTarget)} aria-label={`${title} öffnen`} className="doku-hit block w-full text-left">
+          <PadCover id={id} title={title} coverUrl={cover} meta={[eyebrow, metadata].filter(Boolean).join(' · ')} badge={badge} loading={loading} />
+        </button>
+        <TaleaCardMenu actions={actions} label={`Aktionen für ${title}`} className="!absolute right-1 top-6 z-10" />
+      </article>
+    );
+  }
   if (!list) {
     return (
-      <article className={cn('group doku-item relative', audio ? 'doku-item--audio' : 'doku-item--print', shelf ? 'w-[13.5rem] shrink-0 snap-start sm:w-[15.5rem]' : 'min-w-0')}>
+      <article className={cn('group doku-item relative', shelf ? 'w-[13.5rem] shrink-0 snap-start sm:w-[15.5rem]' : 'min-w-0')}>
         <button type="button" onClick={(event) => onOpen(event.currentTarget)} aria-label={`${title} öffnen`} className="doku-hit block w-full text-left">
-          <span className="doku-frame">
-            {audio ? <span aria-hidden className="doku-disc"><i /></span> : null}
-            <span data-open-from className="doku-picture">
-              {cover ? <img src={cover} alt="" loading={loading} decoding="async" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-75 blur-xl" /> : null}
-              <ProgressiveImage src={cover} alt="" loading={loading} containerClassName="relative h-full w-full" imageClassName="object-contain" fallback={<span className="flex h-full w-full items-center justify-center bg-[var(--talea-accent-terracotta-soft)] text-[var(--primary)]"><FallbackIcon className="h-12 w-12" strokeWidth={1.3} /></span>} />
-              {badge ? <span className="absolute bottom-2 left-2">{badge}</span> : null}
-            </span>
-            <span className="doku-caption">
-              <span role="heading" aria-level={3} className="line-clamp-3 text-[1.06rem] leading-[1.16] tracking-[-0.01em] text-[var(--talea-text-primary)] sm:text-[1.18rem]" style={{ fontFamily: taleaDisplayFont }}>{title}</span>
-              <span className="mt-1.5 block truncate text-[12.5px] text-[var(--talea-text-secondary)]">{[eyebrow, metadata].filter(Boolean).join(' · ')}</span>
-            </span>
+          <RecordSleeve id={id} coverUrl={cover} title={title} badge={badge} loading={loading} />
+          <span className="block pt-3.5">
+            <span role="heading" aria-level={3} className="line-clamp-3 text-[1.06rem] leading-[1.16] tracking-[-0.01em] text-[var(--talea-text-primary)] sm:text-[1.18rem]" style={{ fontFamily: taleaDisplayFont }}>{title}</span>
+            <span className="mt-1.5 block truncate text-[13px] text-[var(--talea-text-secondary)]">{[eyebrow, metadata].filter(Boolean).join(' · ')}</span>
           </span>
         </button>
         <TaleaCardMenu actions={actions} label={`Aktionen für ${title}`} className="!absolute right-3.5 top-3.5 z-10" />

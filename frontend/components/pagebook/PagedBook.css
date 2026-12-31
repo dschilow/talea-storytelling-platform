@@ -1,0 +1,518 @@
+/* ═══════════════════════════════════════════════════════════════
+   A book that is turned page by page (PagedBook.tsx).
+   Sizes come in as px from the typesetter: --pb-w/-h page, --pb-font,
+   --pb-lh line grid, --pb-gutter/-outer margins.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* .rd-scope brings the reader's tokens; the table under the book wins over its page colour. */
+.pb-root.rd-scope[data-theme] {
+  --pb-paper: #fffaf0;
+  --pb-ink: #38241a;
+  --pb-soft: #7a6152;
+  --pb-tint: var(--cloth-ink, var(--cloth));
+  --pb-edge: #d8c6a9;
+  --pb-table: color-mix(in oklab, var(--cloth-deep) 78%, #140a05);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--pb-table);
+  background-image: radial-gradient(90% 75% at 34% 8%, rgba(255, 232, 192, 0.24), transparent 70%), var(--talea-linen);
+  background-size: auto, 256px;
+  color: #fff7ec;
+}
+
+.pb-root.rd-scope[data-theme='dark'] {
+  --pb-paper: #211a15;
+  --pb-ink: #ecdfce;
+  --pb-soft: #ab9986;
+  --pb-tint: color-mix(in oklab, var(--cloth) 40%, #fff1dc);
+  --pb-edge: #45382c;
+  --pb-table: color-mix(in oklab, var(--cloth-deep) 38%, #0b0705);
+  background-image: radial-gradient(80% 60% at 40% 0%, rgba(255, 214, 150, 0.1), transparent 70%), var(--talea-linen);
+}
+
+/* ── Stage and book ── */
+.pb-stage {
+  position: relative;
+  /* The sheet in the air passes over the title bar and the arrows. */
+  z-index: 10;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.pb-book {
+  position: relative;
+  perspective: 2400px;
+  perspective-origin: 50% 42%;
+  animation: pb-lie-down 0.5s var(--book-ease) both;
+}
+
+.pb-stage--single .pb-book { perspective: 1500px; perspective-origin: 30% 42%; }
+
+@keyframes pb-lie-down { from { opacity: 0; } }
+
+/* The cover boards look out under the pages, in the book's own cloth. */
+.pb-boards {
+  position: absolute;
+  inset: -9px -13px -11px;
+  border-radius: 7px;
+  background-color: var(--cloth);
+  background-image: linear-gradient(to right, transparent calc(50% - 16px), rgba(0, 0, 0, 0.34) 50%, transparent calc(50% + 16px)), var(--talea-linen);
+  background-size: auto, 256px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 36px 70px -26px rgba(0, 0, 0, 0.72), 0 12px 22px -10px rgba(0, 0, 0, 0.5);
+}
+
+.pb-stage--single .pb-boards { left: 0; border-radius: 0 7px 7px 0; background-image: var(--talea-linen); background-size: 256px; }
+
+/* The stack of pages at each side: it moves from right to left while the child reads. */
+.pb-block {
+  position: absolute;
+  top: 2px;
+  bottom: -5px;
+  width: calc(2px + var(--sheets) * 7px);
+  background: repeating-linear-gradient(to right, var(--pb-paper) 0 1px, var(--pb-edge) 1px 2px);
+  transition: width 0.6s var(--book-ease);
+}
+
+.pb-block--right { left: 100%; border-radius: 0 3px 4px 0; box-shadow: 2px 3px 6px -2px rgba(0, 0, 0, 0.45); }
+.pb-block--left { right: 100%; border-radius: 3px 0 0 4px; }
+.pb-stage--single .pb-block--left { display: none; }
+
+.pb-under {
+  position: absolute;
+  top: 0;
+  width: var(--pb-w);
+  height: var(--pb-h);
+  background: var(--pb-paper);
+}
+
+.pb-under--left { left: 0; border-radius: 4px 0 0 4px; }
+.pb-under--right { left: var(--pb-spine); border-radius: 0 4px 4px 0; }
+
+/* ── A page ── */
+.pb-face {
+  position: absolute;
+  top: 0;
+  width: var(--pb-w);
+  height: var(--pb-h);
+  overflow: hidden;
+  visibility: hidden;
+  background-color: var(--pb-paper);
+  color: var(--pb-ink);
+}
+
+.pb-root[data-theme='light'] .pb-face { background-image: var(--talea-paper-grain); background-size: 256px; }
+.pb-face[data-on] { visibility: visible; }
+.pb-face--left { left: 0; border-radius: 4px 0 0 4px; }
+.pb-face--right { left: var(--pb-spine); border-radius: 0 4px 4px 0; }
+.pb-face--copy { left: 0; }
+
+/* Paper dips into the binding. Above the pictures too, they are printed on the same sheet. */
+.pb-face::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24%;
+  pointer-events: none;
+}
+
+.pb-face--right::after { left: 0; background: linear-gradient(to right, rgba(60, 32, 16, 0.42), rgba(60, 32, 16, 0.15) 14%, rgba(60, 32, 16, 0.045) 45%, transparent); }
+.pb-face--left::after { right: 0; background: linear-gradient(to left, rgba(60, 32, 16, 0.34), rgba(60, 32, 16, 0.11) 16%, rgba(255, 255, 255, 0.05) 40%, transparent); }
+.pb-stage--single .pb-face--right::after { width: 11%; }
+.pb-root[data-theme='dark'] .pb-face--right::after { background: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.2) 18%, transparent); }
+.pb-root[data-theme='dark'] .pb-face--left::after { background: linear-gradient(to left, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.16) 18%, transparent); }
+
+/* ── Text ── */
+.pb-window {
+  position: absolute;
+  left: var(--pb-gutter);
+  width: var(--pb-text);
+  overflow: hidden;
+}
+
+.pb-face--left .pb-window { left: var(--pb-outer); }
+
+.pb-column {
+  display: flow-root;
+  font-family: 'Literata', 'Source Serif 4', Georgia, serif;
+  font-size: var(--pb-font);
+  line-height: var(--pb-lh);
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 7 3 4;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* Set like a printed book: no gaps, a new paragraph begins a little further in. */
+.pb-par { margin: 0; text-indent: 1.35em; }
+.pb-par--first { text-indent: 0; }
+.pb-par--cap { display: flow-root; }
+.pb-par--cap::first-letter {
+  float: left;
+  height: calc(var(--pb-lh) * 3);
+  padding-right: 0.09em;
+  font-family: var(--talea-font-display);
+  font-size: calc(var(--pb-lh) * 3.3);
+  line-height: calc(var(--pb-lh) * 2.96);
+  color: var(--pb-tint);
+}
+
+.pb-head {
+  display: flow-root;
+  padding-top: calc(var(--pb-lh) * 0.35);
+  text-align: center;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+/* The chapter hangs from the head of the page on its ribbon. */
+.pb-head-kicker {
+  display: inline-block;
+  padding: 0.32em 1.35em 0.36em;
+  background-color: var(--cloth);
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.18), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.18)), var(--talea-linen);
+  background-size: auto, 256px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.6em) 50%, 100% 100%, 0 100%, 0.6em 50%);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: calc(var(--pb-font) * 0.78);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--on-cloth);
+}
+
+.pb-head-title {
+  margin: 0;
+  padding: calc(var(--pb-lh) * 0.45) 0 calc(var(--pb-lh) * 0.8);
+  font-family: var(--talea-font-display);
+  font-size: clamp(1.6rem, calc(var(--pb-w) * 0.072), 3rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--pb-ink);
+}
+
+.pb-note {
+  margin: 0;
+  padding-top: calc(var(--pb-lh) * 0.8);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 0.8em;
+  font-weight: 600;
+  text-align: center;
+  color: var(--pb-soft);
+}
+
+.pb-folio,
+.pb-running {
+  position: absolute;
+  font-size: 13.5px;
+  color: var(--pb-soft);
+}
+
+.pb-folio { bottom: calc(var(--pb-h) * 0.034); right: var(--pb-outer); font-family: var(--talea-font-display); }
+.pb-face--left .pb-folio { right: auto; left: var(--pb-outer); }
+.pb-running {
+  top: calc(var(--pb-h) * 0.034);
+  right: var(--pb-outer);
+  left: var(--pb-gutter);
+  overflow: hidden;
+  font-family: 'Literata', Georgia, serif;
+  font-style: italic;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-face--left .pb-running { left: var(--pb-outer); right: var(--pb-gutter); text-align: left; }
+
+/* ── Pictures: printed to the edge of the sheet ── */
+.pb-plate {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--pb-tint) 12%, var(--pb-paper));
+  cursor: zoom-in;
+}
+
+.pb-plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pb-root[data-theme='dark'] .pb-plate img { filter: brightness(0.92); }
+.pb-plate:focus-visible { outline: 3px solid var(--pb-tint); outline-offset: -6px; }
+
+.pb-plate--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font: 600 15px 'Manrope', system-ui, sans-serif;
+  color: var(--pb-soft);
+  cursor: default;
+}
+
+/* ── Pages that hold anything: title, end ── */
+.pb-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  container-type: inline-size;
+}
+
+.pb-face[data-kind='cover'] { background-color: var(--cloth); background-image: radial-gradient(80% 60% at 45% 40%, rgba(255, 240, 214, 0.2), transparent 75%), var(--talea-linen); background-size: auto, 256px; }
+.pb-face[data-kind='endpaper'] {
+  background-color: var(--cloth);
+  background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--talea-foil) 55%, transparent) 0 2px, transparent 2.6px), var(--talea-linen);
+  background-size: 34px 34px, 256px;
+}
+
+.pb-measure {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── Shadow of the sheet in the air (the sheet itself: turningLeaf.css) ── */
+.pb-cast {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  width: var(--pb-w);
+  height: var(--pb-h);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pb-cast--right { left: var(--pb-spine); transform-origin: 0 50%; background: linear-gradient(to right, rgba(40, 18, 6, 0.42), rgba(40, 18, 6, 0.24) 62%, transparent); }
+.pb-cast--left { left: 0; transform-origin: 100% 50%; background: linear-gradient(to left, rgba(40, 18, 6, 0.4), rgba(40, 18, 6, 0.2) 62%, transparent); }
+.pb-stage--single .pb-cast--left { display: none; }
+
+/* The corner comes up when the pointer is near: this page can be turned. */
+.pb-corner {
+  position: absolute;
+  z-index: 4;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: width 0.3s var(--book-ease), height 0.3s var(--book-ease);
+}
+
+/* Below the fold the next page looks out, on the fold the back of this one. */
+.pb-corner--next { right: 0; background: linear-gradient(-45deg, color-mix(in srgb, var(--pb-paper) 90%, #6b4326) 0 30%, color-mix(in srgb, var(--pb-paper) 72%, #6b4326) 49.5%, color-mix(in srgb, var(--pb-edge) 75%, #8a6844) 50%, var(--pb-paper) 78%); box-shadow: -4px -4px 9px -4px rgba(40, 18, 6, 0.42); }
+.pb-corner--back { left: 0; background: linear-gradient(45deg, color-mix(in srgb, var(--pb-paper) 90%, #6b4326) 0 30%, color-mix(in srgb, var(--pb-paper) 72%, #6b4326) 49.5%, color-mix(in srgb, var(--pb-edge) 75%, #8a6844) 50%, var(--pb-paper) 78%); box-shadow: 4px -4px 9px -4px rgba(40, 18, 6, 0.42); }
+.pb-corner--up { width: 46px; height: 46px; }
+
+/* ── Above the book ── */
+.pb-head-bar {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.5rem) 0.6rem 0.65rem;
+}
+
+.pb-head-bar:has([aria-expanded='true']) { z-index: 20; }
+.pb-head-text { flex: 1; min-width: 0; text-align: center; }
+.pb-head-text strong { display: block; overflow: hidden; font-family: var(--talea-font-display); font-size: 1.02rem; font-weight: 400; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.pb-head-text span { display: block; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+
+.pb-round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.pb-round:hover, .pb-round[aria-expanded='true'] { background: rgba(255, 247, 236, 0.16); }
+.pb-round svg { width: 1.3rem; height: 1.3rem; }
+.pb-root .pb-round:focus-visible, .pb-root .pb-arrow:focus-visible, .pb-rail:focus-visible { outline: 3px solid #fff7ec; outline-offset: 2px; }
+
+/* ── Below the book ── */
+.pb-foot {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 0.85rem 0.9rem calc(env(safe-area-inset-bottom, 0px) + 0.7rem + var(--talea-player-offset, 0px));
+}
+
+.pb-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 247, 236, 0.16);
+  color: #fff7ec;
+  cursor: pointer;
+  transition: transform 0.2s var(--book-ease), background-color 0.2s, opacity 0.2s;
+}
+
+.pb-arrow svg { width: 1.45rem; height: 1.45rem; }
+.pb-arrow--next { background: #fffaf0; color: #3e281f; box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.28); }
+.pb-arrow:hover:not(:disabled) { transform: scale(1.06); }
+.pb-arrow:active:not(:disabled) { transform: scale(0.95); }
+.pb-arrow:disabled { opacity: 0.32; cursor: default; }
+
+.pb-rail { position: relative; flex: 1; height: 3rem; border-radius: 10px; touch-action: none; cursor: pointer; opacity: 0; transition: opacity 0.4s; }
+.pb-foot[data-ready] .pb-rail { opacity: 1; }
+.pb-rail-line { position: absolute; top: 50%; left: 0; right: 0; height: 4px; margin-top: -2px; border-radius: 2px; background: linear-gradient(to right, #fff7ec calc(var(--at) * 100%), rgba(255, 247, 236, 0.26) calc(var(--at) * 100%)); }
+.pb-rail-tick { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: color-mix(in srgb, #fff7ec 45%, var(--pb-table)); box-shadow: 0 0 0 3px var(--pb-table); transition: background-color 0.3s; }
+.pb-rail-tick[data-read] { background: #fff7ec; }
+.pb-rail-ribbon {
+  position: absolute;
+  top: calc(50% - 15px);
+  left: calc(var(--at) * 100%);
+  width: 18px;
+  height: 34px;
+  margin-left: -9px;
+  background-color: #c4502f;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.2), transparent 25%, transparent 75%, rgba(0, 0, 0, 0.2)), var(--talea-linen);
+  background-size: auto, 256px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+  transition: left 0.55s var(--book-ease);
+}
+
+/* ── Title page and end, inside a page ── */
+.pb-title { display: flex; flex-direction: column; justify-content: center; min-height: 100%; padding: 8% 11% 9% 14%; font-family: 'Manrope', system-ui, sans-serif; }
+.pb-title .rd-hero-title { font-size: min(clamp(2rem, 11.4cqi, 4.6rem), calc(78cqi / (var(--word, 8) * 0.62))); color: var(--pb-ink); }
+.pb-title .rd-hero-summary { margin-top: 1.1rem; font-size: clamp(1.02rem, 3cqi, 1.2rem); line-height: 1.55; color: color-mix(in srgb, var(--pb-ink) 88%, var(--pb-paper)); }
+.pb-title .rd-primary-btn { align-self: flex-start; margin-top: 1.6rem; }
+.pb-mount { display: grid; place-items: center; min-height: 100%; padding: 10%; }
+.pb-mount img { width: 100%; aspect-ratio: var(--pb-aspect, 1); object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 10px #fffaf0, 0 32px 50px -20px rgba(18, 8, 3, 0.8); }
+
+/* One page: the words take what they need, the picture fits into the rest, so the
+   button to start is always in sight. */
+.pb-stage--single .pb-face[data-kind='title'] .pb-scroll { display: flex; flex-direction: column; }
+.pb-stage--single .pb-title { flex: none; min-height: 0; padding: 1.15rem 1.35rem 1.35rem 1.6rem; }
+.pb-stage--single .pb-title .rd-hero-title { font-size: min(clamp(1.9rem, 10.4cqi, 4.6rem), calc(78cqi / (var(--word, 8) * 0.62))); }
+.pb-stage--single .pb-title .rd-hero-summary { margin-top: 0.7rem; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.pb-stage--single .pb-title .rd-primary-btn, .pb-stage--single .pb-title .og-hero-actions { margin-top: 1.05rem; }
+.pb-stage--single .pb-mount { flex: 1 1 0; min-height: 11rem; padding: 0; container-type: size; background-color: var(--cloth); background-image: var(--talea-linen); background-size: 256px; }
+.pb-stage--single .pb-mount img { width: min(100cqw - 3.2rem, (100cqh - 2.9rem) * var(--pb-aspect, 1)); box-shadow: 0 0 0 7px #fffaf0, 0 22px 34px -16px rgba(18, 8, 3, 0.75); }
+
+.pb-ending { display: flex; flex-direction: column; justify-content: center; min-height: 100%; padding: 8% 10%; text-align: center; font-family: 'Manrope', system-ui, sans-serif; }
+.pb-ending .rd-cast { padding: 0 0 1.6rem; }
+.pb-ending .rd-finale { padding: 0; }
+.pb-ending .rd-finale-title { margin-top: 0.6rem; font-style: normal; font-weight: 400; font-size: clamp(2.4rem, 13cqi, 4.4rem); line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-book, .pb-block, .pb-rail-ribbon, .pb-corner { animation: none; transition: none; }
+}
+
+/* ── A phone held sideways: the book takes the whole height, the controls stand beside it ── */
+@media (max-height: 540px) and (min-aspect-ratio: 13/10) {
+  .pb-root .pb-stage { margin: 0 calc(env(safe-area-inset-right, 0px) + 3.6rem) var(--talea-player-offset, 0px) calc(env(safe-area-inset-left, 0px) + 3.6rem); }
+  .pb-root .pb-boards { inset: -5px -9px -6px; }
+  .pb-root .pb-running { display: none; }
+  .pb-root .pb-folio { bottom: 3px; }
+  .pb-root .pb-head-text, .pb-root .pb-rail { display: none; }
+  .pb-root .pb-head-bar, .pb-root .pb-foot { position: static; padding: 0; margin: 0; }
+  .pb-root .pb-head-bar > *, .pb-root .pb-arrow { position: absolute; z-index: 5; }
+  .pb-root .pb-head-bar > :first-child, .pb-root .pb-arrow--back { left: calc(env(safe-area-inset-left, 0px) + 0.35rem); }
+  .pb-root .pb-head-bar > :not(:first-child), .pb-root .pb-arrow--next { right: calc(env(safe-area-inset-right, 0px) + 0.35rem); }
+  .pb-root .pb-head-bar > * { top: 0.4rem; }
+  .pb-root .pb-head-bar > button + .pb-menu-root { top: 3.6rem; }
+  .pb-root .pb-head-bar:has([aria-expanded='true']) .pb-menu-root { z-index: 30; }
+  .pb-root .pb-arrow { width: 2.9rem; height: 2.9rem; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.6rem); }
+  .pb-root .pb-menu { top: 0; right: calc(100% + 0.4rem); }
+  .pb-title { padding: 5% 8% 6% 11%; }
+  .pb-title .rd-hero-title { font-size: min(clamp(1.5rem, 9.6cqi, 3rem), calc(78cqi / (var(--word, 8) * 0.62))); }
+  .pb-title .rd-hero-summary { margin-top: 0.6rem; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 0.98rem; }
+  .pb-title .rd-primary-btn, .pb-title .og-hero-actions { margin-top: 0.9rem; }
+  .pb-head-title { font-size: 1.6rem; }
+}
+
+/* ── Reading settings ── */
+.pb-menu-root { position: relative; flex: none; }
+
+.pb-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: 17.5rem;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #3e281f;
+  box-shadow: 0 24px 50px -18px rgba(20, 8, 2, 0.7), 0 2px 6px rgba(20, 8, 2, 0.2);
+  animation: pb-menu-in 0.22s var(--book-ease);
+}
+
+@keyframes pb-menu-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.rd-scope[data-theme='dark'] .pb-menu { background: #2b221b; color: #f0e4d3; }
+.pb-menu-row { display: flex; gap: 0.3rem; padding: 0.25rem; border-radius: 11px; background: rgba(90, 56, 34, 0.1); }
+.rd-scope[data-theme='dark'] .pb-menu-row { background: rgba(255, 240, 214, 0.09); }
+.pb-menu-row button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.9rem; border: 0; border-radius: 8px; background: transparent; color: inherit; font: 600 14.5px 'Manrope', system-ui, sans-serif; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.pb-menu-row button[aria-checked='true'] { background-color: var(--cloth); background-image: var(--talea-linen); background-size: 256px; color: var(--on-cloth); }
+.pb-menu svg { flex: none; width: 1.2rem; height: 1.2rem; }
+.pb-menu-sound { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0 0.7rem; border: 0; border-radius: 11px; background: transparent; color: inherit; font: 600 14.5px 'Manrope', system-ui, sans-serif; cursor: pointer; }
+.pb-menu-sound:hover { background: rgba(90, 56, 34, 0.08); }
+.pb-menu-sound span { flex: 1; text-align: left; }
+.pb-menu-sound i { position: relative; width: 2.7rem; height: 1.6rem; border-radius: 1rem; background: rgba(90, 56, 34, 0.28); transition: background-color 0.25s; }
+.pb-menu-sound i::after { content: ''; position: absolute; top: 3px; left: 3px; width: calc(1.6rem - 6px); height: calc(1.6rem - 6px); border-radius: 50%; background: #fffaf0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.25s var(--book-ease); }
+.pb-menu-sound[aria-checked='true'] i { background: var(--cloth); }
+.pb-menu-sound[aria-checked='true'] i::after { transform: translateX(1.1rem); }
+.pb-menu button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* ── Table of contents ── */
+.pb-contents { margin: 0; padding: 0; list-style: none; }
+.pb-contents li + li { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.pb-contents button { display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 0.65rem 0.3rem; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.pb-contents button:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.pb-contents-print { flex: none; display: grid; place-items: center; width: 4.1rem; height: 4.1rem; padding: 4px; background: #fffdf7; box-shadow: 0 3px 8px -3px rgba(40, 18, 6, 0.5); transition: transform 0.35s var(--book-ease); }
+.pb-contents li:nth-child(odd) .pb-contents-print { transform: rotate(-2deg); }
+.pb-contents li:nth-child(even) .pb-contents-print { transform: rotate(1.6deg); }
+.pb-contents button:hover .pb-contents-print { transform: rotate(0) scale(1.05); }
+.pb-contents-print img { width: 100%; height: 100%; object-fit: cover; }
+.pb-contents-print b { font: 400 1.7rem var(--talea-font-display); color: var(--cloth-ink, var(--cloth)); }
+.pb-contents-text { min-width: 0; }
+.pb-contents-text strong { display: block; font-family: var(--talea-font-display); font-size: 1.12rem; font-weight: 400; line-height: 1.2; }
+.pb-contents-text > span { font-size: 14px; opacity: 0.78; }
+.pb-contents-dots { flex: 1; min-width: 1rem; height: 1em; border-bottom: 2px dotted color-mix(in srgb, currentColor 32%, transparent); }
+.pb-contents-page { font: 400 1.15rem var(--talea-font-display); }
+.pb-contents [aria-current] .pb-contents-print { box-shadow: 0 0 0 3px var(--cloth), 0 3px 8px -3px rgba(40, 18, 6, 0.5); }
+
+/* Originals: landscape pictures, read or listen side by side, the card on the last page. */
+.pb-title .og-hero-actions { justify-content: flex-start; margin-top: 1.6rem; }
+.pb-title .og-hero-actions .rd-primary-btn, .pb-title .og-hero-actions .og-audio-btn { margin-top: 0; }
+.pb-title .og-audio-btn { min-height: 3.35rem; border-radius: 1rem; font-size: 0.95rem; }
+.pb-ending .og-finale { gap: 0.9rem; }
+.pb-ending .og-finale .rd-ornament { display: none; }
+.pb-ending .og-finale .rd-finale-title { margin: 0; font-size: clamp(1.8rem, 8.4cqi, 3rem); }
+.pb-ending .og-finale .rd-finale-text { margin: 0; }
+.pb-ending .rd-secondary-btn { margin-top: 0.6rem; min-height: 2.9rem; font-size: 0.95rem; }

@@ -1,9 +1,9 @@
-﻿import React from 'react';
+import React from 'react';
+
 import { AgeHeightSliders } from '../../../components/avatar-form/AgeHeightSliders';
 import { BodyBuildSelector } from '../../../components/avatar-form/BodyBuildSelector';
-import { isHumanCharacter } from '../../../types/avatarForm';
-import type { AvatarFormData } from '../../../types/avatarForm';
-import { useTheme } from '../../../contexts/ThemeContext';
+import { isHumanCharacter, type AvatarFormData } from '../../../types/avatarForm';
+import { StepTitle } from './StepTitle';
 
 interface Step2AgeBodyProps {
   formData: AvatarFormData;
@@ -12,22 +12,10 @@ interface Step2AgeBodyProps {
 }
 
 export default function Step2AgeBody({ formData, updateFormData, childMode = false }: Step2AgeBodyProps) {
-  const isHuman = isHumanCharacter(formData.characterType);
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-
+  const human = isHumanCharacter(formData.characterType);
   return (
-    <div className="space-y-6">
-      <div className="text-center">
-        <h2
-          className="text-2xl font-extrabold text-foreground mb-1"
-          style={{ fontFamily: 'var(--talea-font-display)' }}
-        >
-          Alter & Körper
-        </h2>
-        <p className="text-muted-foreground text-sm">Wie alt und groß ist dein Avatar?</p>
-      </div>
-
+    <div className="space-y-8">
+      <StepTitle title={human ? 'Wie alt und wie groß?' : 'Wie alt ist es?'}>{human ? 'Die Messlatte neben der Figur zeigt die Größe.' : 'Kleine Figuren sind jung, große erwachsen.'}</StepTitle>
       <AgeHeightSliders
         age={formData.age}
         height={formData.height}
@@ -35,19 +23,14 @@ export default function Step2AgeBody({ formData, updateFormData, childMode = fal
         onAgeChange={(age) => updateFormData({ age })}
         onHeightChange={(height) => updateFormData({ height })}
         ageReadOnly={childMode}
-        darkMode={isDark}
+        look={formData}
       />
-
-      {isHuman && (
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-foreground/80">Körperbau</label>
-          <BodyBuildSelector
-            value={formData.bodyBuild}
-            onChange={(bodyBuild) => updateFormData({ bodyBuild })}
-            darkMode={isDark}
-          />
+      {human ? (
+        <div>
+          <p className="studio-legend">Körperbau</p>
+          <BodyBuildSelector value={formData.bodyBuild} onChange={(bodyBuild) => updateFormData({ bodyBuild })} look={formData} />
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

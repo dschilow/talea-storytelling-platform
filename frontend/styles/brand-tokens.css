@@ -61,7 +61,7 @@
   --talea-gradient-ocean: linear-gradient(135deg, #e5eeeb 0%, #e9eef0 100%);
   --talea-gradient-lavender: linear-gradient(135deg, #eee7f1 0%, #f4ede8 100%);
   --talea-gradient-nature: linear-gradient(135deg, #eaf0e6 0%, #f3eee0 100%);
-  --talea-glass-bg: rgba(255, 252, 247, 0.86);
+  --talea-glass-bg: rgba(255, 252, 247, 0.95);
   --talea-glass-bg-alt: rgba(255, 252, 247, 0.94);
   --talea-glass-bg-warm: rgba(255, 247, 236, 0.9);
   --talea-glass-border: rgba(62, 40, 31, 0.12);
@@ -186,7 +186,7 @@
   --talea-gradient-ocean: linear-gradient(135deg, #2c3732 0%, #2c3537 100%);
   --talea-gradient-lavender: linear-gradient(135deg, #3b2d3e 0%, #352c28 100%);
   --talea-gradient-nature: linear-gradient(135deg, #30392a 0%, #3b3427 100%);
-  --talea-glass-bg: rgba(48, 34, 27, 0.88);
+  --talea-glass-bg: rgba(48, 34, 27, 0.96);
   --talea-glass-bg-alt: rgba(48, 34, 27, 0.96);
   --talea-glass-bg-warm: rgba(62, 40, 31, 0.9);
   --talea-glass-border: rgba(255, 247, 236, 0.14);
